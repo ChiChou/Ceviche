@@ -143,7 +143,7 @@ public final class HDRPanoramaMerger: @unchecked Sendable {
         var done = 0
         let urls = self.urls, context = self.context
         let middle = try HDRMergeDecoder.metadata(urls[count / 2])
-        DispatchQueue.concurrentPerform(iterations: count) { i in
+        DecodeQueue.forEach(count) { i in
             guard !Task.isCancelled else { return }
             do {
                 let metadata = try HDRMergeDecoder.metadata(urls[i])

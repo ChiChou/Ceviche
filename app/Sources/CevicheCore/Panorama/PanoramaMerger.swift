@@ -82,7 +82,7 @@ public final class PanoramaMerger: @unchecked Sendable {
         let lock = NSLock()
         var decoded = 0
         let compositor = self.compositor
-        DispatchQueue.concurrentPerform(iterations: count) { i in
+        DecodeQueue.forEach(count) { i in
             guard !Task.isCancelled else { return }
             do {
                 let frame = try self.decode(i, longEdge: Self.registrationLongEdge, whiteBalance: whiteBalance, retouched: false)
@@ -254,7 +254,7 @@ public final class PanoramaMerger: @unchecked Sendable {
 
     // MARK: Merge
 
-    /// Renders every photo at full size and writes the DNG. Photos are developed two at a time. `progress` reports the
+    /// Renders every photo at full size and writes the DNG. Photos are developed one at a time. `progress` reports the
     /// fraction done and the current step.
     public func merge(_ settings: PanoramaSettings, to url: URL, progress: @escaping @Sendable (Double, String) -> Void = { _, _ in }) throws {
         guard let solution else { throw PanoramaError.message(L10n.tr("Align the photos first.")) }
@@ -265,26 +265,17 @@ public final class PanoramaMerger: @unchecked Sendable {
                                           transposed: straightening.transposed, flipped: straightening.flipped) else {
             throw PanoramaError.message(L10n.tr("\(settings.projection.title) projection can’t show these photos."))
         }
-        var ready: [Int: PanoramaSource] = [:]
         let order = solution.included, urls = self.urls, compositor = self.compositor, whiteBalance = self.whiteBalance
+        // One full-size photo at a time: a second one developed ahead (with an HDR panorama, a second bracket merge)
+        // doubled the peak and gained no time.
         let texture: (Int) throws -> PanoramaSource = { index in
-            if let texture = ready.removeValue(forKey: index) { return texture }
+            if Task.isCancelled { throw CancellationError() }
             let start = order.firstIndex(of: index)!
-            let batch = Array(order[start..<min(order.count, start + 2)])
-            let names = batch.map { urls[$0].lastPathComponent }.joined(separator: " and ")
+            let names = urls[index].lastPathComponent
             progress(0.75 * Double(start) / Double(order.count), L10n.tr("Developing \(names) (\(start + 1) of \(order.count))"))
-            var loaded = [PanoramaSource?](repeating: nil, count: batch.count), failure: Error?
-            let lock = NSLock()
-            DispatchQueue.concurrentPerform(iterations: batch.count) { k in
-                do {
-                    let frame = try self.decode(batch[k], longEdge: nil, whiteBalance: whiteBalance)
-                    let texture = try compositor.texture(frame)
-                    lock.withLock { loaded[k] = texture }
-                } catch { lock.withLock { failure = error } }
+            return try autoreleasepool {
+                try compositor.texture(self.decode(index, longEdge: nil, whiteBalance: whiteBalance))
             }
-            if let failure { throw failure }
-            for (k, i) in batch.enumerated() { ready[i] = loaded[k] }
-            return ready.removeValue(forKey: index)!
         }
         let raster = try compositor.render(layout: layout, cameras: solution.cameras, rotations: solution.rotations, gains: gains,
                                            frames: order, texture: texture,
@@ -371,7 +362,7 @@ extension PanoramaMerger {
         let lock = NSLock()
         var decoded = 0
         let compositor = self.compositor
-        DispatchQueue.concurrentPerform(iterations: count) { i in
+        DecodeQueue.forEach(count) { i in
             guard !Task.isCancelled else { return }
             do {
                 let frame = try self.decode(i, longEdge: Self.previewLongEdge, whiteBalance: whiteBalance)
