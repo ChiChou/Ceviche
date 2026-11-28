@@ -157,3 +157,68 @@ extension CatalogStore {
                             createdAt: development.lastEditedAt ?? development.updatedAt).insert(db)
     }
 }
+
+/// A photo's group and when its state last changed, as a sync pass compares them.
+public struct CatalogGroupState: Equatable, Sendable {
+    public var stackID: String?
+    public var updatedAt: Date
+    public init(stackID: String?, updatedAt: Date) { self.stackID = stackID; self.updatedAt = updatedAt }
+}
+
+extension CatalogStore {
+    public func groupStates() throws -> [String: CatalogGroupState] {
+        try database.read { db in
+            var states: [String: CatalogGroupState] = [:]
+            for row in try Row.fetchAll(db, sql: "SELECT id, stackID, updatedAt FROM asset") {
+                states[row["id"]] = CatalogGroupState(stackID: row["stackID"], updatedAt: row["updatedAt"])
+            }
+            return states
+        }
+    }
+    /// Groups this catalog (`ours`, as it was before the pass applied the mirror's photos) and the mirror (`theirs`)
+    /// hold differently, merged group by group (`GroupMerge`) over what the pass applied photo by photo. Returns true
+    /// when a photo's group changed.
+    public func mergeGroups(ours: [String: CatalogGroupState], theirs: [String: CatalogGroupState]) throws -> Bool {
+        let differing = ours.compactMap { id, here in theirs[id].flatMap { $0.stackID != here.stackID ? id : nil } }
+        guard !differing.isEmpty else { return false }
+        return try database.write { db in
+            var base: GroupMerge.Groups = [:], clocks: [String: Date] = [:], covers = Set(differing)
+            for id in differing {
+                let here = ours[id]!, there = theirs[id]!
+                // Never agreed: the older side stands in, so the later change is the one taken.
+                let agreed = try Self.syncBase(id, db)?.state.map(\.stackID) ?? (here.updatedAt <= there.updatedAt ? here.stackID : there.stackID)
+                base[id] = agreed
+                for group in [agreed, here.stackID, there.stackID] { if let group { covers.insert(group) } }
+            }
+            // Every photo in a group any side had for them, unchanged ones included.
+            var photos = Set(differing)
+            for (id, here) in ours where here.stackID.map(covers.contains) == true || theirs[id]?.stackID.map(covers.contains) == true { photos.insert(id) }
+            for (id, there) in theirs where ours[id] == nil && there.stackID.map(covers.contains) == true { photos.insert(id) }
+            var mine: GroupMerge.Groups = [:], other: GroupMerge.Groups = [:], theirClocks: [String: Date] = [:]
+            for id in photos {
+                let here = ours[id], there = theirs[id] ?? here
+                mine[id] = here?.stackID; other[id] = there?.stackID
+                if base[id] == nil, !differing.contains(id) { base[id] = here?.stackID ?? there?.stackID }
+                clocks[id] = here?.updatedAt; theirClocks[id] = there?.updatedAt
+            }
+            let assets = Dictionary(uniqueKeysWithValues: try CatalogAsset.fetchAll(db, keys: photos).map { ($0.id, $0) })
+            let result = GroupMerge.merge(photos: photos, base: base, ours: mine, theirs: other, oursClock: clocks, theirsClock: theirClocks) { group in
+                group.min { a, b in
+                    let x = assets[a], y = assets[b]
+                    return (x?.captureDay ?? "", x?.captureTime ?? "", a) < (y?.captureDay ?? "", y?.captureTime ?? "", b)
+                }!
+            }
+            var touched: Set<String> = []
+            for (id, cover) in result {
+                guard var asset = try CatalogAsset.fetchOne(db, key: id), asset.stackID != cover else { continue }
+                for group in [asset.stackID, cover] { if let group { touched.insert(group) } }
+                asset.stackID = cover
+                asset.updatedAt = Self.mergedClock(asset.updatedAt, theirs[id]?.updatedAt ?? asset.updatedAt)
+                try asset.update(db)
+            }
+            guard !touched.isEmpty else { return false }
+            try Self.tidyStacks(touched, db: db)
+            return true
+        }
+    }
+}

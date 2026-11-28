@@ -423,6 +423,7 @@ public actor CloudSyncEngine {
         }
         // Pull: the parts of each photo newer than this Mac's, and deletions.
         let clocks = try await store.syncClocks(), bases = try await store.syncBaseClocks()
+        let groupsHere = try await store.groupStates()
         var photos = newest(try context.fetch(FetchDescriptor<SyncedPhoto>(predicate: #Predicate { $0.catalogID == id })), \.assetID, \.updatedAt, context)
         var originals = newest(try context.fetch(FetchDescriptor<SyncedOriginal>(predicate: #Predicate { $0.catalogID == id })), \.assetID, \.updatedAt, context)
         var developments = newest(try context.fetch(FetchDescriptor<SyncedDevelopment>(predicate: #Predicate { $0.catalogID == id })), \.assetID, \.updatedAt, context)
@@ -454,6 +455,9 @@ public actor CloudSyncEngine {
                 Self.logger.error("Skipped \(assetID, privacy: .public): \(error.localizedDescription, privacy: .public)")
             }
         }
+        // Groups: applied photo by photo above, then merged as whole groups where both sides changed them.
+        let groupsThere = photos.compactMapValues { row in row.deletedAt == nil ? CatalogGroupState(stackID: row.stackID, updatedAt: row.updatedAt) : nil }
+        if try await store.mergeGroups(ours: groupsHere, theirs: groupsThere) { changed = true }
         // Photos whose development or snapshots this pass writes to the mirror; their blobs follow below. Only
         // those writes remove blobs: the check once per launch only uploads missing ones.
         var touched: Set<String> = [], written: Set<String> = []

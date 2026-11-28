@@ -55,6 +55,12 @@ part when the mirror's is newer, or merges when both changed since that base (`C
 gets a clock 1 ms after both and a render key derived from both, and the other side's whole development is kept as a
 snapshot with an ID derived from it, so devices that merge the same pair write the same rows. Push reads the clocks
 after the pull, so a merge goes up in the same pass.
+Groups merge as whole groups after the pull (`GroupMerge`, `CatalogStore.mergeGroups`), since a photo's group taken
+photo by photo can leave a group without its cover or a group of one. For the photos whose group differs from the
+mirror's, and the rest of every group any side had for them, each pair of photos takes the side that changed whether
+they are together. Groups grown on both sides join; a group one side took apart while the other added to it keeps the
+later side's groups for those photos. Albums need no such step: each photo in an album is its own record, and
+`position` only picks the album's cover, ties broken by photo ID.
 
 `app/scripts/recover_catalog.py` reads a catalog the app refuses, without the app: it copies the database away, reads
 `asset`, `assetDevelopment`, `blob` and `resource` by column name with foreign keys off, and writes each stored

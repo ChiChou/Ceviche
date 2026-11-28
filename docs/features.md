@@ -15,7 +15,8 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
 - **iCloud catalogs.** Available in builds configured for iCloud. Ratings, metadata, edits, albums, trash and snapshots sync between Macs. Originals are not
   uploaded; each Mac reads them from its own disks. Work continues offline and syncs later. A photo changed on two Macs
   before they synced keeps both changes; a setting both changed takes the later one, and the other edits are kept as a
-  snapshot named Other edits.
+  snapshot named Other edits. Groups made on two Macs that share photos join into one; a group taken apart on one Mac
+  while the other added to it follows the later change.
 - **Folders tab.** Browse folders on disk without importing. Edits on browsed photos are saved to XMP sidecars beside
   them (`IMG.ceviche.xmp` when another app wrote `IMG.xmp`). RAW files opened from the Finder show here. The last folder
   shown opens again at launch and on coming back from the Library.
