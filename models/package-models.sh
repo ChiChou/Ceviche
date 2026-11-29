@@ -6,9 +6,16 @@
 # set is published). Each model is its own file so the app can fetch one at a time. The archives leave out owners,
 # times and extended attributes, so the same models always give the same bytes. The app and fetch-models.sh
 # --prebuilt download and verify exactly these files, so the set must be complete and every model must compile.
-# Usage: package-models.sh <tag>   (models-v1, models-v2, ...). Run by .github/workflows/models.yml.
+# Usage: package-models.sh <tag> [--reuse <folder> <Name>...]   (models-v1, models-v2, ...). Run by
+# .github/workflows/models.yml. --reuse takes the named models' archives from <folder> (an earlier set's, as
+# fetch-models.sh --prebuilt keeps them) byte for byte instead of packing them again, so a model nobody changed keeps
+# its checksum and nobody downloads it again; their INT8 copies, if new, are packed as usual.
 set -euo pipefail
-TAG="${1:?usage: package-models.sh <tag>}"
+TAG="${1:?usage: package-models.sh <tag> [--reuse <folder> <Name>...]}"
+REUSE_DIR="" REUSE=" "
+if [[ "${2:-}" == "--reuse" ]]; then
+    REUSE_DIR="${3:?--reuse needs the folder of an earlier set with its archives}"; REUSE=" ${*:4} "
+fi
 [[ "$TAG" =~ ^models-v[0-9]+$ ]] || { printf '%s is not of the form models-v<number>.\n' "$TAG" >&2; exit 1; }
 REPO="${CEVICHE_MODELS_REPO:-ChiChou/Ceviche}"
 ML="$(cd "$(dirname "$0")" && pwd)"
@@ -30,7 +37,12 @@ pack() { # model file in models/build, name inside the archive (<Name>.mlpackage
 }
 for name in "${MODEL_NAMES[@]}"; do
     key="${name%%.*}"; license="$ML/licenses/$(model_license "$name")"
-    pack "$name" "$name" "$license" "$key.aar"
+    if [[ "$REUSE" == *" $key "* ]]; then
+        [[ -f "$REUSE_DIR/$key.aar" ]] || { printf 'Missing %s to reuse.\n' "$REUSE_DIR/$key.aar" >&2; exit 1; }
+        cp "$REUSE_DIR/$key.aar" "$DIST/$key.aar"; printf '%s.aar (reused)\n' "$key"
+    else
+        pack "$name" "$name" "$license" "$key.aar"
+    fi
     # The INT8 copy keeps the model's own name inside, so it installs in the same place.
     [[ " ${MODEL_INT8[*]} " != *" $key "* ]] || pack "$key-INT8.${name##*.}" "$name" "$license" "$key-INT8.aar"
 done
