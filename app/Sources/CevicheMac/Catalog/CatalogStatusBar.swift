@@ -41,7 +41,7 @@ struct CatalogStatusBar: View {
         HStack(spacing: 12) {
                 if foldsViewSwitch { ViewModeMenu(catalog: model, editor: editor) } else { ViewModePicker(catalog: model, editor: editor) }
                 if model.hasSecondaryDisplay { SecondaryWindowMenu(catalog: model, editor: editor) }
-                Rule(.vertical).frame(height: 16)
+                ToolbarDivider()
                 // The sort menu sits beside the view switch in every view, as in other RAW editors; it also orders the filmstrip.
                 Menu {
                     CatalogSortItems(model: model)
@@ -54,14 +54,14 @@ struct CatalogStatusBar: View {
                     .help(L10n.tr("Sort by \(model.filter.sort.title.lowercased()), \(model.filter.ascending ? model.filter.sort.ascendingTitle.lowercased() : model.filter.sort.descendingTitle.lowercased())"))
                     .accessibilityLabel(L10n.tr("Sort")).disabled(model.interactionBusy)
                 if model.showsDates, model.filter.sort == .captureDate { DateJumpButton(model: model) }
-                Rule(.vertical).frame(height: 16)
+                ToolbarDivider()
                 // The filter bar shows the photo count and the header shows the open photo's name.
                 let count = model.showingLibrary && showsCount
                 if count {
                     Text(model.selectionCount > 1 ? L10n.tr("\(model.selectionCount.formatted()) selected - \(model.countLabel)") : model.countLabel).monospacedDigit().lineLimit(1)
                 }
                 if clipboard, model.shownOverview != .map {
-                    if count { Rule(.vertical).frame(height: 16) }
+                    if count { ToolbarDivider() }
                     EditClipboardControls(catalog: model, editor: editor, showsTitle: titled)
                 }
         }
@@ -72,11 +72,11 @@ struct CatalogStatusBar: View {
                 if level < 1 { Text(model.metadataPending ? L10n.tr("Saving…") : model.status).lineLimit(1).truncationMode(.middle) }
                 if model.mutatingCatalog { ProgressView().controlSize(.mini) }
                 if level < 4 {
-                    if model.showingLibrary, model.shownOverview != .map { Rule(.vertical).frame(height: 16); LibraryViewControls(model: model, compact: level >= 1) }
-                    else if model.viewMode == .compare { Rule(.vertical).frame(height: 16); CompareViewControls(editor: editor) }
-                    else { Rule(.vertical).frame(height: 16); EditorViewControls(model: editor, showsZoomSlider: level < 3) }
+                    if model.showingLibrary, model.shownOverview != .map { ToolbarDivider(); LibraryViewControls(model: model, compact: level >= 1) }
+                    else if model.viewMode == .compare { ToolbarDivider(); CompareViewControls(editor: editor) }
+                    else { ToolbarDivider(); EditorViewControls(model: editor, showsZoomSlider: level < 3) }
                 } else {
-                    Rule(.vertical).frame(height: 16)
+                    ToolbarDivider()
                 }
                 if level >= 3 { StatusBarMoreMenu(catalog: model, editor: editor, viewControls: level >= 4) }
         }
@@ -166,7 +166,7 @@ struct PhotoRatingControls: View {
         HStack(spacing: 2) {
             flag(.rejected, current: review)
             flag(.accepted, current: review)
-            Rule(.vertical).frame(height: 16).padding(.horizontal, 6)
+            ToolbarDivider().padding(.horizontal, 6)
             stars(rating)
         }.buttonStyle(.plain).disabled(targets.isEmpty || catalog.interactionBusy || (catalog.showingLibrary && catalog.filter.area != .library))
     }

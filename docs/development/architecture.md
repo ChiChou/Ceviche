@@ -97,6 +97,7 @@ length/width at least 6 (analysis is capped at 3200 pixels on the long edge). Tr
 but a broad fireball without a qualifying narrow seed can be missed; sky matching does not remove that limitation.
 
 A latent image is a concept of Ceviche's own, named for film's latent image: exposed but invisible until developed.
+The app calls it an editable item (**Keep Editable**, **Reopen in**); “latent” stays in code, file formats and settings keys.
 It is saved tool work, everything one output picture is made from except pixels: references to the catalog's source
 photos, the tool's settings and hand choices, and what analysis found. Outputs (Merge, Render Video) develop it into
 ordinary photos or videos and leave it in place, so the next version starts where the last one ended. It is a catalog
@@ -126,7 +127,7 @@ opening one sets `CatalogModel.latentShown` and closes the editor's document, an
 `preview.jpg` (the thumbnail for packages saved before it) with a button that opens its tool; the editing inspector
 and Compare are off while it shows. `shownAssetID(editor:)` is what the filmstrip, arrow keys and Trash treat as open.
 
-Creative Filters, and the three merges below, also file a latent image only when **Keep Latent Image** is ticked (`LatentCheckbox`,
+Creative Filters, and the three merges below, also file a latent image only when **Keep Editable** is ticked (`LatentCheckbox`,
 with an ⓘ popover; in the Export dialog's Options through `ExportTarget.latentType`, which only Creative Filters sets,
 and in the other tools' options; one UserDefaults key per type, `LatentPreference`, off by default); a window
 opened from a latent image hides it and always keeps that one up to date. The merges save from Merge or Create Video
@@ -139,7 +140,7 @@ numbers per photo: cameras with focal length and lens distortion, rotations, str
 the lens fit; an HDR panorama still merges its brackets first. Restoring checks the sources' stamps and aligns again
 when one changed, keeping the options. Focus Stack and Timelapse measure again on opening.
 
-With Keep Latent Image ticked (in the tools' shared options row; the key is the tool's type), the first successful
+With Keep Editable ticked (in the tools' shared options row; the key is the tool's type), the first successful
 preview saves and imports an owned package; ticking it later saves at once, analysis included, and unticked nothing
 is written. Subsequent previews atomically replace settings in
 the manifest; **Align Again** creates a new analysis directory before publishing its manifest and removes the old one.

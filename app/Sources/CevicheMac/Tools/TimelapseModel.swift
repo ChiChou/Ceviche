@@ -118,7 +118,7 @@ final class TimelapseModel: ObservableObject {
                 latentAssetID = try await catalog.storeLatent(latent, pictures: try LatentImage.pictures(picture), name: "\(stem)-Timelapse",
                                                               sources: sources, into: latentAssetID ?? into, store: store)
             } catch is CancellationError {
-            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep the Latent Image"), error) }
+            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
         }
     }
 

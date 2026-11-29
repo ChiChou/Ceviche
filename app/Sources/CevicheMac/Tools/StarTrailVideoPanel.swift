@@ -79,7 +79,7 @@ struct StarTrailVideoPanel: View {
                 HStack {
                     Text(output.title).font(.headline)
                     Spacer()
-                    NightSkyIconButton(icon: "crop", label: L10n.tr("Crop"), on: cropping) { cropping.toggle() }
+                    ToolIconButton(icon: "crop", label: L10n.tr("Crop"), on: cropping) { cropping.toggle() }
                         .help(L10n.tr("Crop: edit the video’s frame on the preview, drag it to move it, a corner to resize it"))
                 }.frame(height: 22).padding(.horizontal, 16).padding(.vertical, 8)
                 Rule()

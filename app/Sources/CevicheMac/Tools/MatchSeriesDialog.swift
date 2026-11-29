@@ -177,7 +177,7 @@ struct MatchSeriesDialog: View {
                       primaryDisabled: !model.canApply, cancel: { model.close(catalog: catalog) }, action: { model.apply(catalog: catalog, editor: editor) }) {
             Toggle(L10n.tr("Exposure"), isOn: $model.matchExposure)
             Toggle(L10n.tr("White Balance"), isOn: $model.matchWhiteBalance)
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             Toggle(L10n.tr("Skin"), isOn: $model.skin).disabled(!model.referenceHasFace)
                 .help(model.referenceHasFace ? L10n.tr("Matches skin where a photo shows a face, instead of the scene. Evens out faces turned to or from the light.")
                                              : L10n.tr("The reference shows no face"))

@@ -46,7 +46,7 @@
   {
     "key": " - %1$@ pauses",
     "source": "\" - \\(timing.gaps) pauses\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:592"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:566"
   },
   {
     "key": " - %1$@ photos couldn’t be aligned",
@@ -61,12 +61,12 @@
   {
     "key": " - %1$@, every %2$@",
     "source": "\" - \\(duration(timing.span)), every \\(duration(timing.interval))\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:591"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:565"
   },
   {
     "key": " - 1 pause",
     "source": "\" - 1 pause\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:592"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:566"
   },
   {
     "key": " - 1 photo couldn’t be aligned",
@@ -226,7 +226,7 @@
   {
     "key": "%1$@ - roll %2$@",
     "source": "\"\\(asset.filename) - roll \\(model.rollNumber(asset.id) ?? 1)\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:621"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:816"
   },
   {
     "key": "%1$@ - ⌘-click to compare",
@@ -375,9 +375,9 @@
   {
     "key": "%1$@ can’t be decoded.",
     "source": "\"\\(source.lastPathComponent) can’t be decoded.\"",
-    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:603",
+    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:648",
     "uses": [
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:603",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:648",
       "Sources/CevicheCore/Analysis/PhotoDenoiser.swift:194",
       "Sources/CevicheCore/HDRMerge/HDRMergeDecoder.swift:96",
       "Sources/CevicheCore/Panorama/PanoramaDecoder.swift:106",
@@ -456,10 +456,10 @@
   {
     "key": "%1$@ decoded empty.",
     "source": "\"\\(source.lastPathComponent) decoded empty.\"",
-    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:483",
+    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:523",
     "uses": [
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:483",
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:511",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:523",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:551",
       "Sources/CevicheCore/Analysis/PhotoDenoiser.swift:81",
       "Sources/CevicheCore/HDRMerge/HDRMergeDecoder.swift:80",
       "Sources/CevicheCore/Panorama/PanoramaDecoder.swift:88",
@@ -841,7 +841,8 @@
       "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:87",
       "Sources/CevicheMac/Export/CatalogExport.swift:98",
       "Sources/CevicheMac/Export/CatalogExport.swift:137",
-      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:39"
+      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:41",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:607"
     ]
   },
   {
@@ -1023,7 +1024,6 @@
       "Sources/CevicheMac/Tools/HDRMergeView.swift:196",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:92",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:234",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:410",
       "Sources/CevicheMac/Tools/NightSkyObjects.swift:360",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:114",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:257",
@@ -1078,7 +1078,7 @@
   {
     "key": "%1$@ photos can’t be stacked with the others",
     "source": "\"\\(photos.count) photos can’t be stacked with the others\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:383"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:357"
   },
   {
     "key": "%1$@ photos change",
@@ -1217,9 +1217,9 @@
   {
     "key": "%1$@ photos off pace",
     "source": "\"\\(faster) photos off pace\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:603",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:577",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:603",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:577",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:365"
     ]
   },
@@ -1241,14 +1241,14 @@
   {
     "key": "%1$@ photos with other settings",
     "source": "\"\\(settings) photos with other settings\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:606"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:580"
   },
   {
     "key": "%1$@ photos without capture time",
     "source": "\"\\(untimed) photos without capture time\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:605",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:579",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:605",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:579",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:358"
     ]
   },
@@ -1318,9 +1318,9 @@
   {
     "key": "%1$@ repeats",
     "source": "\"\\(repeats) repeats\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:604",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:578",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:604",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:578",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:359"
     ]
   },
@@ -1533,7 +1533,7 @@
   {
     "key": "%1$@%2$@ px",
     "source": "\"\\(edge > 0 ? \"+\" : \"−\")\\(abs(edge)) px\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:370"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:344"
   },
   {
     "key": "%1$@, %2$@",
@@ -1689,7 +1689,7 @@
   {
     "key": "0 px",
     "source": "\"0 px\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:370"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:344"
   },
   {
     "key": "1 RAW + JPEG pair grouped",
@@ -1807,7 +1807,7 @@
   {
     "key": "1 photo can’t be stacked with the others",
     "source": "\"1 photo can’t be stacked with the others\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:383"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:357"
   },
   {
     "key": "1 photo changes",
@@ -1877,32 +1877,32 @@
   {
     "key": "1 photo off pace",
     "source": "\"1 photo off pace\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:603",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:577",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:603",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:577",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:365"
     ]
   },
   {
     "key": "1 photo with other settings",
     "source": "\"1 photo with other settings\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:606"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:580"
   },
   {
     "key": "1 photo without capture time",
     "source": "\"1 photo without capture time\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:605",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:579",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:605",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:579",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:358"
     ]
   },
   {
     "key": "1 repeat",
     "source": "\"1 repeat\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:604",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:578",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:604",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:578",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:359"
     ]
   },
@@ -2189,9 +2189,9 @@
   {
     "key": "AI Noise Reduction…",
     "source": "\"AI Noise Reduction…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:358",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:364",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:358",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:364",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:269",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:77",
       "Sources/CevicheMac/Editor/EditorInspector.swift:299"
@@ -2243,6 +2243,11 @@
     "key": "AUTO",
     "source": "\"AUTO\"",
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:103"
+  },
+  {
+    "key": "About Keep Editable",
+    "source": "\"About Keep Editable\"",
+    "context": "Sources/CevicheMac/Components/LatentCheckbox.swift:18"
   },
   {
     "key": "Above head",
@@ -2323,15 +2328,6 @@
     ]
   },
   {
-    "key": "Add Live Photo to Photos",
-    "source": "\"Add Live Photo to Photos\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyToolViews.swift:181",
-    "uses": [
-      "Sources/CevicheMac/Tools/NightSkyToolViews.swift:181",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:17"
-    ]
-  },
-  {
     "key": "Add Name",
     "source": "\"Add Name\"",
     "context": "Sources/CevicheMac/Catalog/PeopleView.swift:307"
@@ -2396,6 +2392,15 @@
     "context": "Sources/CevicheMac/Tools/FocusStackView.swift:507"
   },
   {
+    "key": "Add to Photos",
+    "source": "\"Add to Photos\"",
+    "context": "Sources/CevicheMac/Tools/NightSkyToolViews.swift:181",
+    "uses": [
+      "Sources/CevicheMac/Tools/NightSkyToolViews.swift:181",
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:17"
+    ]
+  },
+  {
     "key": "Add to Sky",
     "source": "\"Add to Sky\"",
     "context": "Sources/CevicheMac/Tools/NightSkyView.swift:304"
@@ -2415,7 +2420,7 @@
     "context": "Sources/CevicheMac/Tools/CatalogModel+Denoise.swift:106",
     "uses": [
       "Sources/CevicheMac/Tools/CatalogModel+Denoise.swift:106",
-      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:101",
+      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:103",
       "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:136",
       "Sources/CevicheMac/Tools/CatalogModel+WideAngle.swift:99"
     ]
@@ -2618,9 +2623,9 @@
   {
     "key": "All Photos",
     "source": "\"All Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:412",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:418",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:412",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:418",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:511",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:31",
@@ -2901,6 +2906,8 @@
       "Sources/CevicheMac/Editor/ImageCanvas+Framing.swift:44",
       "Sources/CevicheMac/Editor/LooksPanel.swift:448",
       "Sources/CevicheMac/Editor/LooksPanel.swift:490",
+      "Sources/CevicheMac/Tools/ChartProfileDialog.swift:203",
+      "Sources/CevicheMac/Tools/ExposureRampDialog.swift:152",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:470",
       "Sources/CevicheMac/Tools/MatchSeriesDialog.swift:176"
     ]
@@ -2908,7 +2915,7 @@
   {
     "key": "Apply Look File…",
     "source": "\"Apply Look File…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:298"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:304"
   },
   {
     "key": "Apply XMP settings to the current photo. Missing fields retain current values.",
@@ -2928,16 +2935,6 @@
       "Sources/CevicheMac/Tools/ChartProfileDialog.swift:218",
       "Sources/CevicheMac/Tools/ChartProfileDialog.swift:219"
     ]
-  },
-  {
-    "key": "Apply to %1$@ Photos",
-    "source": "\"Apply to \\(count) Photos\"",
-    "context": "Sources/CevicheMac/Tools/ExposureRampDialog.swift:152"
-  },
-  {
-    "key": "Apply to 1 Photo",
-    "source": "\"Apply to 1 Photo\"",
-    "context": "Sources/CevicheMac/Tools/ExposureRampDialog.swift:152"
   },
   {
     "key": "Applying camera profile",
@@ -2996,7 +2993,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:50",
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:67",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:415",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:421",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:155",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:36",
@@ -3095,10 +3092,10 @@
   {
     "key": "Auto Frame",
     "source": "\"Auto Frame\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:542",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:702",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:542",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:542"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:702",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:702"
     ]
   },
   {
@@ -3296,7 +3293,7 @@
   {
     "key": "Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base.",
     "source": "\"Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base.\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:534"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:727"
   },
   {
     "key": "Balance from the skin and the wall behind the head",
@@ -3308,9 +3305,9 @@
     ]
   },
   {
-    "key": "Balance the scans as one roll",
-    "source": "\"Balance the scans as one roll\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:524"
+    "key": "Balance the scans together, as frames of one roll, instead of each on its own",
+    "source": "\"Balance the scans together, as frames of one roll, instead of each on its own\"",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:718"
   },
   {
     "key": "Balanced",
@@ -4015,7 +4012,7 @@
       "Sources/CevicheMac/Tools/FiltersDialog.swift:63",
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:240",
       "Sources/CevicheMac/Tools/NightSkyView.swift:101",
-      "Sources/CevicheMac/Tools/NightSkyView.swift:398"
+      "Sources/CevicheMac/Tools/NightSkyView.swift:372"
     ]
   },
   {
@@ -4296,7 +4293,16 @@
   {
     "key": "Changed here",
     "source": "\"Changed here\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:604"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:795"
+  },
+  {
+    "key": "Changed since saved: %1$@",
+    "source": "\"Changed since saved: \\(model.changedSources.formatted(.list(type: .and)))\"",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:604",
+    "uses": [
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:604",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:789"
+    ]
   },
   {
     "key": "Channel",
@@ -4320,9 +4326,9 @@
   {
     "key": "Chart Profile…",
     "source": "\"Chart Profile…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:362",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:362",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:281",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:82"
     ]
@@ -4352,9 +4358,9 @@
   {
     "key": "Check Faces…",
     "source": "\"Check Faces…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:399",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:405",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:399",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:405",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:314",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:96"
     ]
@@ -4877,6 +4883,7 @@
       "Sources/CevicheMac/Catalog/PlaceMap.swift:55",
       "Sources/CevicheMac/Editor/EditorInspector.swift:349",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:35",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:572",
       "Sources/CevicheMac/Tools/NightSkyView.swift:101"
     ]
   },
@@ -4967,9 +4974,9 @@
   {
     "key": "Collapse Group",
     "source": "\"Collapse Group\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:314",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:314",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:86",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:87",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:195"
@@ -5133,9 +5140,9 @@
   {
     "key": "Compare with Original",
     "source": "\"Compare with Original\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:282",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:288",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:282",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:288",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:187"
     ]
   },
@@ -5167,7 +5174,7 @@
   {
     "key": "Compositing meteors",
     "source": "\"Compositing meteors\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:111"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:115"
   },
   {
     "key": "Compression",
@@ -5249,14 +5256,9 @@
     ]
   },
   {
-    "key": "Convert %1$@ Negatives",
-    "source": "\"Convert \\(count) Negatives\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:378"
-  },
-  {
-    "key": "Convert 1 Negative",
-    "source": "\"Convert 1 Negative\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:378"
+    "key": "Convert",
+    "source": "\"Convert\"",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:563"
   },
   {
     "key": "Convert Negative",
@@ -5264,25 +5266,26 @@
     "context": "Sources/CevicheMac/Catalog/CatalogInspector.swift:278",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:278",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:377"
+      "Sources/CevicheMac/Catalog/LatentDetailView.swift:80",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:562"
     ]
   },
   {
     "key": "Convert Negative stopped",
     "source": "\"Convert Negative stopped\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:65"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:67"
   },
   {
     "key": "Convert Negative stopped after %1$@ of %2$@ photos",
     "source": "\"Convert Negative stopped after \\(made.count) of \\(photos.count) photos\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:65"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:67"
   },
   {
     "key": "Convert Negative…",
     "source": "\"Convert Negative…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:361",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:367",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:361",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:367",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:278",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:81"
     ]
@@ -5290,21 +5293,21 @@
   {
     "key": "Convert this scan",
     "source": "\"Convert this scan\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:625"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:820"
   },
   {
     "key": "Converting %1$@",
     "source": "\"Converting \\(photos[0].filename)\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:25",
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:27",
     "uses": [
-      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:25",
-      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:27"
+      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:27",
+      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:29"
     ]
   },
   {
     "key": "Converting %1$@ negatives",
     "source": "\"Converting \\(photos.count.formatted()) negatives\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:25"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:27"
   },
   {
     "key": "Cool",
@@ -5473,7 +5476,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:22",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:22",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:334",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:340",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:159"
     ]
   },
@@ -5526,8 +5529,8 @@
     ]
   },
   {
-    "key": "Correct Faces",
-    "source": "\"Correct Faces\"",
+    "key": "Correct",
+    "source": "\"Correct\"",
     "context": "Sources/CevicheMac/Tools/WideAngleDialog.swift:167"
   },
   {
@@ -5591,10 +5594,10 @@
   {
     "key": "Couldn’t Convert the Negatives",
     "source": "\"Couldn’t Convert the Negatives\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:28",
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:30",
     "uses": [
-      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:28",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:254"
+      "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:30",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:309"
     ]
   },
   {
@@ -5709,12 +5712,13 @@
     ]
   },
   {
-    "key": "Couldn’t Keep the Latent Image",
-    "source": "\"Couldn’t Keep the Latent Image\"",
+    "key": "Couldn’t Keep It Editable",
+    "source": "\"Couldn’t Keep It Editable\"",
     "context": "Sources/CevicheMac/Tools/FiltersModel.swift:34",
     "uses": [
       "Sources/CevicheMac/Tools/FiltersModel.swift:34",
       "Sources/CevicheMac/Tools/FocusStackView.swift:128",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:513",
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:75",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:121"
     ]
@@ -5751,16 +5755,6 @@
       "Sources/CevicheMac/Catalog/CatalogModel.swift:872",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:916",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:933"
-    ]
-  },
-  {
-    "key": "Couldn’t Open the Latent Image",
-    "source": "\"Couldn’t Open the Latent Image\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:72",
-    "uses": [
-      "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:72",
-      "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:77",
-      "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:101"
     ]
   },
   {
@@ -5815,6 +5809,16 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:142",
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:165"
+    ]
+  },
+  {
+    "key": "Couldn’t Reopen the Tool",
+    "source": "\"Couldn’t Reopen the Tool\"",
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:72",
+    "uses": [
+      "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:72",
+      "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:77",
+      "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:105"
     ]
   },
   {
@@ -5933,9 +5937,9 @@
   {
     "key": "Create Live Photo…",
     "source": "\"Create Live Photo…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:392",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:398",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:392",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:398",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:260",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:122"
     ]
@@ -5948,9 +5952,9 @@
   {
     "key": "Create Timelapse Video…",
     "source": "\"Create Timelapse Video…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:390",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:396",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:390",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:396",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:258",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:121"
     ]
@@ -5959,11 +5963,6 @@
     "key": "Create Video",
     "source": "\"Create Video\"",
     "context": "Sources/CevicheMac/Tools/CatalogModel+Timelapse.swift:34"
-  },
-  {
-    "key": "Create Video…",
-    "source": "\"Create Video…\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:17"
   },
   {
     "key": "Create one to sync your edits and originals between devices.",
@@ -6009,7 +6008,7 @@
   {
     "key": "Creating star trails",
     "source": "\"Creating star trails\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:109"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:113"
   },
   {
     "key": "Creating video",
@@ -6038,9 +6037,9 @@
   {
     "key": "Creative Filters…",
     "source": "\"Creative Filters…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:357",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:363",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:357",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:363",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:273",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:76"
     ]
@@ -6518,6 +6517,11 @@
     "context": "Sources/CevicheMac/Catalog/CatalogDeletionConfirmation.swift:62"
   },
   {
+    "key": "Denoise",
+    "source": "\"Denoise\"",
+    "context": "Sources/CevicheMac/Tools/DenoiseDialog.swift:125"
+  },
+  {
     "key": "Depth",
     "source": "\"Depth\"",
     "context": "Sources/CevicheMac/Tools/FocusStackView.swift:481",
@@ -6616,8 +6620,8 @@
     "context": "Sources/CevicheMac/Tools/FiltersDialog.swift:37",
     "uses": [
       "Sources/CevicheMac/Tools/FiltersDialog.swift:37",
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:474",
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:480",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:514",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:520",
       "Sources/CevicheCore/Analysis/PhotoDenoiser.swift:77",
       "Sources/CevicheCore/PixelShift/PixelShiftFusion.swift:110",
       "Sources/CevicheCore/WideAngle/WideAngleCorrector.swift:122"
@@ -6642,7 +6646,7 @@
     "context": "Sources/CevicheMac/Tools/DenoiseDialog.swift:186",
     "uses": [
       "Sources/CevicheMac/Tools/DenoiseDialog.swift:186",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:390"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:582"
     ]
   },
   {
@@ -6677,7 +6681,11 @@
   {
     "key": "Different film base - converted on its own",
     "source": "\"Different film base - converted on its own\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:611"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:736",
+    "uses": [
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:736",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:802"
+    ]
   },
   {
     "key": "Diffuser",
@@ -7044,9 +7052,9 @@
   {
     "key": "Duplicate",
     "source": "\"Duplicate\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:153",
       "Sources/CevicheMac/Editor/MaskPanel.swift:108",
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:342"
@@ -7055,9 +7063,9 @@
   {
     "key": "Duplicate %1$@ Photos",
     "source": "\"Duplicate \\(targets.count) Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:153"
     ]
   },
@@ -7259,6 +7267,16 @@
     "context": "Sources/CevicheMac/Export/WatermarkControls.swift:71"
   },
   {
+    "key": "Editable",
+    "source": "\"Editable\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogView.swift:240",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogView.swift:240",
+      "Sources/CevicheMac/Catalog/LatentDetailView.swift:38",
+      "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:99"
+    ]
+  },
+  {
     "key": "Editable tone curve",
     "source": "\"Editable tone curve\"",
     "context": "Sources/CevicheMac/Editor/EditingControls.swift:199"
@@ -7359,9 +7377,9 @@
   {
     "key": "Empty Trash…",
     "source": "\"Empty Trash…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:351",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:357",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:351",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:357",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:272"
     ]
   },
@@ -7602,9 +7620,9 @@
   {
     "key": "Expand Group",
     "source": "\"Expand Group\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:314",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:314",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:86",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:87",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:195"
@@ -7679,8 +7697,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
-      "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:126",
-      "Sources/CevicheMac/Tools/FiltersDialog.swift:22"
+      "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:126"
     ]
   },
   {
@@ -7753,9 +7770,9 @@
   {
     "key": "Export XMP…",
     "source": "\"Export XMP…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:295",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:301",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:295",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:301",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:134"
     ]
   },
@@ -8224,6 +8241,7 @@
     "context": "Sources/CevicheMac/Editor/FilmPanel.swift:57",
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:57",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:680",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:42",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:139"
@@ -8232,7 +8250,11 @@
   {
     "key": "Film base - click to measure it again",
     "source": "\"Film base - click to measure it again\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:514"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:693",
+    "uses": [
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:693",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:693"
+    ]
   },
   {
     "key": "Film grain",
@@ -8327,9 +8349,9 @@
   {
     "key": "Find Flawed Photos…",
     "source": "\"Find Flawed Photos…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:397",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:403",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:397",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:403",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:313",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:95"
     ]
@@ -8568,7 +8590,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:29",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:29",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:549"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:706",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:706"
     ]
   },
   {
@@ -8577,7 +8600,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:30",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:30",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:552"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:707",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:707"
     ]
   },
   {
@@ -8636,9 +8660,9 @@
   {
     "key": "Focus Stack…",
     "source": "\"Focus Stack…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:380",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:386",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:380",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:386",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:224",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:106"
     ]
@@ -9010,7 +9034,7 @@
   {
     "key": "Go",
     "source": "\"Go\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:405"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:411"
   },
   {
     "key": "Go back to the suggested decisions",
@@ -9162,9 +9186,9 @@
   {
     "key": "Group %1$@ Photos",
     "source": "\"Group \\(targets.count) Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:302",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:302",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:198"
     ]
   },
@@ -9181,9 +9205,9 @@
   {
     "key": "Group Photos",
     "source": "\"Group Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:302",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:302",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:36",
       "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:86"
     ]
@@ -9462,7 +9486,7 @@
   {
     "key": "Hide Comparison",
     "source": "\"Hide Comparison\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:282"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:288"
   },
   {
     "key": "Hide Culling Bar",
@@ -9500,9 +9524,9 @@
   {
     "key": "Hide Print Proof",
     "source": "\"Hide Print Proof\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:363",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:363",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:88"
     ]
   },
@@ -9717,9 +9741,9 @@
   {
     "key": "ID Photo…",
     "source": "\"ID Photo…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:366",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:366",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:290",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:78"
     ]
@@ -9755,18 +9779,9 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:165",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:165",
-      "Sources/CevicheMac/Editor/LooksPanel.swift:265"
+      "Sources/CevicheMac/Editor/LooksPanel.swift:265",
+      "Sources/CevicheMac/Import/CardImportView.swift:198"
     ]
-  },
-  {
-    "key": "Import %1$@ Photos",
-    "source": "\"Import \\(count.formatted()) Photos\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:198"
-  },
-  {
-    "key": "Import 1 Photo",
-    "source": "\"Import 1 Photo\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:198"
   },
   {
     "key": "Import Date",
@@ -9811,9 +9826,9 @@
   {
     "key": "Import XMP…",
     "source": "\"Import XMP…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:299",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:299",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:133"
     ]
   },
@@ -9961,7 +9976,11 @@
   {
     "key": "Include",
     "source": "\"Include\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyObjects.swift:199"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:810",
+    "uses": [
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:810",
+      "Sources/CevicheMac/Tools/NightSkyObjects.swift:199"
+    ]
   },
   {
     "key": "Include %1$@ Lines in Result",
@@ -10040,7 +10059,7 @@
   {
     "key": "Include this photo",
     "source": "\"Include this photo\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:472"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:446"
   },
   {
     "key": "Include this photo in the stack",
@@ -10367,6 +10386,11 @@
     "context": "Sources/CevicheCore/Adjustments/ExtendedAdjustments.swift:44"
   },
   {
+    "key": "Invalid editable item.",
+    "source": "\"Invalid editable item.\"",
+    "context": "Sources/CevicheCore/Catalog/LatentImage.swift:70"
+  },
+  {
     "key": "Invalid film grain.",
     "source": "\"Invalid film grain.\"",
     "context": "Sources/CevicheCore/Adjustments/FilmAdjustments.swift:137"
@@ -10394,11 +10418,6 @@
     "key": "Invalid grain seed.",
     "source": "\"Invalid grain seed.\"",
     "context": "Sources/CevicheCore/XMP/XMPAdjustments.swift:136"
-  },
-  {
-    "key": "Invalid latent image.",
-    "source": "\"Invalid latent image.\"",
-    "context": "Sources/CevicheCore/Catalog/LatentImage.swift:70"
   },
   {
     "key": "Invalid look name.",
@@ -10498,9 +10517,8 @@
     "uses": [
       "Sources/CevicheMac/Editor/MaskPanel.swift:132",
       "Sources/CevicheMac/Tools/FocusStackView.swift:420",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:478",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:492",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:501"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:679",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:679"
     ]
   },
   {
@@ -10511,7 +10529,7 @@
   {
     "key": "Inverting",
     "source": "\"Inverting\"",
-    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:485"
+    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:525"
   },
   {
     "key": "Iris and Pupil",
@@ -10590,7 +10608,7 @@
   {
     "key": "Join Previous Roll",
     "source": "\"Join Previous Roll\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:618"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:813"
   },
   {
     "key": "Join this group to the one above",
@@ -10598,14 +10616,14 @@
     "context": "Sources/CevicheMac/Culling/CullingAssistantView.swift:449"
   },
   {
+    "key": "Keep Editable",
+    "source": "\"Keep Editable\"",
+    "context": "Sources/CevicheMac/Components/LatentCheckbox.swift:14"
+  },
+  {
     "key": "Keep JPEG",
     "source": "\"Keep JPEG\"",
     "context": "Sources/CevicheMac/Culling/TidyPairsView.swift:11"
-  },
-  {
-    "key": "Keep Latent Image",
-    "source": "\"Keep Latent Image\"",
-    "context": "Sources/CevicheMac/Components/LatentCheckbox.swift:14"
   },
   {
     "key": "Keep Previous Lines",
@@ -10645,7 +10663,11 @@
   {
     "key": "Keep the scans as one roll",
     "source": "\"Keep the scans as one roll\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:537"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:728",
+    "uses": [
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:728",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:729"
+    ]
   },
   {
     "key": "Keep thumbnails up to",
@@ -10876,20 +10898,6 @@
     "context": "Sources/CevicheMac/Catalog/CatalogStatusBar.swift:116"
   },
   {
-    "key": "Latent",
-    "source": "\"Latent\"",
-    "context": "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:99"
-  },
-  {
-    "key": "Latent Image",
-    "source": "\"Latent Image\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogView.swift:240",
-    "uses": [
-      "Sources/CevicheMac/Catalog/CatalogView.swift:240",
-      "Sources/CevicheMac/Catalog/LatentDetailView.swift:38"
-    ]
-  },
-  {
     "key": "Layers",
     "source": "\"Layers\"",
     "context": "Sources/CevicheMac/Tools/FocusStackView.swift:529",
@@ -10913,7 +10921,8 @@
     "context": "Sources/CevicheMac/Tools/IDPhotoDialog.swift:423",
     "uses": [
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:423",
-      "Sources/CevicheMac/Tools/IDPhotoDialog.swift:634"
+      "Sources/CevicheMac/Tools/IDPhotoDialog.swift:634",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:810"
     ]
   },
   {
@@ -10924,7 +10933,7 @@
   {
     "key": "Leave Out and Continue",
     "source": "\"Leave Out and Continue\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:399"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:373"
   },
   {
     "key": "Leave Out of Merge",
@@ -11356,9 +11365,9 @@
   {
     "key": "Locate Original…",
     "source": "\"Locate Original…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:326",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:332",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:326",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:332",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:111",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:174"
     ]
@@ -11625,6 +11634,16 @@
     ]
   },
   {
+    "key": "Made by a newer version of Ceviche.",
+    "source": "\"Made by a newer version of Ceviche.\"",
+    "context": "Sources/CevicheCore/Catalog/LatentImage.swift:87"
+  },
+  {
+    "key": "Made by a tool this version doesn’t have: %1$@.",
+    "source": "\"Made by a tool this version doesn’t have: \\(header.type).\"",
+    "context": "Sources/CevicheCore/Catalog/LatentImage.swift:90"
+  },
+  {
     "key": "Magenta",
     "source": "Magenta",
     "context": "SelectiveColor.names (display only; XMP identifiers stay in English)"
@@ -11726,9 +11745,9 @@
   {
     "key": "Map",
     "source": "\"Map\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:413",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:419",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:413",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:419",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:167",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:202",
@@ -11812,9 +11831,9 @@
   {
     "key": "Match Series…",
     "source": "\"Match Series…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:264"
     ]
   },
@@ -11938,7 +11957,7 @@
   {
     "key": "Measuring %1$@ of %2$@",
     "source": "\"Measuring \\(measuring.done + 1) of \\(measuring.total)\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:530"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:721"
   },
   {
     "key": "Measuring %1$@ of %2$@ in %3$@…",
@@ -12030,7 +12049,8 @@
       "Sources/CevicheMac/Tools/HDRMergeView.swift:174",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:179",
       "Sources/CevicheMac/Tools/NightSkyView.swift:37",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:257"
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:257",
+      "Sources/CevicheMac/Tools/PixelShiftView.swift:101"
     ]
   },
   {
@@ -12041,9 +12061,9 @@
   {
     "key": "Merge Best Faces…",
     "source": "\"Merge Best Faces…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:383",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:389",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:383",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:389",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:231",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:108"
     ]
@@ -12056,9 +12076,9 @@
   {
     "key": "Merge Pixel Shift…",
     "source": "\"Merge Pixel Shift…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:382",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:388",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:382",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:388",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:228",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:85",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:107"
@@ -12087,9 +12107,9 @@
   {
     "key": "Merge to HDR…",
     "source": "\"Merge to HDR…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:378",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:378",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:222",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:104"
     ]
@@ -12102,9 +12122,9 @@
   {
     "key": "Merge to Panorama…",
     "source": "\"Merge to Panorama…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:370",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:376",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:370",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:376",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:220",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:103"
     ]
@@ -12117,8 +12137,7 @@
       "Sources/CevicheMac/Tools/BestFacesView.swift:176",
       "Sources/CevicheMac/Tools/FocusStackView.swift:321",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:175",
-      "Sources/CevicheMac/Tools/NightSkyView.swift:107",
-      "Sources/CevicheMac/Tools/PixelShiftView.swift:101"
+      "Sources/CevicheMac/Tools/NightSkyView.swift:107"
     ]
   },
   {
@@ -12229,17 +12248,17 @@
   {
     "key": "Meteor shower composited with %1$@ meteors",
     "source": "\"Meteor shower composited with \\(count) meteors\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:111"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:115"
   },
   {
     "key": "Meteor shower composited with 1 meteor",
     "source": "\"Meteor shower composited with 1 meteor\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:111"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:115"
   },
   {
     "key": "Meteor shower stopped",
     "source": "\"Meteor shower stopped\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:112"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:116"
   },
   {
     "key": "Meteors",
@@ -12256,7 +12275,7 @@
   {
     "key": "Meteors in this frame of the video",
     "source": "\"Meteors in this frame of the video\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:438"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:412"
   },
   {
     "key": "Meter the spot against its surroundings.",
@@ -12485,7 +12504,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:19",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:19",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:333",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:339",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:158"
     ]
   },
@@ -12495,7 +12514,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:26",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:26",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:341",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:347",
       "Sources/CevicheMac/Catalog/CatalogModel+Folders.swift:270",
       "Sources/CevicheMac/Catalog/CatalogUndo.swift:115",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:83",
@@ -12537,7 +12556,7 @@
   {
     "key": "Moves the boundary between sky and ground: right takes more of the skyline as sky, left keeps more of it as ground",
     "source": "\"Moves the boundary between sky and ground: right takes more of the skyline as sky, left keeps more of it as ground\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:367"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:341"
   },
   {
     "key": "Moving originals",
@@ -12726,7 +12745,7 @@
   {
     "key": "New Snapshot…",
     "source": "\"New Snapshot…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:285"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:291"
   },
   {
     "key": "New Template",
@@ -12790,7 +12809,7 @@
     "context": "Sources/CevicheMac/App/WelcomeView.swift:61",
     "uses": [
       "Sources/CevicheMac/App/WelcomeView.swift:61",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:408"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:414"
     ]
   },
   {
@@ -12806,9 +12825,9 @@
   {
     "key": "Night Sky",
     "source": "\"Night Sky\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:384",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:390",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:384",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:390",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:115"
     ]
   },
@@ -12829,7 +12848,7 @@
   {
     "key": "Night sky noise reduction stopped",
     "source": "\"Night sky noise reduction stopped\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:110"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:114"
   },
   {
     "key": "Night sky or high ISO",
@@ -12839,7 +12858,7 @@
   {
     "key": "Night sky stacked from %1$@ photos",
     "source": "\"Night sky stacked from \\(count) photos\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:110"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:114"
   },
   {
     "key": "No %1$@ was found in this photo.",
@@ -13376,6 +13395,7 @@
       "Sources/CevicheMac/Export/WatermarkControls.swift:61",
       "Sources/CevicheMac/Export/WatermarkControls.swift:62",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:482",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:841",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:72",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:77"
     ]
@@ -13843,11 +13863,6 @@
     "context": "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:58"
   },
   {
-    "key": "Open in %1$@",
-    "source": "\"Open in \\(tool)\"",
-    "context": "Sources/CevicheMac/Catalog/LatentDetailView.swift:43"
-  },
-  {
     "key": "Open in Maps",
     "source": "\"Open in Maps\"",
     "context": "Sources/CevicheMac/Catalog/PlaceMap.swift:50"
@@ -14161,7 +14176,7 @@
       "Sources/CevicheMac/Editor/FilmPanel.swift:217",
       "Sources/CevicheMac/Editor/PrintProof.swift:225",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:140",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:479"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:850"
     ]
   },
   {
@@ -14271,9 +14286,9 @@
   {
     "key": "People",
     "source": "\"People\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:414",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:420",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:414",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:420",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:167",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:203",
@@ -14541,7 +14556,11 @@
   {
     "key": "Pick film base",
     "source": "\"Pick film base\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:510"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:683",
+    "uses": [
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:683",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:683"
+    ]
   },
   {
     "key": "Pick from Bursts",
@@ -14551,9 +14570,9 @@
   {
     "key": "Pick from Bursts…",
     "source": "\"Pick from Bursts…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:395",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:395",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:312",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:94"
     ]
@@ -14899,7 +14918,7 @@
     "context": "Sources/CevicheMac/App/WelcomeView.swift:61",
     "uses": [
       "Sources/CevicheMac/App/WelcomeView.swift:61",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:406"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:412"
     ]
   },
   {
@@ -14923,16 +14942,15 @@
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:83",
       "Sources/CevicheMac/Editor/FilmPanel.swift:237",
-      "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:203",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:495"
+      "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:203"
     ]
   },
   {
     "key": "Print Proof",
     "source": "\"Print Proof\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:363",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:363",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:287",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:88",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:38"
@@ -15426,9 +15444,9 @@
   {
     "key": "Recover",
     "source": "\"Recover\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:338",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:344",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:338",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:344",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:164",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:448",
       "Sources/CevicheMac/Catalog/CatalogUndo.swift:115",
@@ -15513,8 +15531,8 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:34",
       "Sources/CevicheMac/Tools/FocusStackView.swift:499",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:291",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:360",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:559",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:545",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:676",
       "Sources/CevicheMac/Tools/NightSkyView.swift:10",
       "Sources/CevicheMac/Tools/NightSkyView.swift:262",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:311"
@@ -15531,7 +15549,8 @@
     "context": "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:338",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:338",
-      "Sources/CevicheMac/Editor/EditorView.swift:23"
+      "Sources/CevicheMac/Editor/EditorView.swift:23",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:676"
     ]
   },
   {
@@ -15549,11 +15568,6 @@
     "key": "Redraw",
     "source": "\"Redraw\"",
     "context": "Sources/CevicheMac/Editor/MaskPanel.swift:169"
-  },
-  {
-    "key": "Reduce Noise",
-    "source": "\"Reduce Noise\"",
-    "context": "Sources/CevicheMac/Tools/DenoiseDialog.swift:125"
   },
   {
     "key": "Reduce shine",
@@ -15582,7 +15596,7 @@
   {
     "key": "Reducing noise in the night sky",
     "source": "\"Reducing noise in the night sky\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:110"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:114"
   },
   {
     "key": "Ref",
@@ -15658,15 +15672,11 @@
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:40",
       "Sources/CevicheMac/Culling/CullingAssistantView.swift:555",
       "Sources/CevicheMac/Culling/CullingAssistantView.swift:654",
+      "Sources/CevicheMac/Culling/ProblemPhotosView.swift:179",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:551",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:634",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:969"
     ]
-  },
-  {
-    "key": "Reject %1$@ Photos",
-    "source": "\"Reject \\(count.formatted()) Photos\"",
-    "context": "Sources/CevicheMac/Culling/ProblemPhotosView.swift:179"
   },
   {
     "key": "Reject (X)",
@@ -15678,11 +15688,6 @@
       "Sources/CevicheMac/Culling/CullingAssistantView.swift:653",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:968"
     ]
-  },
-  {
-    "key": "Reject 1 Photo",
-    "source": "\"Reject 1 Photo\"",
-    "context": "Sources/CevicheMac/Culling/ProblemPhotosView.swift:179"
   },
   {
     "key": "Reject Both",
@@ -15790,9 +15795,9 @@
   {
     "key": "Remove %1$@ Photos from Library…",
     "source": "\"Remove \\(targets.count) Photos from Library…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:349",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:355",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:349",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:355",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:184"
     ]
   },
@@ -15902,9 +15907,9 @@
   {
     "key": "Remove from Album",
     "source": "\"Remove from Album\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:345",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:351",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:345",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:351",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:43",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:53"
     ]
@@ -15949,7 +15954,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:30",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:30",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:349",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:355",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:165",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:450",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:82",
@@ -16071,11 +16076,6 @@
     "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:555"
   },
   {
-    "key": "Render Video…",
-    "source": "\"Render Video…\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyToolViews.swift:180"
-  },
-  {
     "key": "Rendered from the original",
     "source": "\"Rendered from the original\"",
     "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:118"
@@ -16099,6 +16099,20 @@
     "key": "Rendering…",
     "source": "\"Rendering…\"",
     "context": "Sources/CevicheMac/Editor/EditorView.swift:10"
+  },
+  {
+    "key": "Render…",
+    "source": "\"Render…\"",
+    "context": "Sources/CevicheMac/Tools/NightSkyToolViews.swift:180",
+    "uses": [
+      "Sources/CevicheMac/Tools/NightSkyToolViews.swift:180",
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:17"
+    ]
+  },
+  {
+    "key": "Reopen in %1$@",
+    "source": "\"Reopen in \\(tool)\"",
+    "context": "Sources/CevicheMac/Catalog/LatentDetailView.swift:43"
   },
   {
     "key": "Repair Edge",
@@ -16127,9 +16141,9 @@
   {
     "key": "Replace Original…",
     "source": "\"Replace Original…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:327",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:333",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:327",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:333",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:112",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:175"
     ]
@@ -16179,7 +16193,7 @@
   {
     "key": "Reset Adjustments",
     "source": "\"Reset Adjustments\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:283"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:289"
   },
   {
     "key": "Reset All Edits",
@@ -16235,9 +16249,9 @@
   {
     "key": "Reset Edits on %1$@ Photos…",
     "source": "\"Reset Edits on \\(targets.count) Photos…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:287",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:287",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:72"
     ]
   },
@@ -16249,9 +16263,9 @@
   {
     "key": "Reset Edits…",
     "source": "\"Reset Edits…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:287",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:287",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:72"
     ]
   },
@@ -16468,11 +16482,6 @@
     "context": "Sources/CevicheMac/Editor/EditorModel.swift:186"
   },
   {
-    "key": "Roll",
-    "source": "\"Roll\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:525"
-  },
-  {
     "key": "Rotate",
     "source": "\"Rotate\"",
     "context": "Sources/CevicheMac/Editor/GeometrySection.swift:83"
@@ -16480,12 +16489,20 @@
   {
     "key": "Rotate Left",
     "source": "\"Rotate Left\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:280"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:282",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:282",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:285"
+    ]
   },
   {
     "key": "Rotate Right",
     "source": "\"Rotate Right\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:281"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:283",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:283",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:286"
+    ]
   },
   {
     "key": "Rotate left",
@@ -16493,7 +16510,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:28",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:28",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:545"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:704",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:704"
     ]
   },
   {
@@ -16502,7 +16520,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:27",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:27",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:546"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:705",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:705"
     ]
   },
   {
@@ -16594,6 +16613,11 @@
     "context": "Sources/CevicheMac/Editor/RetouchPanel.swift:166"
   },
   {
+    "key": "Same Roll",
+    "source": "\"Same Roll\"",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:717"
+  },
+  {
     "key": "Same Scene",
     "source": "\"Same Scene\"",
     "context": "Sources/CevicheMac/Culling/CullingAssistantView.swift:336"
@@ -16652,9 +16676,9 @@
   {
     "key": "Save Preset…",
     "source": "\"Save Preset…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:299",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:305",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:299",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:305",
       "Sources/CevicheMac/Editor/LooksPanel.swift:120",
       "Sources/CevicheMac/Editor/LooksPanel.swift:120"
     ]
@@ -16672,11 +16696,6 @@
       "Sources/CevicheMac/Tools/FiltersDialog.swift:171",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:171"
     ]
-  },
-  {
-    "key": "Save and Apply",
-    "source": "\"Save and Apply\"",
-    "context": "Sources/CevicheMac/Tools/ChartProfileDialog.swift:203"
   },
   {
     "key": "Save as Preset",
@@ -16721,7 +16740,7 @@
   {
     "key": "Saved a positive of %1$@",
     "source": "\"Saved a positive of \\(made[0].filename)\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:68"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:70"
   },
   {
     "key": "Saved and imported looks appear here.",
@@ -16750,12 +16769,12 @@
   {
     "key": "Saved positives of %1$@ negatives",
     "source": "\"Saved positives of \\(made.count.formatted()) negatives\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:68"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:70"
   },
   {
     "key": "Saved positives of %1$@ of %2$@ negatives.\n",
     "source": "\"Saved positives of \\(made.count) of \\(photos.count) negatives.\\n\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:73"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:75"
   },
   {
     "key": "Saved “%1$@” and applied it to %2$@ photos",
@@ -17392,9 +17411,9 @@
   {
     "key": "Show Nearby Photos",
     "source": "\"Show Nearby Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:318",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:318",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:168"
     ]
   },
@@ -17436,9 +17455,9 @@
   {
     "key": "Show Photos from Same Day",
     "source": "\"Show Photos from Same Day\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:320",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:326",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:320",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:326",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:169"
     ]
   },
@@ -17450,9 +17469,9 @@
   {
     "key": "Show Similar Photos",
     "source": "\"Show Similar Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:316",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:322",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:316",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:322",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:167"
     ]
   },
@@ -17493,7 +17512,7 @@
     "uses": [
       "Sources/CevicheMac/App/ModelManagerView.swift:50",
       "Sources/CevicheMac/App/WelcomeView.swift:155",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:330",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:102",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:102",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:462",
@@ -17725,12 +17744,12 @@
   {
     "key": "Sky Edge",
     "source": "\"Sky Edge\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:365"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:339"
   },
   {
     "key": "Sky Mask",
     "source": "\"Sky Mask\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:372"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:346"
   },
   {
     "key": "Sky Noise",
@@ -17916,7 +17935,7 @@
   {
     "key": "Some Negatives Weren’t Converted",
     "source": "\"Some Negatives Weren’t Converted\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:73"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:75"
   },
   {
     "key": "Some Originals Weren’t Backed Up",
@@ -18003,8 +18022,8 @@
     "context": "Sources/CevicheMac/Export/WatermarkEditor.swift:62"
   },
   {
-    "key": "Source changed: %1$@. Create a new latent image.",
-    "source": "\"Source changed: \\(filename). Create a new latent image.\"",
+    "key": "Source changed: %1$@. Make it again from the photos.",
+    "source": "\"Source changed: \\(filename). Make it again from the photos.\"",
     "context": "Sources/CevicheCore/Catalog/LatentImage.swift:49"
   },
   {
@@ -18048,7 +18067,7 @@
   {
     "key": "Split into %1$@ Rolls",
     "source": "\"Split into \\(model.proposedRolls.count) Rolls\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:535"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:725"
   },
   {
     "key": "Spot",
@@ -18100,9 +18119,9 @@
   {
     "key": "Stack",
     "source": "\"Stack\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:380",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:380",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:110",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:222",
       "Sources/CevicheCore/Stack/PhotoStackTypes.swift:109"
@@ -18164,17 +18183,17 @@
   {
     "key": "Star trails created from %1$@ photos",
     "source": "\"Star trails created from \\(count) photos\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:109"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:113"
   },
   {
     "key": "Star trails stopped",
     "source": "\"Star trails stopped\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:109"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:113"
   },
   {
     "key": "Start New Roll Here",
     "source": "\"Start New Roll Here\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:618"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:813"
   },
   {
     "key": "Starting…",
@@ -18194,7 +18213,7 @@
   {
     "key": "Stock",
     "source": "\"Stock\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:485"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:851"
   },
   {
     "key": "Stop",
@@ -18319,7 +18338,7 @@
   {
     "key": "Strip Unsupported XMP Settings",
     "source": "\"Strip Unsupported XMP Settings\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:289"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:295"
   },
   {
     "key": "Strokes Only",
@@ -18806,6 +18825,11 @@
     "context": "Sources/CevicheMac/Tools/ChartProfiles.swift:103"
   },
   {
+    "key": "The catalog its photos are in is not open.",
+    "source": "\"The catalog its photos are in is not open.\"",
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:72"
+  },
+  {
     "key": "The chart with the camera’s own colour, or with the profile",
     "source": "\"The chart with the camera’s own colour, or with the profile\"",
     "context": "Sources/CevicheMac/Tools/ChartProfileDialog.swift:214"
@@ -18937,11 +18961,6 @@
     "key": "The installed system cannot encode HEIF.",
     "source": "\"The installed system cannot encode HEIF.\"",
     "context": "Sources/CevicheCore/Export/LivePhoto.swift:69"
-  },
-  {
-    "key": "The latent image’s source catalog is not open.",
-    "source": "\"The latent image’s source catalog is not open.\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:72"
   },
   {
     "key": "The library hasn’t made a thumbnail of this photo.",
@@ -19101,7 +19120,7 @@
   {
     "key": "The photos couldn’t be combined. %1$@",
     "source": "\"The photos couldn’t be combined. \\($0)\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:115"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:119"
   },
   {
     "key": "The photos couldn’t be focus stacked. %1$@",
@@ -19164,9 +19183,9 @@
   {
     "key": "The preview couldn’t be rendered.",
     "source": "\"The preview couldn’t be rendered.\"",
-    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:636",
+    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:690",
     "uses": [
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:636",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:690",
       "Sources/CevicheCore/Analysis/PhotoDenoiser.swift:247",
       "Sources/CevicheCore/WideAngle/WideAngleCorrector.swift:95"
     ]
@@ -19251,8 +19270,8 @@
     "context": "Sources/CevicheCore/Indexing/CatalogIndexWorker.swift:110"
   },
   {
-    "key": "The source photo “%1$@” is no longer in the library. A latent image opens only with all of its source photos.",
-    "source": "\"The source photo “\\(source.filename)” is no longer in the library. A latent image opens only with all of its source photos.\"",
+    "key": "The source photo “%1$@” is no longer in the library. It reopens only with all of its source photos.",
+    "source": "\"The source photo “\\(source.filename)” is no longer in the library. It reopens only with all of its source photos.\"",
     "context": "Sources/CevicheMac/Tools/CatalogModel+NightSky.swift:77"
   },
   {
@@ -19670,9 +19689,9 @@
   {
     "key": "Tidy RAW + JPEG Pairs…",
     "source": "\"Tidy RAW + JPEG Pairs…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:407",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:407",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:318",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:97"
     ]
@@ -19729,9 +19748,9 @@
   {
     "key": "Timelapse Deflicker…",
     "source": "\"Timelapse Deflicker…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:366",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:366",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:262",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:69"
     ]
@@ -19778,7 +19797,7 @@
   {
     "key": "Tints what is treated as sky and shows the tools that correct it",
     "source": "\"Tints what is treated as sky and shows the tools that correct it\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:372"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:346"
   },
   {
     "key": "Tints what moved between the photos; those areas come from one photo alone (%1$@%% of the photo)",
@@ -19928,9 +19947,9 @@
   {
     "key": "Tools",
     "source": "\"Tools\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:356",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:362",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:356",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:362",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:237"
     ]
   },
@@ -20016,9 +20035,9 @@
   {
     "key": "Trash",
     "source": "\"Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:416",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:422",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:416",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:422",
       "Sources/CevicheMac/Catalog/CatalogDeletionConfirmation.swift:95",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:213"
@@ -20141,7 +20160,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:16",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:16",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:332",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:338",
       "Sources/CevicheMac/Catalog/CatalogModel+Archive.swift:33",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:157"
     ]
@@ -20187,8 +20206,8 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:33",
       "Sources/CevicheMac/Tools/FocusStackView.swift:497",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:289",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:359",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:558",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:544",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:675",
       "Sources/CevicheMac/Tools/NightSkyView.swift:9",
       "Sources/CevicheMac/Tools/NightSkyView.swift:260",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:309"
@@ -20205,7 +20224,8 @@
     "context": "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:337",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:337",
-      "Sources/CevicheMac/Editor/EditorView.swift:22"
+      "Sources/CevicheMac/Editor/EditorView.swift:22",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:675"
     ]
   },
   {
@@ -20289,9 +20309,9 @@
   {
     "key": "Ungroup",
     "source": "\"Ungroup\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:304",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:310",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:304",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:310",
       "Sources/CevicheMac/Catalog/PeopleView.swift:83",
       "Sources/CevicheMac/Catalog/PeopleView.swift:162",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:201",
@@ -20354,11 +20374,6 @@
     ]
   },
   {
-    "key": "Unknown latent image type: %1$@.",
-    "source": "\"Unknown latent image type: \\(header.type).\"",
-    "context": "Sources/CevicheCore/Catalog/LatentImage.swift:90"
-  },
-  {
     "key": "Unknown revision.",
     "source": "\"Unknown revision.\"",
     "context": "Sources/CevicheCore/Catalog/CatalogStore+History.swift:102"
@@ -20401,11 +20416,6 @@
     "key": "Unsupported 1D .cube size.",
     "source": "\"Unsupported 1D .cube size.\"",
     "context": "Sources/CevicheCore/Looks/CreativeLUT.swift:147"
-  },
-  {
-    "key": "Unsupported latent image version.",
-    "source": "\"Unsupported latent image version.\"",
-    "context": "Sources/CevicheCore/Catalog/LatentImage.swift:87"
   },
   {
     "key": "Unsupported settings stripped",
@@ -20896,11 +20906,6 @@
     "context": "Sources/CevicheCore/Filters/BorderAsset.swift:31"
   },
   {
-    "key": "What is a latent image?",
-    "source": "\"What is a latent image?\"",
-    "context": "Sources/CevicheMac/Components/LatentCheckbox.swift:18"
-  },
-  {
     "key": "What shows below the sky, which goes on blending: the stack, the median without the people who walked through, or the base photo. The brush changes where.",
     "source": "\"What shows below the sky, which goes on blending: the stack, the median without the people who walked through, or the base photo. The brush changes where.\"",
     "context": "Sources/CevicheMac/Tools/PhotoStackView.swift:292"
@@ -21015,9 +21020,9 @@
   {
     "key": "Wide-Angle Faces…",
     "source": "\"Wide-Angle Faces…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:359",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:365",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:359",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:365",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:271",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:80",
       "Sources/CevicheMac/Editor/EditorInspector.swift:314"
@@ -21111,10 +21116,10 @@
   {
     "key": "Writing DNG",
     "source": "\"Writing DNG\"",
-    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:493",
+    "context": "Sources/CevicheCore/Analysis/NegativeConverter.swift:533",
     "uses": [
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:493",
-      "Sources/CevicheCore/Analysis/NegativeConverter.swift:496",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:533",
+      "Sources/CevicheCore/Analysis/NegativeConverter.swift:536",
       "Sources/CevicheCore/Analysis/PhotoDenoiser.swift:88",
       "Sources/CevicheCore/Analysis/PhotoDenoiser.swift:91",
       "Sources/CevicheCore/WideAngle/WideAngleCorrector.swift:149",

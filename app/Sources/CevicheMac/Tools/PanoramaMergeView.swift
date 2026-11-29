@@ -72,7 +72,7 @@ final class PanoramaMergeModel: ObservableObject {
                 latentAssetID = try await catalog.storeLatent(latent, pictures: try LatentImage.pictures(preview), name: "\(stem)-Panorama",
                                                               sources: sources, into: latentAssetID ?? into, store: store)
             } catch is CancellationError {
-            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep the Latent Image"), error) }
+            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
         }
     }
     var canMerge: Bool { stage == .ready && preview != nil && previewError == nil }
@@ -308,13 +308,13 @@ struct PanoramaMergeView: View {
         FormSegments(title: L10n.tr("Projection"), selection: $model.settings.projection, options: PanoramaProjection.allCases, label: { $0.title }, icon: { switch $0 { case .cylindrical: "cylinder"; case .spherical: "globe"; case .perspective: "perspective" } }).fixedSize()
             .disabled(model.alignment.map { $0.available.count < 2 } ?? true)
             .help(projectionHelp)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Text(L10n.tr("Boundary Warp")).foregroundStyle(.secondary)
         FormSlider(value: Binding(get: { model.settings.boundaryWarp * 100 }, set: { model.settings.boundaryWarp = ($0 / 100) }), in: 0...100, step: 1)
             .frame(width: 110).labelsHidden()
             .help(L10n.tr("Bends the edges out to fill the frame"))
         Text(verbatim: String(Int((model.settings.boundaryWarp * 100).rounded()))).font(.callout).monospacedDigit().frame(width: 26, alignment: .leading)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Toggle(L10n.tr("Auto Crop"), isOn: Binding(get: { model.settings.autoCrop }, set: { on in
             model.settings.autoCrop = on; if on { model.settings.fillEdges = false }
         })).help(L10n.tr("Crops to the largest rectangle the photos cover"))
@@ -325,7 +325,7 @@ struct PanoramaMergeView: View {
         .help(PanoramaSettings.canFillEdges ? L10n.tr("Fills the empty edges with AI fill")
               : L10n.tr("The \(BundledModel.inpaint.feature) model is not installed. Install it in Settings › Models."))
         if model.canUseHDR {
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             Toggle(L10n.tr("HDR"), isOn: Binding(get: { model.hdr }, set: { model.setHDR($0, catalog: catalog) }))
                 .help(L10n.tr("Merges each position’s bracket to HDR, then stitches"))
             if model.hdr {
@@ -336,7 +336,7 @@ struct PanoramaMergeView: View {
             }
         }
         if model.request.latent == nil {
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             LatentCheckbox(type: LatentImage.panorama)
         }
     }

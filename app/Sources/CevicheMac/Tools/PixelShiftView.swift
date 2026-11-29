@@ -98,7 +98,7 @@ struct PixelShiftView: View {
 
     var body: some View {
         // Every form is added to the catalog beside the sources. TIFF first: the DNG of a 16-shot set is very large.
-        ToolWorkspace(title: L10n.tr("Pixel Shift"), status: status, statusIsWarning: statusIsWarning, primary: L10n.tr("Merge to TIFF"),
+        ToolWorkspace(title: L10n.tr("Pixel Shift"), status: status, statusIsWarning: statusIsWarning, primary: L10n.tr("Merge"),
                       primaryDisabled: !model.canMerge,
                       // A DNG wider than Apple's decoder develops would open blank.
                       primaryOptions: [(L10n.tr("Merge to JPEG"), { model.merge(catalog: catalog, export: .jpeg) })]

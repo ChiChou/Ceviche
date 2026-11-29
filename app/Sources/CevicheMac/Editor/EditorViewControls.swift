@@ -19,9 +19,9 @@ struct EditorViewControls: View {
             }.foregroundStyle(model.showCaptureOverlay ? Theme.accent : .secondary)
                 .help(L10n.tr("Capture Info (⇧I)"))
                 .accessibilityLabel(L10n.tr("Capture Info")).accessibilityAddTraits(model.showCaptureOverlay ? .isSelected : [])
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             ZoomControls(model: model, showsSlider: showsZoomSlider)
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             if model.catalogAssetID != nil { FilmstripToggle(editor: model) }
         }.buttonStyle(.plain).font(.system(size: 13)).foregroundStyle(.secondary).disabled(!model.hasImage)
     }

@@ -58,7 +58,7 @@ final class PanoramaBracketsTests: XCTestCase {
         let included = model.alignment?.included
         model.keepLatent(catalog: catalog, output: true)
         try await Task.sleep(for: .milliseconds(300))
-        XCTAssertNil(model.latentAssetID, "a merge keeps nothing until Keep Latent Image is ticked")
+        XCTAssertNil(model.latentAssetID, "a merge keeps nothing until Keep Editable is ticked")
         UserDefaults.standard.set(true, forKey: LatentPreference.key(LatentImage.panorama))
         model.keepLatent(catalog: catalog, output: true)
         for _ in 0..<600 where model.latentAssetID == nil { try await Task.sleep(for: .milliseconds(50)) }

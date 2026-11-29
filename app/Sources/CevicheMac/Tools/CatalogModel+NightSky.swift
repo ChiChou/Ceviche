@@ -69,12 +69,12 @@ extension CatalogModel {
                 let latent = try LatentImage.load(url)
                 // Its display options are optional: options that can't be read fall back to the defaults when the tool opens.
                 guard latent.catalogID == store.manifest.id else {
-                    self.failure = Failure(L10n.tr("Couldn’t Open the Latent Image"), L10n.tr("The latent image’s source catalog is not open.")); return
+                    self.failure = Failure(L10n.tr("Couldn’t Reopen the Tool"), L10n.tr("The catalog its photos are in is not open.")); return
                 }
                 var sources: [CatalogAsset] = []
                 for source in latent.sources {
                     guard let found = try? await store.asset(source.assetID), found.trashedAt == nil, !found.isLatent else {
-                        self.failure = Failure(L10n.tr("Couldn’t Open the Latent Image"), L10n.tr("The source photo “\(source.filename)” is no longer in the library. A latent image opens only with all of its source photos."))
+                        self.failure = Failure(L10n.tr("Couldn’t Reopen the Tool"), L10n.tr("The source photo “\(source.filename)” is no longer in the library. It reopens only with all of its source photos."))
                         return
                     }
                     sources.append(found)
@@ -92,13 +92,17 @@ extension CatalogModel {
                     panoramaMerge = PanoramaMergeRequest(assets: sources, latent: (asset.id, try latent.panoramaSettings(), latent.sources))
                     return
                 }
+                if latent.type == LatentImage.negative {
+                    negative = NegativeRequest(assets: sources, latent: (asset.id, try latent.negativeSettings(), latent.sources))
+                    return
+                }
                 if latent.type == LatentImage.timelapse {
                     timelapse = TimelapseRequest(assets: sources, latent: (asset.id, try latent.timelapseSettings()))
                     return
                 }
                 guard let tool = NightSkyTool(rawValue: latent.type) else { return }
                 nightSky = NightSkyRequest(tool: tool, assets: sources, latentURL: url, latentAssetID: asset.id)
-            } catch { self.failure = Failure(L10n.tr("Couldn’t Open the Latent Image"), error) }
+            } catch { self.failure = Failure(L10n.tr("Couldn’t Reopen the Tool"), error) }
         }
     }
 

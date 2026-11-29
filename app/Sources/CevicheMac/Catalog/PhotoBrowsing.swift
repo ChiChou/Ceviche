@@ -96,7 +96,7 @@ private struct FilmstripThumbnail: View {
 
 /// The file type a filmstrip cell shows; a latent image's package extension is too long for a badge.
 private func filmstripType(_ name: NSString) -> String {
-    name.pathExtension == LatentImage.fileExtension ? L10n.tr("Latent").uppercased() : name.pathExtension.uppercased()
+    name.pathExtension == LatentImage.fileExtension ? L10n.tr("Editable").uppercased() : name.pathExtension.uppercased()
 }
 
 /// Which photo of a series a Photo cell is: its name and file type in the corner, or the type alone on a cell too narrow
@@ -175,7 +175,7 @@ struct FilmstripCullingBar: View {
     var body: some View {
         HStack(spacing: 12) {
             if !catalog.isFolderIndex { PhotoRatingControls(catalog: catalog, editor: editor) }
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             PhotoLabelControls(catalog: catalog, targets: catalog.cullingTargets(editor: editor))
         }
         .font(.system(size: 13)).foregroundStyle(.secondary)

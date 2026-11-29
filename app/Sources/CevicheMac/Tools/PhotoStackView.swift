@@ -295,7 +295,7 @@ struct PhotoStackView: View {
                 Toggle(L10n.tr("Strokes Only"), isOn: $model.settings.strokesOnly)
                     .help(L10n.tr("A photo adds only light clearly brighter than the base: for light painting on black, where each pass also spills light on the room. Cuts faint light too."))
             }
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             paintControls
             Spacer(minLength: 0)
         }
@@ -306,28 +306,28 @@ struct PhotoStackView: View {
     /// gives an area back to the stack, a look at the brush's photo alone, and the reset.
     @ViewBuilder private var paintControls: some View {
         HStack(spacing: 2) {
-            NightSkyIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
+            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
                 .help(L10n.tr("Undoes the last brush stroke or reset (⌘Z)"))
-            NightSkyIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
+            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
                 .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
         }
         NightSkyBrushSize(diameter: $model.brushDiameter)
         HStack(spacing: 2) {
             if model.settings.mode.blendsOverBase {
-                NightSkyIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Bring Light Back"), on: model.brush == .add) { model.use(.add) }
+                ToolIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Bring Light Back"), on: model.brush == .add) { model.use(.add) }
                     .help(L10n.tr("Bring Light Back: paint to use a photo’s light again where it was taken out"))
-                NightSkyIconButton(icon: "paintbrush.pointed", badge: "minus", label: L10n.tr("Take Light Out"), on: model.brush == .remove) { model.use(.remove) }
+                ToolIconButton(icon: "paintbrush.pointed", badge: "minus", label: L10n.tr("Take Light Out"), on: model.brush == .remove) { model.use(.remove) }
                     .help(L10n.tr("Take Light Out: paint where one photo’s light shouldn’t show, such as spill or glare. Click a photo below to choose which."))
             } else {
-                NightSkyIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Show Photo Here"), on: model.brush == .add) { model.use(.add) }
+                ToolIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Show Photo Here"), on: model.brush == .add) { model.use(.add) }
                     .help(L10n.tr("Show Photo Here: paint where the stack chose wrongly to show one photo there instead. Click a photo below to choose which."))
-                NightSkyIconButton(icon: "paintbrush.pointed", badge: "minus", label: L10n.tr("Back to Stack"), on: model.brush == .remove) { model.use(.remove) }
+                ToolIconButton(icon: "paintbrush.pointed", badge: "minus", label: L10n.tr("Back to Stack"), on: model.brush == .remove) { model.use(.remove) }
                     .help(L10n.tr("Back to Stack: paint to give an area back to the stack"))
             }
-            NightSkyIconButton(icon: "eye", label: L10n.tr("Show Photo Alone"), on: model.showingPhoto) { model.showingPhoto.toggle() }
+            ToolIconButton(icon: "eye", label: L10n.tr("Show Photo Alone"), on: model.showingPhoto) { model.showingPhoto.toggle() }
                 .disabled(model.brush == nil || model.brushPhoto == nil)
                 .help(L10n.tr("Shows the brush’s photo alone, to see what it holds"))
-            NightSkyIconButton(icon: "arrow.counterclockwise", label: L10n.tr("Reset Brush")) { model.resetPainting() }
+            ToolIconButton(icon: "arrow.counterclockwise", label: L10n.tr("Reset Brush")) { model.resetPainting() }
                 .disabled(!model.hasPainting)
                 .help(L10n.tr("Removes everything the brush painted"))
         }

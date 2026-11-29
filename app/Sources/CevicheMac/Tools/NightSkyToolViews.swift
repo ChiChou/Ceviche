@@ -69,7 +69,7 @@ struct StarTrailsView: View {
     @ViewBuilder private var toolbar: some View {
         FormSegments(title: L10n.tr("Output"), selection: $output, options: StarTrailsOutput.allCases, label: { $0.title }).labelsHidden().fixedSize()
             .help(L10n.tr("Image merges the photos into one still. Video shows the trails building up, one frame per photo, with its options beside the preview. Live Photo fits that build-up into 3 seconds and adds it to Photos."))
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Text(L10n.tr("Sky")).foregroundStyle(.secondary)
         FormSegments(title: L10n.tr("Sky"), selection: $model.settings.sky, options: StarTrailsSky.allCases, label: { $0.title }).labelsHidden().fixedSize()
             .help(L10n.tr("Brightest keeps every photo’s brightest light, aurora and glow included. One Photo keeps one photo’s sky, chosen in the strip below, and draws the stars’ trails over it."))
@@ -80,12 +80,12 @@ struct StarTrailsView: View {
         Toggle(L10n.tr("Fill Gaps"), isOn: smoothVideo ? .constant(true) : $model.settings.fillGaps).disabled(smoothVideo)
             .help(smoothVideo ? L10n.tr("Smooth trails in the video draw every pause; choose Dashed to leave them")
                   : L10n.tr("Draws the stars’ motion through the pauses between exposures, so trails don’t break. This is drawn, not captured light."))
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         NightSkyEdgeControls(settings: $model.settings, showSky: $model.showSky)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter, photo: model.settings.sky == .onePhoto ? L10n.tr("the base photo") : L10n.tr("the middle photo"))
         NightSkyHistoryButtons(history: model.history)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Toggle(L10n.tr("Objects"), isOn: Binding(get: { showsObjects }, set: { showObjects = $0 }))
             .help(L10n.tr("Lists the lines found beside the preview and outlines them over it, to choose which stay in the trails. Aircraft and satellites, whose lines continue across photos, are left out unless you include them; meteors stay unless you exclude them."))
         Spacer(minLength: 0)
@@ -177,8 +177,8 @@ struct StarTrailsView: View {
     private var primaryTitle: String {
         switch output {
         case .image: L10n.tr("Merge")
-        case .video: L10n.tr("Render Video…")
-        case .livePhoto: L10n.tr("Add Live Photo to Photos")
+        case .video: L10n.tr("Render…")
+        case .livePhoto: L10n.tr("Add to Photos")
         }
     }
     private func create(_ format: ProcessedFormat) {
@@ -243,12 +243,12 @@ struct NightSkyDenoiseView: View {
             .help(L10n.tr("Average the ground of every photo for low noise, or keep the base photo’s ground when something on it moved"))
         Toggle(L10n.tr("Reject Outliers"), isOn: $model.settings.rejectOutliers)
             .help(L10n.tr("Averages the sky again without samples far from the other photos at that spot, such as faint satellites, hot pixels and passing lights. Takes about twice as long to create."))
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         NightSkyEdgeControls(settings: $model.settings, showSky: $model.showSky)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter, photo: L10n.tr("the base photo"))
         NightSkyHistoryButtons(history: model.history)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Toggle(L10n.tr("Show Base"), isOn: $showReference).help(L10n.tr("Shows the base photo alone, to compare"))
         Spacer(minLength: 0)
     }
@@ -345,12 +345,12 @@ struct MeteorShowerView: View {
             ForEach([3, 5, 9], id: \.self) { count in Text(L10n.tr("Average \(count) Photos")).tag(count) }
         }.pickerStyle(.menu).labelsHidden().fixedSize()
             .help(L10n.tr("Averages the sky of the base photo with the photos taken just before and after it, aligned to it, to lower noise. Neighbors in time differ least from the base, so the sky glow and clouds match. A photo unchecked in the strip is replaced by the next nearest. Takes longer to create."))
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         NightSkyEdgeControls(settings: $model.settings, showSky: $model.showSky)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter, photo: L10n.tr("the base photo"))
         NightSkyHistoryButtons(history: model.history)
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Toggle(L10n.tr("Outlines"), isOn: $showOutlines)
             .help(L10n.tr("Marks every line found: green lines go into the result, red dashed ones are left out. Click a line or drag a box to select lines."))
         Spacer(minLength: 0)

@@ -184,8 +184,6 @@
 "Apply" = "Applica";
 "Apply XMP settings to the current photo. Missing fields retain current values." = "Applica le impostazioni XMP alla foto attuale. I campi mancanti mantengono i valori attuali.";
 "Apply geometry" = "Applica geometria";
-"Apply to %1$@ Photos" = "Applica a %1$@ foto";
-"Apply to 1 Photo" = "Applica a 1 foto";
 "Applying edits" = "Applicazione modifiche";
 "Aqua" = "Acqua";
 "Artist" = "Autore";
@@ -361,7 +359,6 @@
 "Create %1$@ mask" = "Crea maschera %1$@";
 "Create Timelapse Video…" = "Crea video timelapse…";
 "Create Video" = "Crea video";
-"Create Video…" = "Crea video…";
 "Create one to sync your edits and originals between devices." = "Creane uno per sincronizzare modifiche e originali tra i dispositivi.";
 "Created" = "Data di creazione";
 "Creating preview…" = "Creazione anteprima…";
@@ -614,8 +611,6 @@
 "ICC profiles must be smaller than 4 MB." = "I profili ICC devono essere inferiori a 4 MB.";
 "If a file exists" = "Se il file esiste";
 "Import" = "Importa";
-"Import %1$@ Photos" = "Importa %1$@ foto";
-"Import 1 Photo" = "Importa 1 foto";
 "Import Date" = "Data di importazione";
 "Import Photos (⇧⌘I)" = "Importa foto (⇧⌘I)";
 "Import Photos…" = "Importa foto…";
@@ -1811,8 +1806,6 @@
 "Leave out photos that only have this flaw" = "Escludi le foto che hanno solo questo difetto";
 "Looking for Flaws…" = "Ricerca di difetti…";
 "No Flaws Found" = "Nessun difetto trovato";
-"Reject %1$@ Photos" = "Scarta %1$@ foto";
-"Reject 1 Photo" = "Scarta 1 foto";
 "Tick All" = "Seleziona tutte";
 "Untick All" = "Deseleziona tutte";
 "%1$@ photos archived" = "%1$@ foto archiviate";
@@ -1883,8 +1876,6 @@
 "Texture" = "Texture";
 "Dehaze" = "Rimuovi foschia";
 "Auto Frame" = "Fotogramma automatico";
-"Convert %1$@ Negatives" = "Converti %1$@ negativi";
-"Convert 1 Negative" = "Converti 1 negativo";
 "Convert Negative" = "Converti negativo";
 "Convert Negative stopped" = "Conversione del negativo interrotta";
 "Convert Negative stopped after %1$@ of %2$@ photos" = "Conversione del negativo interrotta dopo %1$@ di %2$@ foto";
@@ -1900,11 +1891,9 @@
 "the %1$@ group" = "gruppo %1$@";
 "Convert this scan" = "Converti questa scansione";
 "Tools" = "Strumenti";
-"Balance the scans as one roll" = "Bilancia le scansioni come un unico rullino";
 "Changed here" = "Modificato qui";
 "Measuring %1$@ of %2$@" = "Misurazione %1$@ di %2$@";
 "Pick film base" = "Scegli base della pellicola";
-"Roll" = "Rullino";
 "Delete Album…" = "Elimina album…";
 "Delete “%1$@”?" = "Eliminare «%1$@»?";
 "Move Missing Photos to Trash…" = "Sposta le foto senza originale nel cestino…";
@@ -2877,7 +2866,6 @@
 "Hide Print Proof (⌘Y)" = "Nascondi prova di stampa (⌘Y)";
 "Print Proof (⌘Y)" = "Prova di stampa (⌘Y)";
 "Proof" = "Prova";
-"Save and Apply" = "Salva e applica";
 "Saved “%1$@” and applied it to %2$@ photos" = "“%1$@” salvato e applicato a %2$@ foto";
 "Saved “%1$@” and applied it to 1 photo" = "“%1$@” salvato e applicato a 1 foto";
 "Saved “%1$@”. Choose it under Camera Profile in Develop." = "“%1$@” salvato. Sceglilo in Profilo fotocamera, in Sviluppo.";
@@ -2964,7 +2952,6 @@
 "Treats the whole frame as sky, for a photo without ground or a sky that isn’t found well. Remove from Sky can still keep areas out." = "Tratta tutta l’inquadratura come cielo, per una foto senza terreno o un cielo rilevato male. Togli dal cielo può ancora escludere delle aree.";
 "Meteors in this frame of the video" = "Meteore in questo fotogramma del video";
 "output|Image" = "Immagine";
-"Render Video…" = "Esegui rendering video…";
 "Smooth trails in the video draw every pause; choose Dashed to leave them" = "Con scie Continue il video riempie ogni pausa; scegli Tratteggiate per lasciarle";
 "Crop: edit the video’s frame on the preview, drag it to move it, a corner to resize it" = "Ritaglia: modifica l’inquadratura del video nell’anteprima, trascinala per spostarla, trascina un angolo per ridimensionarla";
 "Outlines" = "Contorni";
@@ -2976,14 +2963,6 @@
 "Use New Lines" = "Usa nuove linee";
 "Keep Previous Lines" = "Mantieni linee precedenti";
 "Aligning again found other lines. Using them clears the lines you chose." = "Il nuovo allineamento ha trovato altre linee. Usarle cancella le linee che hai scelto.";
-"Invalid latent image." = "Immagine latente non valida.";
-"Latent Image" = "Immagine latente";
-"Source changed: %1$@. Create a new latent image." = "Originale modificato: %1$@. Crea una nuova immagine latente.";
-"The latent image’s source catalog is not open." = "Il catalogo di origine dell’immagine latente non è aperto.";
-"Unknown latent image type: %1$@." = "Tipo di immagine latente sconosciuto: %1$@.";
-"Unsupported latent image version." = "Versione dell’immagine latente non supportata.";
-"Keep Latent Image" = "Conserva immagine latente";
-"What is a latent image?" = "Che cos’è un’immagine latente?";
 "Save this tool's settings as a new item in the catalog. You can open it anytime again to pick up where you left off." = "Salva le impostazioni di questo strumento come nuovo elemento nel catalogo. Puoi riaprirlo in qualsiasi momento per riprendere da dove avevi lasciato.";
 
 "Select Photos" = "Seleziona foto";
@@ -3020,8 +2999,6 @@
 "Mine" = "Miei";
 "Saved and imported looks appear here." = "Qui compaiono le rese cromatiche salvate e importate.";
 "Shortcut: %1$@" = "Scorciatoia: %1$@";
-"Open in %1$@" = "Apri in %1$@";
-"Latent" = "Latente";
 "This document was created by %1$@ with your previous settings and sources. Open it to pick up where you left off, change anything and export again." = "Questo documento è stato creato da %1$@ con le tue impostazioni e sorgenti precedenti. Aprilo per riprendere da dove avevi lasciato, modificare qualsiasi cosa ed esportare di nuovo.";
 "%1$@ has a different exposure than %2$@." = "%1$@ ha un’esposizione diversa da %2$@.";
 "%1$@ isn’t from a camera Pixel Shift supports." = "%1$@ non proviene da una fotocamera supportata da Pixel Shift.";
@@ -3036,8 +3013,6 @@
 "Choose one Hasselblad multi-shot photo." = "Scegli una sola foto multi-shot Hasselblad.";
 "The photos couldn’t be merged." = "Impossibile unire le foto.";
 "Writing %1$@ × %2$@ %3$@" = "Scrittura %3$@ da %1$@ × %2$@";
-"Couldn’t Open the Latent Image" = "Impossibile aprire l’immagine latente";
-"The source photo “%1$@” is no longer in the library. A latent image opens only with all of its source photos." = "La foto originale “%1$@” non è più nella libreria. Un’immagine latente si apre solo con tutte le sue foto originali.";
 "Catalog Deleted on Another Mac" = "Catalogo eliminato su un altro Mac";
 "Couldn’t Back Up the Catalog" = "Impossibile eseguire il backup del catalogo";
 "Couldn’t Convert the Negatives" = "Impossibile convertire i negativi";
@@ -3051,7 +3026,6 @@
 "Couldn’t Export XMP" = "Impossibile esportare l’XMP";
 "Couldn’t Import" = "Impossibile importare";
 "Couldn’t Import XMP" = "Impossibile importare l’XMP";
-"Couldn’t Keep the Latent Image" = "Impossibile conservare l’immagine latente";
 "Couldn’t Merge the Photos" = "Impossibile unire le foto";
 "Couldn’t Move the Folder to Trash" = "Impossibile spostare la cartella nel cestino";
 "Couldn’t Move to Trash" = "Impossibile spostare nel cestino";
@@ -3341,7 +3315,6 @@
 "Allow Ceviche to add photos in System Settings › Privacy & Security › Photos." = "Consenti a Ceviche di aggiungere foto in Impostazioni di Sistema › Privacy e sicurezza › Foto.";
 "Couldn’t Add to Photos" = "Impossibile aggiungere a Foto";
 "Live Photo added to Photos" = "Live Photo aggiunta a Foto";
-"Add Live Photo to Photos" = "Aggiungi Live Photo a Foto";
 "LIVE" = "LIVE";
 "Live" = "Live";
 "Playback" = "Riproduzione";
@@ -3474,8 +3447,6 @@
 "%1$@ of %2$@ photos have faces" = "%1$@ di %2$@ foto hanno volti";
 "Finding faces in %1$@ of %2$@ photos…" = "Ricerca dei volti in %1$@ di %2$@ foto…";
 "Developed at the photo's white balance and cleaned on this Mac; the DNG keeps the photo's EXIF and edits. The preview shows the photo at its white balance and Exposure." = "Sviluppata con il bilanciamento del bianco della foto e ripulita su questo Mac; il DNG conserva EXIF e modifiche della foto. L’anteprima mostra la foto con il suo bilanciamento del bianco e la sua esposizione.";
-"Correct Faces" = "Correggi volti";
-"Reduce Noise" = "Riduci rumore";
 "Saves a DNG beside the original." = "Salva un DNG accanto all’originale.";
 "Saves a copy beside the original." = "Salva una copia accanto all’originale.";
 "Cache" = "Cache";
@@ -3489,3 +3460,23 @@
 "The development could not be read." = "Impossibile leggere lo sviluppo.";
 "Merged edits" = "Modifiche unite";
 "Other edits" = "Altre modifiche";
+"Changed since saved: %1$@" = "Modificato dopo il salvataggio: %1$@";
+"About Keep Editable" = "Informazioni su Mantieni modificabile";
+"Couldn’t Keep It Editable" = "Impossibile mantenerlo modificabile";
+"Couldn’t Reopen the Tool" = "Impossibile riaprire lo strumento";
+"Editable" = "Modificabile";
+"Invalid editable item." = "Elemento modificabile non valido.";
+"Keep Editable" = "Mantieni modificabile";
+"Made by a newer version of Ceviche." = "Creato con una versione più recente di Ceviche.";
+"Made by a tool this version doesn’t have: %1$@." = "Creato con uno strumento che questa versione non ha: %1$@.";
+"Reopen in %1$@" = "Riapri in %1$@";
+"Source changed: %1$@. Make it again from the photos." = "Originale modificato: %1$@. Ricrealo dalle foto.";
+"The catalog its photos are in is not open." = "Il catalogo delle sue foto non è aperto.";
+"The source photo “%1$@” is no longer in the library. It reopens only with all of its source photos." = "La foto originale «%1$@» non è più nella libreria. Si riapre solo con tutte le sue foto originali.";
+"Add to Photos" = "Aggiungi a Foto";
+"Convert" = "Converti";
+"Correct" = "Correggi";
+"Denoise" = "Riduci rumore";
+"Render…" = "Esegui rendering…";
+"Balance the scans together, as frames of one roll, instead of each on its own" = "Bilancia le scansioni insieme, come fotogrammi di uno stesso rullino, invece che ognuna a sé";
+"Same Roll" = "Stesso rullino";

@@ -184,8 +184,6 @@
 "Apply" = "应用";
 "Apply XMP settings to the current photo. Missing fields retain current values." = "将 XMP 设置应用到当前照片。缺失的字段将保留当前值。";
 "Apply geometry" = "应用几何调整";
-"Apply to %1$@ Photos" = "应用到 %1$@ 张照片";
-"Apply to 1 Photo" = "应用到 1 张照片";
 "Applying edits" = "正在应用编辑";
 "Aqua" = "浅绿色";
 "Artist" = "作者";
@@ -361,7 +359,6 @@
 "Create %1$@ mask" = "创建%1$@蒙版";
 "Create Timelapse Video…" = "制作延时视频…";
 "Create Video" = "制作视频";
-"Create Video…" = "制作视频…";
 "Create one to sync your edits and originals between devices." = "创建目录，以在设备间同步编辑和原片。";
 "Created" = "创建时间";
 "Creating preview…" = "正在创建预览…";
@@ -614,8 +611,6 @@
 "ICC profiles must be smaller than 4 MB." = "ICC 描述文件必须小于 4 MB。";
 "If a file exists" = "如果文件已存在";
 "Import" = "导入";
-"Import %1$@ Photos" = "导入 %1$@ 张照片";
-"Import 1 Photo" = "导入 1 张照片";
 "Import Date" = "导入日期";
 "Import Photos (⇧⌘I)" = "导入照片 (⇧⌘I)";
 "Import Photos…" = "导入照片…";
@@ -1811,8 +1806,6 @@
 "Leave out photos that only have this flaw" = "排除仅有此瑕疵的照片";
 "Looking for Flaws…" = "正在查找瑕疵…";
 "No Flaws Found" = "未发现瑕疵";
-"Reject %1$@ Photos" = "弃用 %1$@ 张照片";
-"Reject 1 Photo" = "弃用 1 张照片";
 "Tick All" = "全部勾选";
 "Untick All" = "全部取消勾选";
 "%1$@ photos archived" = "已归档 %1$@ 张照片";
@@ -1883,8 +1876,6 @@
 "Texture" = "纹理";
 "Dehaze" = "去雾";
 "Auto Frame" = "自动取景框";
-"Convert %1$@ Negatives" = "转换 %1$@ 张负片";
-"Convert 1 Negative" = "转换 1 张负片";
 "Convert Negative" = "转换负片";
 "Convert Negative stopped" = "负片转换已停止";
 "Convert Negative stopped after %1$@ of %2$@ photos" = "负片转换在 %2$@ 张中的第 %1$@ 张后停止";
@@ -1900,11 +1891,9 @@
 "the %1$@ group" = "%1$@ 组";
 "Convert this scan" = "转换这张扫描";
 "Tools" = "工具";
-"Balance the scans as one roll" = "将所有扫描作为一卷胶卷统一平衡";
 "Changed here" = "已在此更改";
 "Measuring %1$@ of %2$@" = "正在测量第 %1$@ 张，共 %2$@ 张";
 "Pick film base" = "选取片基";
-"Roll" = "整卷";
 "Delete Album…" = "删除相簿…";
 "Delete “%1$@”?" = "删除“%1$@”？";
 "Move Missing Photos to Trash…" = "将缺少原件的照片移到废纸篓…";
@@ -2877,7 +2866,6 @@
 "Hide Print Proof (⌘Y)" = "隐藏印刷打样 (⌘Y)";
 "Print Proof (⌘Y)" = "印刷打样 (⌘Y)";
 "Proof" = "打样";
-"Save and Apply" = "存储并应用";
 "Saved “%1$@” and applied it to %2$@ photos" = "已存储“%1$@”并应用到 %2$@ 张照片";
 "Saved “%1$@” and applied it to 1 photo" = "已存储“%1$@”并应用到 1 张照片";
 "Saved “%1$@”. Choose it under Camera Profile in Develop." = "已存储“%1$@”。可在“修图”的“相机配置文件”中选取。";
@@ -2964,7 +2952,6 @@
 "Treats the whole frame as sky, for a photo without ground or a sky that isn’t found well. Remove from Sky can still keep areas out." = "将整个画面视为天空，适用于没有地面或天空检测不佳的照片。“移出天空”仍可排除部分区域。";
 "Meteors in this frame of the video" = "视频此帧中的流星";
 "output|Image" = "图像";
-"Render Video…" = "渲染视频…";
 "Smooth trails in the video draw every pause; choose Dashed to leave them" = "视频中的“连贯”星轨会补绘所有间隔；选择“虚线”可保留间隔";
 "Crop: edit the video’s frame on the preview, drag it to move it, a corner to resize it" = "裁剪：在预览上编辑视频画框，拖移可移动，拖移角可调整大小";
 "Outlines" = "轮廓";
@@ -2976,14 +2963,6 @@
 "Use New Lines" = "使用新的线";
 "Keep Previous Lines" = "保留之前的线";
 "Aligning again found other lines. Using them clears the lines you chose." = "重新对齐发现了其他线。使用它们会清除你选择的线。";
-"Invalid latent image." = "潜影无效。";
-"Latent Image" = "潜影";
-"Source changed: %1$@. Create a new latent image." = "源图像已更改：%1$@。请创建新的潜影。";
-"The latent image’s source catalog is not open." = "潜影的源目录未打开。";
-"Unknown latent image type: %1$@." = "未知的潜影类型：%1$@。";
-"Unsupported latent image version." = "不支持此潜影版本。";
-"Keep Latent Image" = "保留潜影";
-"What is a latent image?" = "什么是潜影？";
 "Save this tool's settings as a new item in the catalog. You can open it anytime again to pick up where you left off." = "将此工具的设置存为目录中的一个新项目。随时可以再次打开，从上次停下的地方继续。";
 
 "Select Photos" = "选择照片";
@@ -3020,8 +2999,6 @@
 "Mine" = "我的";
 "Saved and imported looks appear here." = "存储和导入的外观显示在这里。";
 "Shortcut: %1$@" = "快捷键：%1$@";
-"Open in %1$@" = "在“%1$@”中打开";
-"Latent" = "潜影";
 "This document was created by %1$@ with your previous settings and sources. Open it to pick up where you left off, change anything and export again." = "此文档由“%1$@”使用你之前的设置和源照片创建。打开即可从上次停下的地方继续，修改任意内容并重新导出。";
 "%1$@ has a different exposure than %2$@." = "%1$@ 与 %2$@ 的曝光不同。";
 "%1$@ isn’t from a camera Pixel Shift supports." = "%1$@ 不是像素转换支持的相机拍摄的。";
@@ -3036,8 +3013,6 @@
 "Choose one Hasselblad multi-shot photo." = "请选取一张 Hasselblad 多次拍摄照片。";
 "The photos couldn’t be merged." = "无法合并这些照片。";
 "Writing %1$@ × %2$@ %3$@" = "正在写入 %1$@ × %2$@ %3$@";
-"Couldn’t Open the Latent Image" = "无法打开潜影";
-"The source photo “%1$@” is no longer in the library. A latent image opens only with all of its source photos." = "源照片“%1$@”已不在图库中。潜影只有在全部源照片都在时才能打开。";
 "Catalog Deleted on Another Mac" = "目录已在另一台 Mac 上删除";
 "Couldn’t Back Up the Catalog" = "无法备份目录";
 "Couldn’t Convert the Negatives" = "无法转换负片";
@@ -3051,7 +3026,6 @@
 "Couldn’t Export XMP" = "无法导出 XMP";
 "Couldn’t Import" = "无法导入";
 "Couldn’t Import XMP" = "无法导入 XMP";
-"Couldn’t Keep the Latent Image" = "无法保留潜影";
 "Couldn’t Merge the Photos" = "无法合并照片";
 "Couldn’t Move the Folder to Trash" = "无法将文件夹移到废纸篓";
 "Couldn’t Move to Trash" = "无法移到废纸篓";
@@ -3341,7 +3315,6 @@
 "Allow Ceviche to add photos in System Settings › Privacy & Security › Photos." = "请在“系统设置” › “隐私与安全性” › “照片”中允许鲜调修图添加照片。";
 "Couldn’t Add to Photos" = "无法添加到“照片”";
 "Live Photo added to Photos" = "实况照片已添加到“照片”";
-"Add Live Photo to Photos" = "将实况照片添加到“照片”";
 "LIVE" = "实况";
 "Live" = "实况";
 "Playback" = "播放";
@@ -3474,8 +3447,6 @@
 "%1$@ of %2$@ photos have faces" = "%2$@ 张照片里有 %1$@ 张有人脸";
 "Finding faces in %1$@ of %2$@ photos…" = "正在 %2$@ 张照片中查找人脸（已完成 %1$@ 张）…";
 "Developed at the photo's white balance and cleaned on this Mac; the DNG keeps the photo's EXIF and edits. The preview shows the photo at its white balance and Exposure." = "按照片的白平衡显影，并在这台 Mac 上清理；DNG 保留照片的 EXIF 和编辑。预览按照片的白平衡和曝光显示。";
-"Correct Faces" = "校正面部";
-"Reduce Noise" = "降噪";
 "Saves a DNG beside the original." = "在原片旁存储一个 DNG。";
 "Saves a copy beside the original." = "在原片旁存储一个副本。";
 "Cache" = "缓存";
@@ -3489,3 +3460,23 @@
 "The development could not be read." = "无法读取此照片的修图设置。";
 "Merged edits" = "已合并编辑";
 "Other edits" = "其他编辑";
+"Changed since saved: %1$@" = "保存后已更改：%1$@";
+"About Keep Editable" = "关于“保持可编辑”";
+"Couldn’t Keep It Editable" = "无法保持可编辑";
+"Couldn’t Reopen the Tool" = "无法重新打开工具";
+"Editable" = "可编辑";
+"Invalid editable item." = "无效的可编辑项目。";
+"Keep Editable" = "保持可编辑";
+"Made by a newer version of Ceviche." = "由更新版本的 Ceviche 创建。";
+"Made by a tool this version doesn’t have: %1$@." = "由此版本没有的工具创建：%1$@。";
+"Reopen in %1$@" = "在“%1$@”中重新打开";
+"Source changed: %1$@. Make it again from the photos." = "原片已更改：%1$@。请用照片重新制作。";
+"The catalog its photos are in is not open." = "其照片所在的图库未打开。";
+"The source photo “%1$@” is no longer in the library. It reopens only with all of its source photos." = "原片“%1$@”已不在图库中。只有在所有原片都在时才能重新打开。";
+"Add to Photos" = "添加到“照片”";
+"Convert" = "转换";
+"Correct" = "校正";
+"Denoise" = "降噪";
+"Render…" = "渲染…";
+"Balance the scans together, as frames of one roll, instead of each on its own" = "将这些扫描作为同一卷胶卷的画幅一起平衡，而不是逐张单独平衡";
+"Same Roll" = "同一卷";

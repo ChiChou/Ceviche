@@ -122,7 +122,7 @@ struct IDPhotoDialog: View {
         Toggle(L10n.tr("Use next time"), isOn: Binding(get: { session.rememberChoice }, set: { session.rememberChoice = $0 }))
             .toggleStyle(.formCheckbox).fixedSize().disabled(layout == nil)
             .help(L10n.tr("Open with this document and paper next time"))
-        Rule(.vertical).frame(height: 16)
+        ToolbarDivider()
         Group {
             Toggle(L10n.tr("Replace Background"), isOn: Binding(get: { layout?.background != nil }, set: { session.replaceBackground($0) }))
                 .toggleStyle(.formCheckbox).fixedSize()
@@ -135,7 +135,7 @@ struct IDPhotoDialog: View {
                     }), supportsOpacity: false).labelsHidden().fixedSize()
             }
             if session.photos.contains(where: \.matting) { ProgressView().controlSize(.mini) }
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             if let layout {
                 PanelPicker(title: L10n.tr("Paper"), selection: Binding(get: { layout.sheet.paper }, set: { paper in session.setShared { $0.sheet.paper = paper } }),
                             options: IDPhotoSheet.Paper.allCases, label: { paperTitle($0, layout: layout) }).fixedSize()

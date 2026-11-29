@@ -29,7 +29,7 @@ public struct LatentImage: Codable, Sendable {
     /// The Night Sky tools' types, each a `NightSkyTool` raw value: several photos and an analysis.
     public static let nightSkyTypes = ["starTrails", "denoise", "meteorShower"]
     /// One photo's Creative Filters stack, applied to its current development; no analysis. Other types are beside
-    /// their payloads: `TimelapseLatent`, `PanoramaLatent`,
+    /// their payloads: `TimelapseLatent`, `PanoramaLatent`, `NegativeLatent`,
     /// and for `focusStack` its `FocusStackSettings`.
     public static let creativeFilters = "creativeFilters"
 
@@ -46,7 +46,7 @@ public struct LatentImage: Codable, Sendable {
         public func validate(_ url: URL) throws {
             let stamp = try CatalogImporter.fileStamp(url)
             guard stamp.fileSize == size, stamp.contentModificationDate == modified else {
-                throw EditorError.invalidDocument(L10n.tr("Source changed: \(filename). Create a new latent image."))
+                throw EditorError.invalidDocument(L10n.tr("Source changed: \(filename). Make it again from the photos."))
             }
         }
     }
@@ -67,7 +67,7 @@ public struct LatentImage: Codable, Sendable {
         return try JSONDecoder().decode(CreativeFilterStack.self, from: settings).validated()
     }
     public static func isBundle(_ url: URL) -> Bool { url.pathExtension.lowercased() == fileExtension }
-    public static func invalid() -> EditorError { .invalidDocument(L10n.tr("Invalid latent image.")) }
+    public static func invalid() -> EditorError { .invalidDocument(L10n.tr("Invalid editable item.")) }
     public static func validatePackage(_ url: URL) throws {
         let keys: Set<URLResourceKey> = [.isSymbolicLinkKey, .isDirectoryKey, .isRegularFileKey]
         guard try url.resourceValues(forKeys: keys).isDirectory == true,
@@ -84,10 +84,10 @@ public struct LatentImage: Codable, Sendable {
         let data = try Data(contentsOf: url.appendingPathComponent("manifest.json"))
         let header = try JSONDecoder().decode(Header.self, from: data)
         guard header.formatVersion == 1, header.typeVersion == 1, header.analysisVersion == 1 else {
-            throw EditorError.invalidDocument(L10n.tr("Unsupported latent image version."))
+            throw EditorError.invalidDocument(L10n.tr("Made by a newer version of Ceviche."))
         }
-        guard nightSkyTypes.contains(header.type) || [creativeFilters, timelapse, panorama, focusStack].contains(header.type) else {
-            throw EditorError.invalidDocument(L10n.tr("Unknown latent image type: \(header.type)."))
+        guard nightSkyTypes.contains(header.type) || [creativeFilters, timelapse, panorama, focusStack, negative].contains(header.type) else {
+            throw EditorError.invalidDocument(L10n.tr("Made by a tool this version doesn’t have: \(header.type)."))
         }
         let object = try JSONDecoder().decode(Self.self, from: data)
         guard object.width > 0, object.height > 0, Set(object.sources.map(\.assetID)).count == object.sources.count else { throw invalid() }
@@ -99,6 +99,10 @@ public struct LatentImage: Codable, Sendable {
         case timelapse:
             guard object.sources.count >= 2, object.analysisID.isEmpty else { throw invalid() }
             _ = try object.timelapseSettings()
+            return object
+        case negative:
+            guard object.analysisID.isEmpty else { throw invalid() }
+            _ = try object.negativeSettings()
             return object
         case focusStack:
             guard object.sources.count >= 2, object.analysisID.isEmpty else { throw invalid() }

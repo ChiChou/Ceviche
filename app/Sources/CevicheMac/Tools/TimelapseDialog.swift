@@ -14,7 +14,7 @@ struct TimelapseDialog: View {
     var body: some View {
         // The title bar names the tool and says what stops it; the length and size are read at the top of the options.
         ToolWorkspace(title: live ? L10n.tr("Live Photo") : L10n.tr("Timelapse Video"), status: problem ?? "", statusIsWarning: problem != nil, statusHelp: problem ?? "",
-                      primary: live ? L10n.tr("Add Live Photo to Photos") : L10n.tr("Create Video…"), primaryDisabled: !model.canCreate,
+                      primary: live ? L10n.tr("Add to Photos") : L10n.tr("Render…"), primaryDisabled: !model.canCreate,
                       cancel: { model.close(catalog: catalog) }, action: { model.create(catalog: catalog) }) {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
@@ -95,7 +95,7 @@ struct TimelapseDialog: View {
             // Crop on the preview it changes; how the paused frame was made beside it.
             .overlay(alignment: .topTrailing) {
                 if model.stage == .ready {
-                    NightSkyIconButton(icon: "crop", label: L10n.tr("Crop"), on: model.mode == .crop) { model.mode = model.mode == .crop ? .video : .crop }
+                    ToolIconButton(icon: "crop", label: L10n.tr("Crop"), on: model.mode == .crop) { model.mode = model.mode == .crop ? .video : .crop }
                         .background(.black.opacity(model.mode == .crop ? 0 : 0.45), in: RoundedRectangle(cornerRadius: Theme.Radius.control))
                         .environment(\.colorScheme, .dark)
                         .help(L10n.tr("Crop: edit the video’s frame on the preview, drag it to move it, a corner to resize it"))

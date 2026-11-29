@@ -87,7 +87,7 @@ extension NightSkyEditorTests {
         XCTAssertTrue(model.canMerge, model.previewError ?? "the preview did not finish")
         try await Task.sleep(for: .milliseconds(300))
         let unticked = try await store.assets()
-        XCTAssertFalse(unticked.contains(where: \.isLatent), "nothing is kept until Keep Latent Image is ticked")
+        XCTAssertFalse(unticked.contains(where: \.isLatent), "nothing is kept until Keep Editable is ticked")
         // Ticked partway through, it saves the analysis already made.
         UserDefaults.standard.set(true, forKey: LatentPreference.key(NightSkyTool.starTrails.rawValue))
         model.latentTicked()

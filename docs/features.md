@@ -199,19 +199,18 @@ strokes (dust, AI fills, objects, people, face spots) are burnt into the result 
 Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligned as shot.
 
 - **Job progress.** Merges, AI Noise Reduction, Wide-Angle Faces and Convert Negative show each running job as a progress bar above the grid, with a button to abort it. The finished photo joins the grid where it sorts. AI Noise Reduction and Wide-Angle Faces work on one photo at a time, as each needs its own check in the tool.
-- **Latent images.** Named after the invisible picture on exposed film that only developing brings out, a latent
-  image is a catalog item holding a tool's work on its source photos (settings, chosen lines and what analysis found)
-  but no pixels of its own; **Merge** or **Render Video…** develops it into a photo or video, and it stays for the
-  next version. Tick **Keep Latent Image** to keep one (in Creative Filters' Export dialog, otherwise among the
-  tool's options; each tool remembers it). The Night Sky tools then save one as you work, and reopening it skips
-  finding and aligning the stars again; the other tools leave one with their first output and update it from then
-  on. Merge to Panorama keeps
-  its alignment (a source changed since aligns again), Focus Stack its layer brush, Timelapse its framing, timing and
-  photos left out, and Creative Filters one per photo with its stack.
-  Double-click one to pick up where you left off. They browse like photos, in the grid and in Develop's filmstrip;
-  Develop shows the picture the tool last saved, with no editing panels, and **Open in** its tool. Latent images exist only in the catalog,
-  never as files, and can't be opened once a source photo is missing; a Night Sky one also not once a source has
-  changed.
+- **Keep Editable.** A tool's work on its source photos (settings, chosen lines and what analysis found) kept as an
+  editable catalog item with no pixels of its own; **Merge** or **Render…** develops it into a photo or video, and
+  it stays for the next version. Tick **Keep Editable** to keep one (in Creative Filters' Export dialog, otherwise
+  among the tool's options; each tool remembers it). The Night Sky tools then save one as you work, and reopening it
+  skips finding and aligning the stars again; the other tools leave one with their first output and update it from
+  then on. Merge to Panorama keeps its alignment (a source changed since aligns again), Focus Stack its layer brush,
+  Timelapse its framing, timing and photos left out, Convert Negative each scan's frame, film, orientation, base and
+  roll inversion with the rolls and scans left out (a source changed since is framed and measured again), and
+  Creative Filters one per photo with its stack. Double-click one to pick up where you left off. They browse like
+  photos, in the grid and in Develop's filmstrip; Develop shows the picture the tool last saved, with no editing
+  panels, and **Reopen in** its tool. They exist only in the catalog, never as files, and can't be reopened once a
+  source photo is missing; a Night Sky one also not once a source has changed.
 - **Merge to Panorama.** Aligns and blends overlapping frames, with a cylindrical, spherical or perspective projection.
   When the frames are brackets, HDR turns on and each position's bracket is merged to HDR before stitching, with
   its own Deghost setting. The result is a DNG, so a panorama larger than macOS can develop as a DNG opens blank.
@@ -255,8 +254,12 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   in when the EXIF lacks it or is wrong; Correct waits for one. The copy follows the same destination rules as merges. It is a DNG for
   a RAW; for other photos **Format** Original keeps HEIC, JPEG, TIFF or PNG (HDR gain map included) and saves rarer
   formats such as AVIF as HEIC, or TIFF saves a 16-bit TIFF.
-- **Convert Negative.** Inverts film scans using the film base, splits a roll by base when they differ, and balances
-  each frame.
+- **Convert Negative.** Inverts film scans using the film base. **Same Roll** balances the scans together as frames
+  of one roll, and offers to split them when they look like several rolls. With the preview inverted, the strip shows
+  each balanced scan's positive, and a warning count steps through the scans converted on their own. A side panel
+  shows the scan printed on each paper, or on each stock with the paper chosen, for colour film. **Keep Editable**
+  saves the session before converting, so a roll can be reopened to fix one frame and convert again into new
+  positives.
 - **Creative Filters.** A stack of output filters applied in order: glow, diffusion, bloom, bokeh, polarizer, AI noise
   reduction, pro contrast, tonal contrast, detail extractor, bleach bypass, cross processing, darken and lighten
   center, fog, reflector, light leak, dust and scratches, border and output sharpening. Diffusion's Type picks a

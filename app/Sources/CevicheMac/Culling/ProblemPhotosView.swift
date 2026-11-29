@@ -176,7 +176,7 @@ struct ProblemPhotosView: View {
                 ActivityIndicator(center: catalog.activity)
             }
             ToolCancelButton(action: cancel)
-            ToolPrimaryButton(title: count == 1 ? L10n.tr("Reject 1 Photo") : L10n.tr("Reject \(count.formatted()) Photos"), minWidth: 90) {
+            ToolPrimaryButton(title: L10n.tr("Reject"), minWidth: 90) {
                 model.reject(catalog: catalog, editor: editor)
             }
             .disabled(count == 0).help(L10n.tr("Flag the ticked photos as rejected; nothing is deleted"))

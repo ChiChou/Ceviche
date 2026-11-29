@@ -3,8 +3,10 @@ import CevicheCore
 
 struct NegativeRequest: Identifiable {
     let id = UUID()
-    /// In capture order.
+    /// In capture order, or the order a latent image saved them in.
     let assets: [CatalogAsset]
+    /// The latent image this opens, with the session it saved and its sources as they were.
+    var latent: (assetID: String, saved: NegativeLatent, sources: [LatentImage.Source])?
 }
 
 /// Convert Negative: a camera scan of a film negative, straightened, cropped and inverted into a linear DNG beside it.

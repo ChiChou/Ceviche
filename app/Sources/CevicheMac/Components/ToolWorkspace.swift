@@ -61,10 +61,10 @@ struct ToolWorkspace<Toolbar: View, Content: View, Actions: View>: View {
 extension ToolWorkspace where Actions == EmptyView {
     init(title: String, status: String = "", statusIsWarning: Bool = false, statusHelp: String = "", primary: String, primaryDisabled: Bool = false,
          primaryOptions: [(title: String, action: () -> Void)] = [],
-         cancel: @escaping () -> Void, action: @escaping () -> Void, escape: (() -> Void)? = nil,
+         cancel: @escaping () -> Void, action: @escaping () -> Void, escape: (() -> Void)? = nil, cancelTitle: String? = nil,
          @ViewBuilder toolbar: () -> Toolbar, @ViewBuilder content: () -> Content) {
         self.init(title: title, status: status, statusIsWarning: statusIsWarning, statusHelp: statusHelp, primary: primary, primaryDisabled: primaryDisabled,
-                  primaryOptions: primaryOptions, cancel: cancel, action: action, escape: escape, toolbar: toolbar, content: content, actions: { EmptyView() })
+                  primaryOptions: primaryOptions, cancel: cancel, action: action, escape: escape, cancelTitle: cancelTitle, toolbar: toolbar, content: content, actions: { EmptyView() })
     }
 }
 
