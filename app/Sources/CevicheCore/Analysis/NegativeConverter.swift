@@ -708,6 +708,8 @@ public struct NegativePrint: Codable, Hashable, Sendable {
         var settings = FilmSimulation(stock: stock); settings.medium = paper
         settings.grain = 0; settings.halation = 0
         guard width > 0, height > 0, let medium = settings.output, medium.id == paper, medium.kind == .paper || medium.kind == .printFilm else { return nil }
-        return FilmSimulationRenderer.print(scan: scan, width: width, height: height, base: inversion.base, settings: settings)
+        var positive = scan
+        inversion.apply(&positive)
+        return FilmSimulationRenderer.print(positive: positive, width: width, height: height, settings: settings)
     }
 }

@@ -2525,7 +2525,6 @@
 "Leave this exposure out of the merge (⌫)" = "Excluye esta exposición de la combinación (⌫)";
 "Object selection needs iPadOS 27 or later" = "La selección de objetos requiere iPadOS 27 o posterior";
 "Tap inside the object to select it." = "Toca dentro del objeto para seleccionarlo.";
-"%1$@ - roll %2$@" = "%1$@ - carrete %2$@";
 "%1$@ K" = "%1$@ K";
 "%1$@ can’t be read." = "No se puede leer %1$@.";
 "%1$@ has a sensor Pixel Shift doesn’t support." = "%1$@ tiene un sensor que Pixel Shift no admite.";
@@ -2544,7 +2543,6 @@
 "1 photo matched" = "1 foto igualada";
 "Back to Stack" = "Devolver al apilamiento";
 "Back to Stack: paint to give an area back to the stack" = "Devolver al apilamiento: pinta para devolver una zona al apilamiento";
-"Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base." = "Equilibra cada carrete por separado. Los carretes se distinguen por el orden de captura, los ajustes de la cámara y la base de la película.";
 "Brushed in" = "Añadida con el pincel";
 "Checking for movement" = "Buscando movimiento";
 "Choose the 4 or 16 photos of one Pixel Shift set." = "Elige las 4 o 16 fotos de un mismo conjunto Pixel Shift.";
@@ -2555,7 +2553,6 @@
 "Grouping brackets" = "Agrupando horquillas";
 "Hold to see the photo as it is now" = "Mantén pulsado para ver la foto como está ahora";
 "Join Previous Roll" = "Unir al carrete anterior";
-"Keep the scans as one roll" = "Mantener los escaneos como un solo carrete";
 "Leave Unchanged" = "Dejar sin cambios";
 "Match Automatically" = "Igualar automáticamente";
 "Match Series" = "Igualar serie";
@@ -2595,7 +2592,6 @@
 "Show Photo Here: paint where the stack chose wrongly to show one photo there instead. Click a photo below to choose which." = "Mostrar foto aquí: pinta donde el apilamiento eligió mal para mostrar allí una sola foto. Haz clic en una foto de abajo para elegir cuál.";
 "Shows the brush’s photo alone, to see what it holds" = "Muestra solo la foto del pincel, para ver lo que contiene";
 "Skin" = "Piel";
-"Split into %1$@ Rolls" = "Dividir en %1$@ carretes";
 "Start New Roll Here" = "Empezar nuevo carrete aquí";
 "The original isn’t available." = "El original no está disponible.";
 "The photos couldn’t be merged. %1$@" = "No se han podido combinar las fotos. %1$@";
@@ -3478,5 +3474,8 @@
 "Correct" = "Corregir";
 "Denoise" = "Reducir ruido";
 "Render…" = "Renderizar…";
-"Balance the scans together, as frames of one roll, instead of each on its own" = "Equilibrar los escaneos juntos, como fotogramas de un mismo carrete, en lugar de cada uno por separado";
-"Same Roll" = "Mismo carrete";
+"%1$@ scans" = "%1$@ escaneos";
+"1 scan" = "1 escaneo";
+"Balance Separately" = "Equilibrar por separado";
+"Roll %1$@" = "Carrete %1$@";
+"Roll %1$@ - balanced as one roll" = "Carrete %1$@ - equilibrado como un solo carrete";

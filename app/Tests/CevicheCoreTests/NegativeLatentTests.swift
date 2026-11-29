@@ -15,8 +15,8 @@ final class NegativeLatentTests: XCTestCase {
         frames[0].base = SIMD3(0.7, 0.35, 0.18); frames[0].inversion = inversion
         frames[1].excluded = true
         frames[2].film = .blackAndWhite; frames[2].filmSet = true; frames[2].inversion = inversion; frames[2].apart = true
-        return NegativeLatent(frames: frames, roll: true, rollStarts: ["c"], rollsDecided: true, proposedRolls: [["a"], ["c"]],
-                              print: NegativePrint(stock: "portra400", paper: "paper"), shown: 2)
+        frames[0].print = NegativePrint(stock: "portra400", paper: "paper")
+        return NegativeLatent(frames: frames, roll: true, rollStarts: ["c"], rollsDecided: true, proposedRolls: [["a"], ["c"]], shown: 2)
     }
 
     func testRoundTripsThroughALatentImage() throws {
@@ -33,7 +33,8 @@ final class NegativeLatentTests: XCTestCase {
         XCTAssertEqual(choices["a"]?.frame, quad)
         XCTAssertEqual(choices["a"]?.orientation, saved.frames[0].orientation)
         XCTAssertEqual(choices["a"]?.inversion, inversion)
-        XCTAssertEqual(choices["c"]?.print, saved.print)
+        XCTAssertEqual(choices["a"]?.print, saved.frames[0].print)
+        XCTAssertNil(choices["c"]?.print, "each roll its own paper")
         XCTAssertNil(choices["b"]?.frame, "a scan never looked at finds its frame as before")
     }
 

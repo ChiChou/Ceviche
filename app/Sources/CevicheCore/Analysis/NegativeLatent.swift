@@ -27,6 +27,8 @@ public struct NegativeLatent: Codable, Equatable, Sendable {
         public var inversion: NegativeInversion?
         /// Its film base didn't match its roll's, so it was converted on its own.
         public var apart = false
+        /// The paper its roll is printed on; nil inverts it.
+        public var print: NegativePrint?
         public init(assetID: String) { self.assetID = assetID }
     }
     public var frames: [Frame]
@@ -36,14 +38,12 @@ public struct NegativeLatent: Codable, Equatable, Sendable {
     public var rollStarts: [String]?
     public var rollsDecided: Bool
     public var proposedRolls: [[String]]
-    /// The paper colour negatives are printed on; nil inverts them.
-    public var print: NegativePrint?
     /// The scan the tool showed, by position.
     public var shown = 0
 
-    public init(frames: [Frame], roll: Bool, rollStarts: [String]?, rollsDecided: Bool, proposedRolls: [[String]], print: NegativePrint?, shown: Int) {
+    public init(frames: [Frame], roll: Bool, rollStarts: [String]?, rollsDecided: Bool, proposedRolls: [[String]], shown: Int) {
         self.frames = frames; self.roll = roll; self.rollStarts = rollStarts; self.rollsDecided = rollsDecided
-        self.proposedRolls = proposedRolls; self.print = print; self.shown = shown
+        self.proposedRolls = proposedRolls; self.shown = shown
     }
 
     /// The scans to convert, in order.
@@ -74,7 +74,7 @@ public struct NegativeLatent: Codable, Equatable, Sendable {
         var all: [String: NegativeChoice] = [:]
         for frame in frames {
             all[frame.assetID] = NegativeChoice(frame: frame.frame, film: frame.film, orientation: frame.orientation, base: frame.base,
-                                                inversion: roll ? frame.inversion : nil, print: print)
+                                                inversion: roll ? frame.inversion : nil, print: frame.print)
         }
         return all
     }

@@ -38,7 +38,6 @@
 "%1$@ - %2$@°" = "%1$@ - %2$@°";
 "%1$@ - about %2$@ left" = "%1$@ - about %2$@ left";
 "%1$@ - comparing" = "%1$@ - comparing";
-"%1$@ - roll %2$@" = "%1$@ - roll %2$@";
 "%1$@ - ⌘-click to compare" = "%1$@ - ⌘-click to compare";
 "%1$@ A patch fills it instead." = "%1$@ A patch fills it instead.";
 "%1$@ Copy" = "%1$@ Copy";
@@ -222,6 +221,7 @@
 "%1$@ retakes" = "%1$@ retakes";
 "%1$@ s" = "%1$@ s";
 "%1$@ saturation" = "%1$@ saturation";
+"%1$@ scans" = "%1$@ scans";
 "%1$@ seconds" = "%1$@ seconds";
 "%1$@ selected" = "%1$@ selected";
 "%1$@ selected - %2$@" = "%1$@ selected - %2$@";
@@ -316,6 +316,7 @@
 "1 photo without capture time" = "1 photo without capture time";
 "1 repeat" = "1 repeat";
 "1 retake" = "1 retake";
+"1 scan" = "1 scan";
 "1 second" = "1 second";
 "1 sheet" = "1 sheet";
 "1 star" = "1 star";
@@ -524,9 +525,8 @@
 "Backs up ratings, metadata, edits, and history. Back up your original photos separately." = "Backs up ratings, metadata, edits, and history. Back up your original photos separately.";
 "Backup destination already exists." = "Backup destination already exists.";
 "Balance" = "Balance";
-"Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base." = "Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base.";
+"Balance Separately" = "Balance Separately";
 "Balance from the skin and the wall behind the head" = "Balance from the skin and the wall behind the head";
-"Balance the scans together, as frames of one roll, instead of each on its own" = "Balance the scans together, as frames of one roll, instead of each on its own";
 "Balanced" = "Balanced";
 "Balanced exposure on %1$@ of %2$@ photos.\n" = "Balanced exposure on %1$@ of %2$@ photos.\n";
 "Balancing exposure" = "Balancing exposure";
@@ -1663,7 +1663,6 @@
 "Keep empty corners outside the crop" = "Keep empty corners outside the crop";
 "Keep only selection" = "Keep only selection";
 "Keep the framing and exposure of this photo" = "Keep the framing and exposure of this photo";
-"Keep the scans as one roll" = "Keep the scans as one roll";
 "Keep thumbnails up to" = "Keep thumbnails up to";
 "Keeps the brightest value: light and star trails" = "Keeps the brightest value: light and star trails";
 "Keeps the darkest value" = "Keeps the darkest value";
@@ -2571,6 +2570,8 @@
 "Review" = "Review";
 "Right" = "Right";
 "Ring" = "Ring";
+"Roll %1$@" = "Roll %1$@";
+"Roll %1$@ - balanced as one roll" = "Roll %1$@ - balanced as one roll";
 "Rotate" = "Rotate";
 "Rotate Left" = "Rotate Left";
 "Rotate Right" = "Rotate Right";
@@ -2592,7 +2593,6 @@
 "SELECTED STROKE" = "SELECTED STROKE";
 "SPOTS" = "SPOTS";
 "STROKES" = "STROKES";
-"Same Roll" = "Same Roll";
 "Same Scene" = "Same Scene";
 "Same time as the photo before" = "Same time as the photo before";
 "Sampling color…" = "Sampling color…";
@@ -2824,7 +2824,6 @@
 "Spacing" = "Spacing";
 "Spherical" = "Spherical";
 "Split" = "Split";
-"Split into %1$@ Rolls" = "Split into %1$@ Rolls";
 "Spot" = "Spot";
 "Spot %1$@" = "Spot %1$@";
 "Spot size" = "Spot size";

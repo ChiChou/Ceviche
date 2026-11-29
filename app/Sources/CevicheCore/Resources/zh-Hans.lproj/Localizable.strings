@@ -2525,7 +2525,6 @@
 "Leave this exposure out of the merge (⌫)" = "将此曝光排除在合并之外 (⌫)";
 "Object selection needs iPadOS 27 or later" = "对象选择需要 iPadOS 27 或更高版本";
 "Tap inside the object to select it." = "请轻点对象内部以选择。";
-"%1$@ - roll %2$@" = "%1$@ - 第 %2$@ 卷";
 "%1$@ K" = "%1$@ K";
 "%1$@ can’t be read." = "无法读取 %1$@。";
 "%1$@ has a sensor Pixel Shift doesn’t support." = "像素转换不支持 %1$@ 的传感器。";
@@ -2544,7 +2543,6 @@
 "1 photo matched" = "已匹配 1 张照片";
 "Back to Stack" = "交还堆栈";
 "Back to Stack: paint to give an area back to the stack" = "交还堆栈：涂抹以将区域交还给堆栈";
-"Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base." = "每卷单独平衡。根据拍摄顺序、相机设置和片基区分各卷。";
 "Brushed in" = "已用画笔加入";
 "Checking for movement" = "正在检查移动";
 "Choose the 4 or 16 photos of one Pixel Shift set." = "请选取同一组像素转换的 4 张或 16 张照片。";
@@ -2555,7 +2553,6 @@
 "Grouping brackets" = "正在为包围曝光分组";
 "Hold to see the photo as it is now" = "按住以查看照片当前的样子";
 "Join Previous Roll" = "并入上一卷";
-"Keep the scans as one roll" = "将扫描件保留为一卷";
 "Leave Unchanged" = "保持不变";
 "Match Automatically" = "自动匹配";
 "Match Series" = "匹配系列";
@@ -2595,7 +2592,6 @@
 "Show Photo Here: paint where the stack chose wrongly to show one photo there instead. Click a photo below to choose which." = "在此显示照片：在堆栈选择有误的地方涂抹，改为显示某一张照片。点按下方的照片以选取。";
 "Shows the brush’s photo alone, to see what it holds" = "单独显示画笔所用的照片，以查看其内容";
 "Skin" = "肤色";
-"Split into %1$@ Rolls" = "拆分为 %1$@ 卷";
 "Start New Roll Here" = "从此处开始新一卷";
 "The original isn’t available." = "原片不可用。";
 "The photos couldn’t be merged. %1$@" = "无法合并这些照片。%1$@";
@@ -3478,5 +3474,8 @@
 "Correct" = "校正";
 "Denoise" = "降噪";
 "Render…" = "渲染…";
-"Balance the scans together, as frames of one roll, instead of each on its own" = "将这些扫描作为同一卷胶卷的画幅一起平衡，而不是逐张单独平衡";
-"Same Roll" = "同一卷";
+"%1$@ scans" = "%1$@ 张扫描";
+"1 scan" = "1 张扫描";
+"Balance Separately" = "单独平衡";
+"Roll %1$@" = "第 %1$@ 卷";
+"Roll %1$@ - balanced as one roll" = "第 %1$@ 卷 - 作为同一卷平衡";

@@ -254,12 +254,13 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   in when the EXIF lacks it or is wrong; Correct waits for one. The copy follows the same destination rules as merges. It is a DNG for
   a RAW; for other photos **Format** Original keeps HEIC, JPEG, TIFF or PNG (HDR gain map included) and saves rarer
   formats such as AVIF as HEIC, or TIFF saves a 16-bit TIFF.
-- **Convert Negative.** Inverts film scans using the film base. **Same Roll** balances the scans together as frames
-  of one roll, and offers to split them when they look like several rolls. With the preview inverted, the strip shows
-  each balanced scan's positive, and a warning count steps through the scans converted on their own. A side panel
-  shows the scan printed on each paper, or on each stock with the paper chosen, for colour film. **Keep Editable**
-  saves the session before converting, so a roll can be reopened to fix one frame and convert again into new
-  positives.
+- **Convert Negative.** Inverts film scans using the film base, balancing the frames of a roll together. Scans that
+  look like several rolls (by capture order, camera settings and film base) are split into them, labelled in the
+  strip; right-click a scan to **Start New Roll Here**, **Join Previous Roll** or **Balance Separately**. With the
+  preview inverted, the strip shows each balanced scan's positive, and a warning count steps through the scans
+  converted on their own. A side panel shows the scan printed on each paper, or on each stock with the paper chosen,
+  for colour film. **Keep Editable** saves the session before converting, so a roll can be reopened to fix one frame
+  and convert again into new positives.
 - **Creative Filters.** A stack of output filters applied in order: glow, diffusion, bloom, bokeh, polarizer, AI noise
   reduction, pro contrast, tonal contrast, detail extractor, bleach bypass, cross processing, darken and lighten
   center, fog, reflector, light leak, dust and scratches, border and output sharpening. Diffusion's Type picks a

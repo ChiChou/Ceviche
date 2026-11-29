@@ -14,7 +14,15 @@ final class NegativeModel: ObservableObject {
     let request: NegativeRequest
     @Published private(set) var stage = Stage.loading
     /// The scan previewed, by position in the request.
-    @Published var index = 0 { didSet { if index != oldValue { remember(request.assets[oldValue]); load() } } }
+    @Published var index = 0 {
+        didSet {
+            guard index != oldValue else { return }
+            remember(request.assets[oldValue])
+            let shown = print(of: asset.id)
+            if print != shown { print = shown }
+            load()
+        }
+    }
     @Published private(set) var scan: CGImage?
     /// The scan inverted as the frame measures it, while `invert` is on.
     @Published private(set) var inverted: CGImage?
@@ -39,29 +47,56 @@ final class NegativeModel: ObservableObject {
     }
     /// Waiting for a click on unexposed film.
     @Published var pickingBase = false
-    /// Balance every scan to convert as one roll.
-    @Published var roll = UserDefaults.standard.object(forKey: "negativeRoll") as? Bool ?? true {
-        didSet { UserDefaults.standard.set(roll, forKey: "negativeRoll"); keepsRestored = false; if roll { measureRoll() } else { rollTask?.cancel(); measuring = nil; rollInversions = nil; apart = []; proposedRolls = []; renderInverted() } }
+    /// Balance the scans to convert in rolls; a scan balanced on its own is a roll of one. Off only in tests, which
+    /// look at each scan's own inversion.
+    @Published var roll = true {
+        didSet { keepsRestored = false; if roll { measureRoll() } else { rollTask?.cancel(); measuring = nil; rollInversions = nil; apart = []; proposedRolls = []; renderInverted() } }
     }
     /// Each scan's inversion from the roll once every scan to convert is measured.
     @Published private(set) var rollInversions: [String: NegativeInversion]?
     /// Scans in the roll whose film base doesn't match the others', converted on their own.
     @Published private(set) var apart: Set<String> = []
-    /// The rolls the measured scans look like, by capture order, settings and film base: a proposal to split the
-    /// selection, never applied on its own.
+    /// The rolls the measured scans look like, by capture order, settings and film base: the selection is split into
+    /// them once, after the first measurement; Join Previous Roll puts a scan back.
     @Published private(set) var proposedRolls: [[String]] = []
     /// The scans that begin a roll once the selection is split; nil balances every scan as one roll.
-    @Published private(set) var rollStarts: Set<String>?
-    /// Whether the proposal was taken or turned down.
+    @Published private(set) var rollStarts: Set<String>? { didSet { if rollStarts != oldValue { printRolls() } } }
+    /// Whether the rolls were split as measured, or set by hand, so they aren't split again.
     @Published private(set) var rollsDecided = false
     /// Scans measured so far and how many, while the roll is measured.
     @Published private(set) var measuring: (done: Int, total: Int)?
-    /// The paper color negatives are printed on, for every scan; nil inverts them.
+    /// The paper the shown scan's roll is printed on; nil inverts it. Set here, it prints the whole roll on it, and
+    /// is what a roll not yet given one starts with next time.
     @Published var print: NegativePrint? = NegativeModel.savedPrint {
         didSet {
+            for id in rollIDs(asset.id) { prints[id] = .some(print) }
             UserDefaults.standard.set(print.flatMap { try? JSONEncoder().encode($0) }, forKey: "negativePrint")
             if print != oldValue { renderInverted(); refreshPositives() }
         }
+    }
+    /// Pictures made from each scan's small frame: strip positives and paper tiles.
+    let pictures: NSCache<NSString, CGImage> = { let cache = NSCache<NSString, CGImage>(); cache.countLimit = 400; return cache }()
+    /// Each scan's own small frame and inversion, by what they were measured from.
+    fileprivate var sourceCache: [String: (thumbnail: NegativeThumbnail, inversion: NegativeInversion)] = [:] {
+        didSet { if sourceCache.count > 40 { sourceCache.removeAll() } }
+    }
+    /// Each scan's paper, as its roll was given; scans without one print as the session started.
+    private var prints: [String: NegativePrint?] = [:]
+    private let startingPrint = NegativeModel.savedPrint
+    func print(of id: String) -> NegativePrint? {
+        if let chosen = prints[id] { return chosen }
+        return startingPrint
+    }
+    /// The scans printed together with `id`: its roll's, or every scan when they aren't balanced as rolls.
+    private func rollIDs(_ id: String) -> [String] {
+        guard isRoll, let roll = rolls.first(where: { $0.contains { $0.id == id } }) else { return request.assets.map(\.id) }
+        return roll.map(\.id)
+    }
+    /// After the rolls change, a roll prints as its first scan did, and the shown scan's paper follows its roll.
+    private func printRolls() {
+        for roll in rolls { let first = print(of: roll[0].id); for asset in roll.dropFirst() { prints[asset.id] = .some(first) } }
+        let shown = print(of: asset.id)
+        if print != shown { print = shown }
     }
     private static var savedPrint: NegativePrint? {
         UserDefaults.standard.data(forKey: "negativePrint").flatMap { try? JSONDecoder().decode(NegativePrint.self, from: $0) }
@@ -112,9 +147,15 @@ final class NegativeModel: ObservableObject {
         guard let latent = request.latent else { return }
         let saved = latent.saved
         latentAssetID = latent.assetID; savedLatent = saved
-        roll = saved.roll; print = saved.print; index = saved.shown
+        index = saved.shown
+        for frame in saved.frames { prints[frame.assetID] = .some(frame.print) }
+        print = saved.frames[saved.shown].print
         excluded = Set(saved.frames.filter(\.excluded).map(\.assetID))
         rollStarts = saved.rollStarts.map(Set.init); rollsDecided = saved.rollsDecided; proposedRolls = saved.proposedRolls
+        // A session saved with each scan on its own: every scan a roll of one.
+        if !saved.roll {
+            let starts = Set(saved.included.dropFirst()); rollStarts = starts.isEmpty ? nil : starts; rollsDecided = true
+        }
         choices = [:]; rollStates = [:]
         for frame in saved.frames where frame.frame != nil || frame.film != nil || frame.base != nil || frame.orientation != NegativeOrientation() {
             choices[frame.assetID] = NegativeChoice(frame: frame.frame, film: frame.film, orientation: frame.orientation, base: frame.base)
@@ -146,8 +187,6 @@ final class NegativeModel: ObservableObject {
     private func rollKey(_ id: String) -> String { rolls.first { $0.contains { $0.id == id } }?.first?.id ?? id }
     /// Whether a scan begins a roll other than the first.
     func startsRoll(_ id: String) -> Bool { rolls.dropFirst().contains { $0.first?.id == id } }
-    /// The number of the roll a scan is in, from 1.
-    func rollNumber(_ id: String) -> Int? { rolls.firstIndex { $0.contains { $0.id == id } }.map { $0 + 1 } }
     private func rememberRoll() {
         guard isRoll, remembersRoll, stage == .ready else { return }
         rollStates[rollKey(asset.id)] = state
@@ -162,6 +201,18 @@ final class NegativeModel: ObservableObject {
         if let shared { rollStates[rollKey(asset.id)] = shared }
         keepsRestored = false; measureRoll()
     }
+    /// Balances a scan on its own: a roll of one, until it joins the roll before again.
+    func balanceSeparately(_ id: String) {
+        guard isRoll, let position = included.firstIndex(where: { $0.id == id }) else { return }
+        rollsDecided = true
+        var starts = rollStarts ?? []
+        if position > 0 { starts.insert(id) }
+        if position + 1 < included.count { starts.insert(included[position + 1].id) }
+        rollStarts = starts.isEmpty ? nil : starts
+        keepsRestored = false; measureRoll()
+    }
+    /// Whether a scan is the only one in its roll.
+    func isAlone(_ id: String) -> Bool { rolls.contains { $0.count == 1 && $0.first?.id == id } }
     /// Starts a roll at this scan, or joins it to the roll before.
     func toggleRollStart(_ id: String) {
         guard isRoll, included.first?.id != id, included.contains(where: { $0.id == id }) else { return }
@@ -201,7 +252,7 @@ final class NegativeModel: ObservableObject {
     func allChoices() -> [String: NegativeChoice] {
         if stage == .ready { remember(asset) }
         return NegativeRoll.choices(request.assets.map(\.id), kept: choices, samples: samples, inversions: isRoll ? rollInversions : nil,
-                                    shared: { self.rollShared(self.rollKey($0)) }, print: print)
+                                    shared: { self.rollShared(self.rollKey($0)) }, print: { self.print(of: $0) })
     }
     /// What a roll's scans share, by the roll's first scan.
     private func rollShared(_ key: String) -> NegativeRollShared? {
@@ -403,6 +454,12 @@ extension NegativeModel {
             let result = await Task.detached(priority: .userInitiated) { NegativeRoll.balance(groups, scans: scans) }.value
             guard !Task.isCancelled else { return }
             rollInversions = result.inversions; apart = result.apart; proposedRolls = result.proposed
+            // Scans that look like several rolls are split into them once; the strip shows where, and Join
+            // Previous Roll undoes it.
+            if !rollsDecided {
+                rollsDecided = true
+                if rollStarts == nil, result.proposed.count > 1 { decideRolls(split: true); return }
+            }
             renderInverted(); refreshPositives()
         }
     }
@@ -422,13 +479,24 @@ extension NegativeModel {
             return (asset.id, thumbnail, inversion, orientation(of: asset.id))
         }
         guard !work.isEmpty else { return }
-        let print = self.print
+        // Pictures made before for the same inputs show at once; only the rest are rendered.
+        var missing: [(id: String, key: NSString, thumbnail: NegativeThumbnail, inversion: NegativeInversion, orientation: NegativeOrientation, print: NegativePrint?)] = []
+        for (id, thumbnail, inversion, orientation) in work {
+            let print = print(of: id)
+            let key = Self.pictureKey(id, frame: samples[id]?.frame, inversion: inversion, orientation: orientation, print: print)
+            if let cached = pictures.object(forKey: key) { if positives[id] !== cached { positives[id] = cached } }
+            else { missing.append((id, key, thumbnail, inversion, orientation, print)) }
+        }
+        guard !missing.isEmpty else { return }
+        let pictures = self.pictures
         positivesTask = Task {
             try? await Task.sleep(for: .milliseconds(60))
             guard !Task.isCancelled else { return }
             let made = await Task.detached(priority: .utility) {
-                Dictionary(work.compactMap { id, thumbnail, inversion, orientation in
-                    thumbnail.positive(inversion, orientation: orientation, print: print).map { (id, $0) }
+                Dictionary(missing.compactMap { item in
+                    item.thumbnail.positive(item.inversion, orientation: item.orientation, print: item.print).map { image in
+                        pictures.setObject(image, forKey: item.key); return (item.id, image)
+                    }
                 }, uniquingKeysWith: { a, _ in a })
             }.value
             guard !Task.isCancelled else { return }
@@ -436,27 +504,53 @@ extension NegativeModel {
         }
     }
 
-    /// What the shown scan looks like on each of `prints` (nil: inverted, no paper), in order, as each is made.
-    /// Nil while the scan's inversion is still being measured.
-    func printPreviews(_ prints: [NegativePrint?]) -> AsyncStream<(Int, CGImage)>? {
-        guard stage == .ready, let previewer, frame.isValid else { return nil }
-        let roll = isRoll ? rollInversions?[asset.id] : nil
-        guard !isRoll || roll != nil else { return nil }
-        let frame = self.frame, film = self.film, base = self.base, orientation = self.orientation
-        let thumbnail = isRoll ? samples[asset.id]?.thumbnail : nil
-        return AsyncStream { continuation in
+    /// Strip positives and paper tiles already made, by what they were made from, so going back to a scan, paper or
+    /// stock shows them at once.
+    nonisolated private static func pictureKey(_ id: String, frame: FrameQuad?, inversion: NegativeInversion, orientation: NegativeOrientation, print: NegativePrint?) -> NSString {
+        "\(id)|\(String(describing: frame))|\(inversion)|\(orientation)|\(print?.stock ?? "")|\(print?.paper ?? "")" as NSString
+    }
+
+    /// What the shown scan looks like on each of `prints` (nil: inverted, no paper), by position: those made before at
+    /// once, then the rest as each is made. While its roll is measured, the scan's own measurement stands in, and
+    /// the pictures are made again once the roll's is known.
+    func printPreviews(_ prints: [NegativePrint?]) -> (cached: [Int: CGImage], rest: AsyncStream<(Int, CGImage)>?) {
+        guard stage == .ready, let previewer, frame.isValid else { return ([:], nil) }
+        let id = asset.id, frame = self.frame, film = self.film, base = self.base, orientation = self.orientation
+        let roll = isRoll ? rollInversions?[id] : nil
+        let thumbnail = roll == nil ? nil : samples[id]?.thumbnail
+        let own = roll == nil ? sourceCache[ownSourceKey] : nil
+        let pictures = self.pictures, sourceKey = ownSourceKey
+        // The inversion isn't known before the scan's own is measured, so tiles from it are keyed once it is.
+        func key(_ inversion: NegativeInversion, _ print: NegativePrint?) -> NSString {
+            Self.pictureKey(id, frame: frame, inversion: inversion, orientation: orientation, print: print)
+        }
+        var cached: [Int: CGImage] = [:]
+        if let inversion = roll ?? own?.inversion {
+            for (i, print) in prints.enumerated() { if let image = pictures.object(forKey: key(inversion, print)) { cached[i] = image } }
+            if cached.count == prints.count { return (cached, nil) }
+        }
+        let done = Set(cached.keys)
+        let stream = AsyncStream<(Int, CGImage)> { continuation in
             let task = Task.detached(priority: .userInitiated) {
-                let small = thumbnail ?? previewer.thumbnail(frame)
-                let inversion = roll ?? previewer.inversion(frame, film: film, base: base)
-                for (i, print) in prints.enumerated() {
+                let source = own ?? (roll == nil ? (previewer.thumbnail(frame), previewer.inversion(frame, film: film, base: base)) : nil)
+                if roll == nil, own == nil, let source { await MainActor.run { self.sourceCache[sourceKey] = source } }
+                let small = thumbnail ?? source?.thumbnail ?? previewer.thumbnail(frame)
+                guard let inversion = roll ?? source?.inversion else { continuation.finish(); return }
+                for (i, print) in prints.enumerated() where !done.contains(i) {
                     guard !Task.isCancelled else { break }
-                    if let image = small.positive(inversion, orientation: orientation, print: print) { continuation.yield((i, image)) }
+                    if let image = small.positive(inversion, orientation: orientation, print: print) {
+                        pictures.setObject(image, forKey: Self.pictureKey(id, frame: frame, inversion: inversion, orientation: orientation, print: print))
+                        continuation.yield((i, image))
+                    }
                 }
                 continuation.finish()
             }
             continuation.onTermination = { _ in task.cancel() }
         }
+        return (cached, stream)
     }
+    /// The shown scan measured on its own, small, for its tiles while its roll is measured or when it has none.
+    private var ownSourceKey: String { "\(asset.id) \(frame) \(film) \(String(describing: base))" }
     /// Changes whenever the pictures of papers and stocks would.
     var printPreviewKey: String {
         "\(asset.id) \(stage == .ready) \(frame) \(film) \(orientation) \(String(describing: base)) \(String(describing: isRoll ? rollInversions?[asset.id] : nil))"
@@ -485,12 +579,13 @@ extension NegativeModel {
             frame.inversion = isRoll ? rollInversions?[asset.id] : nil
             frame.apart = isRoll && apart.contains(asset.id)
             frame.frameSet = framesSet.contains(asset.id); frame.filmSet = filmsSet.contains(asset.id)
+            frame.print = print(of: asset.id)
             return frame
         }
         // A roll can't start at the first scan to convert, which leaving scans out may have made one.
         let starts = rollStarts.map { starts in included.dropFirst().map(\.id).filter(starts.contains) }
         return NegativeLatent(frames: frames, roll: roll, rollStarts: starts?.isEmpty == false ? starts : nil,
-                              rollsDecided: rollsDecided, proposedRolls: proposedRolls, print: print, shown: index)
+                              rollsDecided: rollsDecided, proposedRolls: proposedRolls, shown: index)
     }
 
     /// Keeps the session in its latent image: a new one only for a conversion with Keep Latent Image ticked, which
@@ -588,7 +683,7 @@ struct NegativeDialog: View {
                                 .overlay(alignment: .topTrailing) { if model.invert && model.rendering { ProgressView().controlSize(.small).padding(16) } }
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
-                    if model.request.assets.count > 1 { Rule(); strip.padding(.horizontal, 16).padding(.vertical, 8).background(Theme.panel) }
+                    if model.request.assets.count > 1 { strip.padding(.horizontal, 16).padding(.vertical, 8).background(Theme.panel) }
                 }
                 // Always there, so the preview keeps its size; black and white film only inverts.
                 ToolSidePanel { NegativePrintPanel(model: model).disabled(model.film != .color || model.stage != .ready).opacity(model.film == .color ? 1 : 0.4) }
@@ -693,10 +788,7 @@ struct NegativeDialog: View {
                     .buttonStyle(.plain).help(L10n.tr("Film base - click to measure it again")).accessibilityLabel(L10n.tr("Film base - click to measure it again"))
                 }
             }.disabled(model.stage != .ready)
-            if model.request.assets.count > 1 {
-                ToolbarDivider()
-                rollControls
-            }
+            if model.request.assets.count > 1 { rollStatus }
             ToolbarDivider()
             HStack(spacing: 2) {
                 ToolIconButton(icon: "viewfinder", label: L10n.tr("Auto Frame")) { model.resetFrame() }.help(L10n.tr("Auto Frame"))
@@ -711,25 +803,13 @@ struct NegativeDialog: View {
         }
     }
 
-    /// Same Roll balances the scans together, as frames of one roll; while they are measured a bar shows how far it is,
-    /// then a proposal to split them when they look like several rolls, or a count of scans whose film base didn't match.
-    @ViewBuilder private var rollControls: some View {
-        Toggle(L10n.tr("Same Roll"), isOn: $model.roll)
-            .help(L10n.tr("Balance the scans together, as frames of one roll, instead of each on its own"))
+    /// While the scans are measured, how far it is; then a count of scans whose film base didn't match their roll's,
+    /// stepping through them. The rolls themselves are shown and changed in the strip.
+    @ViewBuilder private var rollStatus: some View {
         if let measuring = model.measuring {
             ProgressView(value: Double(measuring.done), total: Double(max(1, measuring.total))).controlSize(.small).frame(width: 60)
                 .help(L10n.tr("Measuring \(measuring.done + 1) of \(measuring.total)"))
-        } else if model.isRoll, !model.rollsDecided, model.proposedRolls.count > 1 {
-            // The scans look like several rolls: offered, never applied unasked.
-            HStack(spacing: 6) {
-                Button(L10n.tr("Split into \(model.proposedRolls.count) Rolls")) { model.decideRolls(split: true) }
-                    .buttonStyle(.secondaryAction).controlSize(.small)
-                    .help(L10n.tr("Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base."))
-                ToolIconButton(icon: "xmark", label: L10n.tr("Keep the scans as one roll")) { model.decideRolls(split: false) }
-                    .help(L10n.tr("Keep the scans as one roll"))
-            }
         } else if model.isRoll, case let apart = model.apart.subtracting(model.excluded), !apart.isEmpty {
-            // The split proposal already points at these scans while it is offered.
             Button { model.showNextApart() } label: {
                 Label("\(apart.count)", systemImage: "exclamationmark.triangle.fill").foregroundStyle(Theme.warning).monospacedDigit()
             }
@@ -749,8 +829,11 @@ struct NegativeDialog: View {
                 ScrollView(.horizontal) {
                     LazyHStack(spacing: 8) {
                         ForEach(Array(model.request.assets.enumerated()), id: \.element.id) { index, asset in
-                            if model.isRoll, model.startsRoll(asset.id) { Rule(.vertical).frame(height: height - 30).padding(.horizontal, 4) }
-                            scanCell(asset, index: index, side: height - 30).id(asset.id)
+                            if model.isRoll, model.startsRoll(asset.id) { Rule(.vertical).frame(height: height - 16).padding(.horizontal, 4) }
+                            VStack(alignment: .leading, spacing: 2) {
+                                rollLabel(asset)
+                                scanCell(asset, index: index, side: height - 46)
+                            }.id(asset.id)
                         }
                     }.padding(.vertical, 6)
                 }
@@ -764,6 +847,23 @@ struct NegativeDialog: View {
             Button("") { model.step(-1) }.keyboardShortcut(.leftArrow, modifiers: []).opacity(0)
             Button("") { model.step(1) }.keyboardShortcut(.rightArrow, modifiers: []).opacity(0)
         }
+    }
+
+    /// Over the first scan of each roll once there is more than one: which roll, and how many scans it balances.
+    private func rollLabel(_ asset: CatalogAsset) -> some View {
+        let rolls = model.isRoll ? model.rolls : []
+        let number = rolls.count > 1 ? rolls.firstIndex { $0.first?.id == asset.id } : nil
+        return Group {
+            if let number {
+                Text(L10n.tr("Roll \(number + 1)")).font(.system(size: 10, weight: .semibold))
+                    + Text(verbatim: "  ") + Text(rolls[number].count == 1 ? L10n.tr("1 scan") : L10n.tr("\(rolls[number].count.formatted()) scans"))
+                        .font(.system(size: 10)).foregroundStyle(.secondary)
+            } else {
+                Text(verbatim: " ").font(.system(size: 10, weight: .semibold))
+            }
+        }
+        .lineLimit(1).fixedSize().frame(height: 14)
+        .help(number.map { L10n.tr("Roll \($0 + 1) - balanced as one roll") } ?? "")
     }
 
     private func scanCell(_ asset: CatalogAsset, index: Int, side: CGFloat) -> some View {
@@ -809,11 +909,15 @@ struct NegativeDialog: View {
                 .contextMenu {
                     Button(included ? L10n.tr("Leave Out") : L10n.tr("Include")) { model.toggle(asset.id) }
                         .disabled(included && model.included.count == 1)
-                    if model.isRoll, included, model.included.first?.id != asset.id {
-                        Button(model.startsRoll(asset.id) ? L10n.tr("Join Previous Roll") : L10n.tr("Start New Roll Here")) { model.toggleRollStart(asset.id) }
+                    if model.isRoll, included {
+                        Divider()
+                        if model.included.first?.id != asset.id {
+                            Button(model.startsRoll(asset.id) ? L10n.tr("Join Previous Roll") : L10n.tr("Start New Roll Here")) { model.toggleRollStart(asset.id) }
+                        }
+                        Button(L10n.tr("Balance Separately")) { model.balanceSeparately(asset.id) }.disabled(model.isAlone(asset.id))
                     }
                 }
-                .help(model.isRoll && model.rollStarts != nil ? L10n.tr("\(asset.filename) - roll \(model.rollNumber(asset.id) ?? 1)") : asset.filename)
+                .help(asset.filename)
             HStack(spacing: 4) {
                 Toggle(isOn: Binding(get: { included }, set: { _ in model.toggle(asset.id) })) { EmptyView() }
                     .labelsHidden().toggleStyle(.formCheckbox).controlSize(.small)
@@ -850,7 +954,7 @@ struct NegativePrintPanel: View {
                 Text(L10n.tr("Paper")).tag(false)
                 Text(L10n.tr("Stock")).tag(true)
             }
-            .pickerStyle(.segmented).labelsHidden().disabled(model.print == nil && !showsStocks)
+            .pickerStyle(.segmented).labelsHidden().fixedSize().frame(maxWidth: .infinity).disabled(model.print == nil && !showsStocks)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 12) {
                 ForEach(Array(choices.enumerated()), id: \.element.id) { index, choice in
                     let chosen = isChosen(choice.print)
@@ -873,9 +977,10 @@ struct NegativePrintPanel: View {
         }
         // Pictures follow the scan, its frame and the choice the grid doesn't show.
         .task(id: "\(model.printPreviewKey) \(showsStocks) \(showsStocks ? model.print?.paper ?? "" : stock)") {
-            pictures = [:]
-            guard let stream = model.printPreviews(choices.map(\.print)) else { return }
-            for await (index, image) in stream { pictures[index] = image }
+            let (cached, rest) = model.printPreviews(choices.map(\.print))
+            pictures = cached
+            guard let rest else { return }
+            for await (index, image) in rest { pictures[index] = image }
         }
         .onChange(of: model.print == nil) { _, none in if none { showsStocks = false } }
     }

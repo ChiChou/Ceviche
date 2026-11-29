@@ -127,8 +127,6 @@ final class NegativeDialogTests: XCTestCase {
             let prepared = try CatalogImporter.prepare(url)
             assets.append(try await store.insert(prepared.0, thumbnail: prepared.1))
         }
-        UserDefaults.standard.set(true, forKey: "negativeRoll")
-        defer { UserDefaults.standard.removeObject(forKey: "negativeRoll") }
         let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 1080, height: 660), styleMask: [.titled, .resizable], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         let host = NSHostingView(rootView: NegativeDialog(catalog: catalog, request: NegativeRequest(assets: assets)).preferredColorScheme(.dark))
@@ -171,6 +169,25 @@ final class NegativeDialogTests: XCTestCase {
         XCTAssertEqual(choices[assets[0].id]?.orientation, rotated)
         model.undo()
         XCTAssertNil(model.base)
+        try await measured()
+        XCTAssertEqual(model.rollInversions, first)
+
+        // Balanced on its own, a scan is a roll of one; joined again, the roll is whole.
+        model.balanceSeparately(assets[1].id)
+        XCTAssertEqual(model.rolls.map { $0.map(\.id) }, [[assets[0].id], [assets[1].id]])
+        XCTAssertTrue(model.isAlone(assets[1].id))
+        try await measured()
+        XCTAssertNotEqual(model.rollInversions?[assets[1].id]?.density, first[assets[1].id]?.density)
+        // Each roll its own paper.
+        XCTAssertEqual(model.index, 1)
+        let paper = NegativePrint(stock: NegativePrint.defaultStock, paper: "test-paper"), before = model.print(of: assets[0].id)
+        XCTAssertNotEqual(before, paper)
+        model.print = paper
+        XCTAssertEqual(model.allChoices()[assets[1].id]?.print, paper)
+        XCTAssertEqual(model.allChoices()[assets[0].id]?.print, before)
+        model.toggleRollStart(assets[1].id)
+        XCTAssertEqual(model.rolls.count, 1)
+        XCTAssertEqual(model.print, before, "joined, a roll prints as its first scan")
         try await measured()
         XCTAssertEqual(model.rollInversions, first)
     }

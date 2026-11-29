@@ -198,7 +198,8 @@ struct FilmstripResizeHandle: View {
         min(range.upperBound, max(range.lowerBound, height + Double(lift)))
     }
     var body: some View {
-        Rectangle().fill(Theme.ink.opacity(hovering || lift != nil ? 0.2 : 0.08)).frame(height: 1)
+        // The strip's own background marks its edge; the line only shows where to grab it.
+        Rectangle().fill(Theme.ink.opacity(hovering || lift != nil ? 0.2 : 0)).frame(height: 1)
             .frame(maxWidth: .infinity).frame(height: 5).background(Theme.panel).contentShape(Rectangle())
             .overlay(alignment: .top) {
                 if let lift {

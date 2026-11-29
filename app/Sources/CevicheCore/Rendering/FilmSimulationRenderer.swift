@@ -82,6 +82,34 @@ final class FilmSimulationRenderer {
         return done ? result : nil
     }
 
+    /// A print of a negative already balanced into `positive` (linear, mid gray at 0.18): the negative the stock would
+    /// have formed of that scene, at its normal exposure, is made from the stock's own curves and printed. A camera
+    /// scan's channels don't read the stock's dye densities one for one, so printing the scan itself leaves the
+    /// colours the camera and light gave the negative (green and dark on a typical scan); its balance is what the
+    /// inversion measured.
+    static func print(positive: [Float], width: Int, height: Int, settings: FilmSimulation) -> [Float]? {
+        guard let stock = FilmCatalog.shared.development(settings)?.stock, !stock.isReversal, positive.count >= width * height * 4 else { return nil }
+        let curves = stock.curves
+        // Any clear film reads as itself: the densities over it are what count.
+        let border = SIMD3<Float>(repeating: 0.5)
+        var negative = [Float](repeating: 1, count: width * height * 4)
+        let count = width * height, chunks = max(1, min(64, count / 16384))
+        positive.withUnsafeBufferPointer { source in
+            negative.withUnsafeMutableBufferPointer { target in
+                DispatchQueue.concurrentPerform(iterations: chunks) { chunk in
+                    for i in (count * chunk / chunks)..<(count * (chunk + 1) / chunks) {
+                        for c in 0..<3 {
+                            let exposure = min(4, max(-5, log10(max(source[4 * i + c], 1e-6) / 0.18)))
+                            let density = curves[c].density(logExposure: exposure) - curves[c].dMin
+                            target[4 * i + c] = border[c] * pow(10, -density)
+                        }
+                    }
+                }
+            }
+        }
+        return print(scan: negative, width: width, height: height, base: border, settings: settings)
+    }
+
     /// The working space's linear Rec. 709 to the film's Rec. 2020 and its print's Display P3 back.
     static let colors = FilmPrintRenderer.Colors(sceneToRec2020: rows(ColorScience.linearSRGBToRec2020), pictureFromDisplayP3: rows(ColorScience.linearDisplayP3ToSRGB))
     private static func rows(_ transform: (SIMD3<Float>) -> SIMD3<Float>) -> [Float] {
