@@ -38,7 +38,6 @@
 "%1$@ - %2$@°" = "%1$@ - %2$@°";
 "%1$@ - about %2$@ left" = "%1$@ - about %2$@ left";
 "%1$@ - comparing" = "%1$@ - comparing";
-"%1$@ - roll %2$@" = "%1$@ - roll %2$@";
 "%1$@ - ⌘-click to compare" = "%1$@ - ⌘-click to compare";
 "%1$@ A patch fills it instead." = "%1$@ A patch fills it instead.";
 "%1$@ Copy" = "%1$@ Copy";
@@ -222,6 +221,7 @@
 "%1$@ retakes" = "%1$@ retakes";
 "%1$@ s" = "%1$@ s";
 "%1$@ saturation" = "%1$@ saturation";
+"%1$@ scans" = "%1$@ scans";
 "%1$@ seconds" = "%1$@ seconds";
 "%1$@ selected" = "%1$@ selected";
 "%1$@ selected - %2$@" = "%1$@ selected - %2$@";
@@ -316,6 +316,7 @@
 "1 photo without capture time" = "1 photo without capture time";
 "1 repeat" = "1 repeat";
 "1 retake" = "1 retake";
+"1 scan" = "1 scan";
 "1 second" = "1 second";
 "1 sheet" = "1 sheet";
 "1 star" = "1 star";
@@ -373,6 +374,7 @@
 "AI noise reduction" = "AI noise reduction";
 "ALL METADATA" = "ALL METADATA";
 "AUTO" = "AUTO";
+"About Keep Editable" = "About Keep Editable";
 "Above head" = "Above head";
 "Absolute brightness (ISO 22028-5). Best for HDR displays and Apple Photos; SDR viewers show a tone-mapped picture." = "Absolute brightness (ISO 22028-5). Best for HDR displays and Apple Photos; SDR viewers show a tone-mapped picture.";
 "Accent color" = "Accent color";
@@ -386,7 +388,6 @@
 "Add" = "Add";
 "Add %1$@ selected photos." = "Add %1$@ selected photos.";
 "Add Keywords" = "Add Keywords";
-"Add Live Photo to Photos" = "Add Live Photo to Photos";
 "Add Name" = "Add Name";
 "Add Selected Photos" = "Add Selected Photos";
 "Add local adjustment" = "Add local adjustment";
@@ -396,6 +397,7 @@
 "Add to Layer" = "Add to Layer";
 "Add to Layer: paint over the preview to take those areas from the selected exposure alone" = "Add to Layer: paint over the preview to take those areas from the selected exposure alone";
 "Add to Layer: paint over the preview to take those areas from the selected layer’s photo alone" = "Add to Layer: paint over the preview to take those areas from the selected layer’s photo alone";
+"Add to Photos" = "Add to Photos";
 "Add to Sky" = "Add to Sky";
 "Adding to Photos" = "Adding to Photos";
 "Adding to the catalog" = "Adding to the catalog";
@@ -471,8 +473,6 @@
 "Apply XMP settings to the current photo. Missing fields retain current values." = "Apply XMP settings to the current photo. Missing fields retain current values.";
 "Apply geometry" = "Apply geometry";
 "Apply to" = "Apply to";
-"Apply to %1$@ Photos" = "Apply to %1$@ Photos";
-"Apply to 1 Photo" = "Apply to 1 Photo";
 "Applying camera profile" = "Applying camera profile";
 "Applying edits" = "Applying edits";
 "Approximate, from a photo taken around the same time" = "Approximate, from a photo taken around the same time";
@@ -525,9 +525,8 @@
 "Backs up ratings, metadata, edits, and history. Back up your original photos separately." = "Backs up ratings, metadata, edits, and history. Back up your original photos separately.";
 "Backup destination already exists." = "Backup destination already exists.";
 "Balance" = "Balance";
-"Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base." = "Balance each roll on its own. Rolls are told apart by capture order, camera settings and film base.";
+"Balance Separately" = "Balance Separately";
 "Balance from the skin and the wall behind the head" = "Balance from the skin and the wall behind the head";
-"Balance the scans as one roll" = "Balance the scans as one roll";
 "Balanced" = "Balanced";
 "Balanced exposure on %1$@ of %2$@ photos.\n" = "Balanced exposure on %1$@ of %2$@ photos.\n";
 "Balancing exposure" = "Balancing exposure";
@@ -672,6 +671,7 @@
 "Ceviche RAW Studio" = "Ceviche RAW Studio";
 "Ceviche is still looking for your iCloud catalogs. Try again in a moment." = "Ceviche is still looking for your iCloud catalogs. Try again in a moment.";
 "Changed here" = "Changed here";
+"Changed since saved: %1$@" = "Changed since saved: %1$@";
 "Channel" = "Channel";
 "Chart" = "Chart";
 "Chart Profile" = "Chart Profile";
@@ -826,8 +826,7 @@
 "Constrain Crop" = "Constrain Crop";
 "Container" = "Container";
 "Contrast" = "Contrast";
-"Convert %1$@ Negatives" = "Convert %1$@ Negatives";
-"Convert 1 Negative" = "Convert 1 Negative";
+"Convert" = "Convert";
 "Convert Negative" = "Convert Negative";
 "Convert Negative stopped" = "Convert Negative stopped";
 "Convert Negative stopped after %1$@ of %2$@ photos" = "Convert Negative stopped after %1$@ of %2$@ photos";
@@ -867,7 +866,7 @@
 "Core requirements met" = "Core requirements met";
 "Corner" = "Corner";
 "Corners" = "Corners";
-"Correct Faces" = "Correct Faces";
+"Correct" = "Correct";
 "Correct Focus Breathing" = "Correct Focus Breathing";
 "Correct along guides drawn on the photo" = "Correct along guides drawn on the photo";
 "Correct bodies" = "Correct bodies";
@@ -893,13 +892,12 @@
 "Couldn’t Find Similar Photos" = "Couldn’t Find Similar Photos";
 "Couldn’t Import" = "Couldn’t Import";
 "Couldn’t Import XMP" = "Couldn’t Import XMP";
-"Couldn’t Keep the Latent Image" = "Couldn’t Keep the Latent Image";
+"Couldn’t Keep It Editable" = "Couldn’t Keep It Editable";
 "Couldn’t Make an ID Photo" = "Couldn’t Make an ID Photo";
 "Couldn’t Merge the Photos" = "Couldn’t Merge the Photos";
 "Couldn’t Move the Folder to Trash" = "Couldn’t Move the Folder to Trash";
 "Couldn’t Move to Trash" = "Couldn’t Move to Trash";
 "Couldn’t Open the Catalog" = "Couldn’t Open the Catalog";
-"Couldn’t Open the Latent Image" = "Couldn’t Open the Latent Image";
 "Couldn’t Open the Photo" = "Couldn’t Open the Photo";
 "Couldn’t Print" = "Couldn’t Print";
 "Couldn’t Recover the Photos" = "Couldn’t Recover the Photos";
@@ -907,6 +905,7 @@
 "Couldn’t Relink the Original" = "Couldn’t Relink the Original";
 "Couldn’t Remove the Photos" = "Couldn’t Remove the Photos";
 "Couldn’t Rename the Catalog" = "Couldn’t Rename the Catalog";
+"Couldn’t Reopen the Tool" = "Couldn’t Reopen the Tool";
 "Couldn’t Replace the Original" = "Couldn’t Replace the Original";
 "Couldn’t Reset Edits" = "Couldn’t Reset Edits";
 "Couldn’t Restore the Earlier Version" = "Couldn’t Restore the Earlier Version";
@@ -930,7 +929,6 @@
 "Create Star Trails…" = "Create Star Trails…";
 "Create Timelapse Video…" = "Create Timelapse Video…";
 "Create Video" = "Create Video";
-"Create Video…" = "Create Video…";
 "Create one to sync your edits and originals between devices." = "Create one to sync your edits and originals between devices.";
 "Created" = "Created";
 "Creating Live Photo" = "Creating Live Photo";
@@ -1014,6 +1012,7 @@
 "Deleted “%1$@”. Its originals are in the Trash." = "Deleted “%1$@”. Its originals are in the Trash.";
 "Delete…" = "Delete…";
 "Deleting files…" = "Deleting files…";
+"Denoise" = "Denoise";
 "Depth" = "Depth";
 "Depth estimation returned no result." = "Depth estimation returned no result.";
 "Depth masks" = "Depth masks";
@@ -1131,6 +1130,7 @@
 "Edit this template" = "Edit this template";
 "Edit this watermark" = "Edit this watermark";
 "Edit watermark" = "Edit watermark";
+"Editable" = "Editable";
 "Editable tone curve" = "Editable tone curve";
 "Edited" = "Edited";
 "Edited %1$@" = "Edited %1$@";
@@ -1514,8 +1514,6 @@
 "Image" = "Image";
 "Image merges the photos into one still. Video shows the trails building up, one frame per photo, with its options beside the preview. Live Photo fits that build-up into 3 seconds and adds it to Photos." = "Image merges the photos into one still. Video shows the trails building up, one frame per photo, with its options beside the preview. Live Photo fits that build-up into 3 seconds and adds it to Photos.";
 "Import" = "Import";
-"Import %1$@ Photos" = "Import %1$@ Photos";
-"Import 1 Photo" = "Import 1 Photo";
 "Import Date" = "Import Date";
 "Import From" = "Import From";
 "Import Looks…" = "Import Looks…";
@@ -1614,12 +1612,12 @@
 "Invalid color variance." = "Invalid color variance.";
 "Invalid crop or upright guides." = "Invalid crop or upright guides.";
 "Invalid defringe hue range." = "Invalid defringe hue range.";
+"Invalid editable item." = "Invalid editable item.";
 "Invalid film grain." = "Invalid film grain.";
 "Invalid film settings." = "Invalid film settings.";
 "Invalid filter settings." = "Invalid filter settings.";
 "Invalid glow settings." = "Invalid glow settings.";
 "Invalid grain seed." = "Invalid grain seed.";
-"Invalid latent image." = "Invalid latent image.";
 "Invalid look name." = "Invalid look name.";
 "Invalid lookup table." = "Invalid lookup table.";
 "Invalid manual transform values." = "Invalid manual transform values.";
@@ -1656,8 +1654,8 @@
 "Jobs Interrupted" = "Jobs Interrupted";
 "Join Previous Roll" = "Join Previous Roll";
 "Join this group to the one above" = "Join this group to the one above";
+"Keep Editable" = "Keep Editable";
 "Keep JPEG" = "Keep JPEG";
-"Keep Latent Image" = "Keep Latent Image";
 "Keep Previous Lines" = "Keep Previous Lines";
 "Keep RAW" = "Keep RAW";
 "Keep Star Colors" = "Keep Star Colors";
@@ -1665,7 +1663,6 @@
 "Keep empty corners outside the crop" = "Keep empty corners outside the crop";
 "Keep only selection" = "Keep only selection";
 "Keep the framing and exposure of this photo" = "Keep the framing and exposure of this photo";
-"Keep the scans as one roll" = "Keep the scans as one roll";
 "Keep thumbnails up to" = "Keep thumbnails up to";
 "Keeps the brightest value: light and star trails" = "Keeps the brightest value: light and star trails";
 "Keeps the darkest value" = "Keeps the darkest value";
@@ -1703,8 +1700,6 @@
 "Largest spot radius shown whole on a 4000-pixel frame; larger ones show only their edge" = "Largest spot radius shown whole on a 4000-pixel frame; larger ones show only their edge";
 "Last Edited" = "Last Edited";
 "Last uploaded to iCloud at %1$@. Click to check for changes." = "Last uploaded to iCloud at %1$@. Click to check for changes.";
-"Latent" = "Latent";
-"Latent Image" = "Latent Image";
 "Layers" = "Layers";
 "Layout" = "Layout";
 "Leave Out" = "Leave Out";
@@ -1825,6 +1820,8 @@
 "MPEG-4 (.mp4)" = "MPEG-4 (.mp4)";
 "MPEG-4 plays on more devices and sites; QuickTime suits video editors" = "MPEG-4 plays on more devices and sites; QuickTime suits video editors";
 "Mac" = "Mac";
+"Made by a newer version of Ceviche." = "Made by a newer version of Ceviche.";
+"Made by a tool this version doesn’t have: %1$@." = "Made by a tool this version doesn’t have: %1$@.";
 "Magenta" = "Magenta";
 "Magnification relative to fitted size" = "Magnification relative to fitted size";
 "Magnify the photo while placing a guide's end" = "Magnify the photo while placing a guide's end";
@@ -2178,7 +2175,6 @@
 "Open Source Licenses" = "Open Source Licenses";
 "Open Source Licenses…" = "Open Source Licenses…";
 "Open a photograph to see its details." = "Open a photograph to see its details.";
-"Open in %1$@" = "Open in %1$@";
 "Open in Maps" = "Open in Maps";
 "Open this catalog in Ceviche to update its schema before indexing." = "Open this catalog in Ceviche to update its schema before indexing.";
 "Open with this document and paper next time" = "Open with this document and paper next time";
@@ -2438,7 +2434,6 @@
 "Redo (⇧⌘Z)" = "Redo (⇧⌘Z)";
 "Redoes what Undo took back (⇧⌘Z)" = "Redoes what Undo took back (⇧⌘Z)";
 "Redraw" = "Redraw";
-"Reduce Noise" = "Reduce Noise";
 "Reduce shine" = "Reduce shine";
 "Reducing noise" = "Reducing noise";
 "Reducing noise for %1$@" = "Reducing noise for %1$@";
@@ -2454,9 +2449,7 @@
 "Refresh" = "Refresh";
 "Regenerate" = "Regenerate";
 "Reject" = "Reject";
-"Reject %1$@ Photos" = "Reject %1$@ Photos";
 "Reject (X)" = "Reject (X)";
-"Reject 1 Photo" = "Reject 1 Photo";
 "Reject Both" = "Reject Both";
 "Reject Outliers" = "Reject Outliers";
 "Rejected" = "Rejected";
@@ -2517,12 +2510,13 @@
 "Rename the new file" = "Rename the new file";
 "Rename…" = "Rename…";
 "Render Video" = "Render Video";
-"Render Video…" = "Render Video…";
 "Rendered from the original" = "Rendered from the original";
 "Renderer" = "Renderer";
 "Rendering" = "Rendering";
 "Rendering a preview" = "Rendering a preview";
 "Rendering…" = "Rendering…";
+"Render…" = "Render…";
+"Reopen in %1$@" = "Reopen in %1$@";
 "Repair Edge" = "Repair Edge";
 "Repeats" = "Repeats";
 "Replace" = "Replace";
@@ -2576,7 +2570,8 @@
 "Review" = "Review";
 "Right" = "Right";
 "Ring" = "Ring";
-"Roll" = "Roll";
+"Roll %1$@" = "Roll %1$@";
+"Roll %1$@ - balanced as one roll" = "Roll %1$@ - balanced as one roll";
 "Rotate" = "Rotate";
 "Rotate Left" = "Rotate Left";
 "Rotate Right" = "Rotate Right";
@@ -2608,7 +2603,6 @@
 "Save Preset…" = "Save Preset…";
 "Save Recipe" = "Save Recipe";
 "Save Recipe…" = "Save Recipe…";
-"Save and Apply" = "Save and Apply";
 "Save as Preset" = "Save as Preset";
 "Save the current development as a snapshot. Snapshots are kept until you delete them." = "Save the current development as a snapshot. Snapshots are kept until you delete them.";
 "Save this tool's settings as a new item in the catalog. You can open it anytime again to pick up where you left off." = "Save this tool's settings as a new item in the catalog. You can open it anytime again to pick up where you left off.";
@@ -2824,13 +2818,12 @@
 "Sort By" = "Sort By";
 "Sort by %1$@, %2$@" = "Sort by %1$@, %2$@";
 "Source" = "Source";
-"Source changed: %1$@. Create a new latent image." = "Source changed: %1$@. Create a new latent image.";
+"Source changed: %1$@. Make it again from the photos." = "Source changed: %1$@. Make it again from the photos.";
 "Source depth" = "Source depth";
 "Sources" = "Sources";
 "Spacing" = "Spacing";
 "Spherical" = "Spherical";
 "Split" = "Split";
-"Split into %1$@ Rolls" = "Split into %1$@ Rolls";
 "Spot" = "Spot";
 "Spot %1$@" = "Spot %1$@";
 "Spot size" = "Spot size";
@@ -2952,6 +2945,7 @@
 "The cache keeps decoded RAWs so recent photos open faster. Over the thumbnail limit, the thumbnails of photos you have not looked at for the longest are discarded and re-rendered when they next scroll into view." = "The cache keeps decoded RAWs so recent photos open faster. Over the thumbnail limit, the thumbnails of photos you have not looked at for the longest are discarded and re-rendered when they next scroll into view.";
 "The camera profile's tone curve replaces the camera default." = "The camera profile's tone curve replaces the camera default.";
 "The camera’s own colour, or a chart profile made in light near this photo’s white balance" = "The camera’s own colour, or a chart profile made in light near this photo’s white balance";
+"The catalog its photos are in is not open." = "The catalog its photos are in is not open.";
 "The chart with the camera’s own colour, or with the profile" = "The chart with the camera’s own colour, or with the profile";
 "The chart’s colours couldn’t be fitted." = "The chart’s colours couldn’t be fitted.";
 "The chosen edits replace the same edits on the other selected photos." = "The chosen edits replace the same edits on the other selected photos.";
@@ -2976,7 +2970,6 @@
 "The guides disagree. Vertical edges take priority; adjust the other endpoints." = "The guides disagree. Vertical edges take priority; adjust the other endpoints.";
 "The installed system cannot encode %1$@." = "The installed system cannot encode %1$@.";
 "The installed system cannot encode HEIF." = "The installed system cannot encode HEIF.";
-"The latent image’s source catalog is not open." = "The latent image’s source catalog is not open.";
 "The library hasn’t made a thumbnail of this photo." = "The library hasn’t made a thumbnail of this photo.";
 "The library shows each such shot as one tile, its RAW, with the JPEG inside the group" = "The library shows each such shot as one tile, its RAW, with the JPEG inside the group";
 "The light the profile is for: the white balance that makes the chart’s greys neutral. It suits photos developed near it." = "The light the profile is for: the white balance that makes the chart’s greys neutral. It suits photos developed near it.";
@@ -3030,7 +3023,7 @@
 "The series’ usual interval, %1$@: one frame per photo where the shooting was steady" = "The series’ usual interval, %1$@: one frame per photo where the shooting was steady";
 "The sheets as JPEGs at the paper's size, for a print shop" = "The sheets as JPEGs at the paper's size, for a print shop";
 "The source or analysis version changed before indexing finished." = "The source or analysis version changed before indexing finished.";
-"The source photo “%1$@” is no longer in the library. A latent image opens only with all of its source photos." = "The source photo “%1$@” is no longer in the library. A latent image opens only with all of its source photos.";
+"The source photo “%1$@” is no longer in the library. It reopens only with all of its source photos." = "The source photo “%1$@” is no longer in the library. It reopens only with all of its source photos.";
 "The stars don’t line up closely enough (%1$@ pixels)." = "The stars don’t line up closely enough (%1$@ pixels).";
 "The stars were found and aligned with the sky as it was. Aligning again uses the corrected sky, which matters most when the sky finder missed part of it." = "The stars were found and aligned with the sky as it was. Aligning again uses the corrected sky, which matters most when the sky finder missed part of it.";
 "The still’s size; the movie stays at 1080p or less" = "The still’s size; the movie stays at 1080p or less";
@@ -3210,7 +3203,6 @@
 "Unit" = "Unit";
 "Unknown" = "Unknown";
 "Unknown Date" = "Unknown Date";
-"Unknown latent image type: %1$@." = "Unknown latent image type: %1$@.";
 "Unknown revision." = "Unknown revision.";
 "Unlock the device and allow access to its photos." = "Unlock the device and allow access to its photos.";
 "Unnamed" = "Unnamed";
@@ -3219,7 +3211,6 @@
 "Unreadable: %1$@" = "Unreadable: %1$@";
 "Unsupported .cube size; use 2 to %1$@ points." = "Unsupported .cube size; use 2 to %1$@ points.";
 "Unsupported 1D .cube size." = "Unsupported 1D .cube size.";
-"Unsupported latent image version." = "Unsupported latent image version.";
 "Unsupported settings stripped" = "Unsupported settings stripped";
 "Unsupported settings stripped from %1$@ photos" = "Unsupported settings stripped from %1$@ photos";
 "Unsupported: " = "Unsupported: ";
@@ -3302,7 +3293,6 @@
 "WebP supports at most 16,383 pixels on either edge. Choose a smaller export size." = "WebP supports at most 16,383 pixels on either edge. Choose a smaller export size.";
 "Website" = "Website";
 "Wet Plate" = "Wet Plate";
-"What is a latent image?" = "What is a latent image?";
 "What shows below the sky, which goes on blending: the stack, the median without the people who walked through, or the base photo. The brush changes where." = "What shows below the sky, which goes on blending: the stack, the median without the people who walked through, or the base photo. The brush changes where.";
 "What the two panes show" = "What the two panes show";
 "What to import when a shot was saved as both a RAW and a JPEG or HEIF file" = "What to import when a shot was saved as both a RAW and a JPEG or HEIF file";

@@ -96,7 +96,7 @@ private struct FilmstripThumbnail: View {
 
 /// The file type a filmstrip cell shows; a latent image's package extension is too long for a badge.
 private func filmstripType(_ name: NSString) -> String {
-    name.pathExtension == LatentImage.fileExtension ? L10n.tr("Latent").uppercased() : name.pathExtension.uppercased()
+    name.pathExtension == LatentImage.fileExtension ? L10n.tr("Editable").uppercased() : name.pathExtension.uppercased()
 }
 
 /// Which photo of a series a Photo cell is: its name and file type in the corner, or the type alone on a cell too narrow
@@ -175,7 +175,7 @@ struct FilmstripCullingBar: View {
     var body: some View {
         HStack(spacing: 12) {
             if !catalog.isFolderIndex { PhotoRatingControls(catalog: catalog, editor: editor) }
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             PhotoLabelControls(catalog: catalog, targets: catalog.cullingTargets(editor: editor))
         }
         .font(.system(size: 13)).foregroundStyle(.secondary)
@@ -198,7 +198,8 @@ struct FilmstripResizeHandle: View {
         min(range.upperBound, max(range.lowerBound, height + Double(lift)))
     }
     var body: some View {
-        Rectangle().fill(Theme.ink.opacity(hovering || lift != nil ? 0.2 : 0.08)).frame(height: 1)
+        // The strip's own background marks its edge; the line only shows where to grab it.
+        Rectangle().fill(Theme.ink.opacity(hovering || lift != nil ? 0.2 : 0)).frame(height: 1)
             .frame(maxWidth: .infinity).frame(height: 5).background(Theme.panel).contentShape(Rectangle())
             .overlay(alignment: .top) {
                 if let lift {

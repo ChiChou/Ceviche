@@ -39,7 +39,7 @@ final class TimelapseLatentTests: XCTestCase {
         let settings = model.settings
         model.keepLatent(catalog: catalog, output: true)
         try await Task.sleep(for: .milliseconds(300))
-        XCTAssertNil(model.latentAssetID, "a video keeps nothing until Keep Latent Image is ticked")
+        XCTAssertNil(model.latentAssetID, "a video keeps nothing until Keep Editable is ticked")
         UserDefaults.standard.set(true, forKey: LatentPreference.key(LatentImage.timelapse))
         model.keepLatent(catalog: catalog, output: true)
         for _ in 0..<1500 where model.latentAssetID == nil { try await Task.sleep(for: .milliseconds(20)) }

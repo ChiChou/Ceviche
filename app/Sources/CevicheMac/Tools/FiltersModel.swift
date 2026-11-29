@@ -31,7 +31,7 @@ extension CatalogModel {
             for asset in assets {
                 do { saved(asset.id, try await saveFilterLatent(asset, stack: stack, store: store, into: kept(asset.id))) }
                 catch is CancellationError { return }
-                catch { self.failure = Failure(L10n.tr("Couldn’t Keep the Latent Image"), error) }
+                catch { self.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
             }
         }
     }

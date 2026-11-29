@@ -66,7 +66,7 @@ struct NightSkyChrome<Workflow: NightSkyWorkflow, Toolbar: View, Sidebar: View, 
             ToolOptionsBar {
                 toolbar()
                 if !model.opensLatent {
-                    Rule(.vertical).frame(height: 16)
+                    ToolbarDivider()
                     LatentCheckbox(type: model.request.tool.rawValue) { if $0 { model.latentTicked() } }
                 }
             }.disabled(model.analysis == nil)
@@ -257,9 +257,9 @@ struct NightSkyHistoryButtons: View {
     @ObservedObject var history: NightSkyHistory
     var body: some View {
         HStack(spacing: 2) {
-            NightSkyIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: history.undo).disabled(history.undoStack.isEmpty)
+            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: history.undo).disabled(history.undoStack.isEmpty)
                 .help(L10n.tr("Undoes the last brush stroke or retouching change (⌘Z)"))
-            NightSkyIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: history.redo).disabled(history.redoStack.isEmpty)
+            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: history.redo).disabled(history.redoStack.isEmpty)
                 .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
         }
     }
@@ -305,7 +305,7 @@ struct NightSkyMaskBar<Settings: NightSkyEditableSettings>: View {
                 .help(L10n.tr("Paint over the preview to treat those areas as sky"))
             tool(L10n.tr("Remove from Sky"), icon: "minus.circle", on: brush == .removeSky) { use(.removeSky) }
                 .help(L10n.tr("Paint over the preview to keep those areas out of the sky, even with Everything Is Sky"))
-            Rule(.vertical).frame(height: 16).overlay(Color.white.opacity(0.25))
+            ToolbarDivider().overlay(Color.white.opacity(0.25))
             tool(L10n.tr("Everything Is Sky"), icon: "square.dashed.inset.filled", on: settings.allSky) { settings.allSky.toggle() }
                 .help(L10n.tr("Treats the whole frame as sky, for a photo without ground or a sky that isn’t found well. Remove from Sky can still keep areas out."))
             tool(L10n.tr("Revert to Detected"), icon: "arrow.counterclockwise", on: false) { settings.skyStrokes = []; settings.allSky = false }
@@ -327,32 +327,6 @@ struct NightSkyMaskBar<Settings: NightSkyEditableSettings>: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
-/// A toolbar icon, lit while its mode is on, with an optional small badge such as + or − in its corner.
-struct NightSkyIconButton: View {
-    let icon: String
-    var badge: String? = nil
-    let label: String
-    var on = false
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: icon).font(.system(size: 13))
-                .overlay(alignment: .bottomTrailing) {
-                    if let badge {
-                        Image(systemName: badge).font(.system(size: 7, weight: .black)).padding(1.5)
-                            .background(Circle().fill(on ? Theme.accent : Theme.statusBar)).offset(x: 5, y: 4)
-                    }
-                }
-                .frame(width: 28, height: 22)
-                .foregroundStyle(on ? Theme.onAccent : Color.primary)
-                .background(on ? Theme.accent : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 

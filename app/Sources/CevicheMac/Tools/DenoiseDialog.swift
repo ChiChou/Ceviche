@@ -122,7 +122,7 @@ struct DenoiseDialog: View {
     private var modelAvailable: Bool { _ = library.installed; return BundledModel.denoise.isAvailable }
 
     var body: some View {
-        ToolWorkspace(title: L10n.tr("AI Noise Reduction"), status: model.asset.filename, primary: L10n.tr("Reduce Noise"),
+        ToolWorkspace(title: L10n.tr("AI Noise Reduction"), status: model.asset.filename, primary: L10n.tr("Denoise"),
                       primaryDisabled: !modelAvailable || !catalog.canStartJob, cancel: close,
                       action: { catalog.startDenoise(model.asset, settings: model.settings); close() }) {
             FormSegments(title: L10n.tr("Compare"), selection: $compare, options: Compare.allCases, label: { $0.title }).labelsHidden().fixedSize()

@@ -195,7 +195,7 @@ struct CardImportView: View {
             ToolCancelButton(title: model.importing ? L10n.tr("Stop Import") : nil) {
                 if model.importing { catalog.cancelImport() } else { cancel() }
             }
-            ToolPrimaryButton(title: count == 1 ? L10n.tr("Import 1 Photo") : L10n.tr("Import \(count.formatted()) Photos"), minWidth: 118) {
+            ToolPrimaryButton(title: L10n.tr("Import"), minWidth: 118) {
                 if model.isCamera { model.importSelection(into: catalog) }
                 else {
                     let chosen = model.chosen

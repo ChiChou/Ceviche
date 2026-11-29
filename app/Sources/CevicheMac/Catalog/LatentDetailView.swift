@@ -35,12 +35,12 @@ struct LatentDetailView: View {
             Image(systemName: "circle.bottomhalf.filled").font(.system(size: 22, weight: .medium)).foregroundStyle(Theme.accent)
                 .frame(width: 48, height: 48).background(Theme.accent.opacity(0.16), in: Circle())
             VStack(spacing: 6) {
-                Text(L10n.tr("Latent Image")).font(.title3.weight(.semibold))
+                Text(L10n.tr("Editable")).font(.title3.weight(.semibold))
                 Text(facts(loaded)).font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
             Text(L10n.tr("This document was created by \(tool) with your previous settings and sources. Open it to pick up where you left off, change anything and export again."))
                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Button(L10n.tr("Open in \(tool)")) { catalog.openLatent(asset) }
+            Button(L10n.tr("Reopen in \(tool)")) { catalog.openLatent(asset) }
                 .buttonStyle(.borderedProminent).controlSize(.large)
                 .disabled(!catalog.canStartJob || catalog.toolOpen)
                 .brightness(hovering ? 0.08 : 0)
@@ -77,6 +77,7 @@ struct LatentDetailView: View {
         case LatentImage.panorama: L10n.tr("Panorama Merge")
         case LatentImage.focusStack: L10n.tr("Focus Stack")
         case LatentImage.timelapse: L10n.tr("Timelapse Video")
+        case LatentImage.negative: L10n.tr("Convert Negative")
         default: NightSkyTool(rawValue: type)?.title
         }
     }

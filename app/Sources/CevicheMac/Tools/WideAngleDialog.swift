@@ -164,7 +164,7 @@ struct WideAngleDialog: View {
     }
 
     var body: some View {
-        ToolWorkspace(title: L10n.tr("Wide-Angle Faces"), status: model.asset.filename, primary: L10n.tr("Correct Faces"),
+        ToolWorkspace(title: L10n.tr("Wide-Angle Faces"), status: model.asset.filename, primary: L10n.tr("Correct"),
                       primaryDisabled: !model.canCorrect || !catalog.canStartJob, cancel: close,
                       action: { catalog.startWideAngle(model.asset, settings: model.settings, people: model.people, focal: model.typedFocal); close() }) {
             FormSegments(title: L10n.tr("Compare"), selection: $compare, options: Compare.allCases, label: { $0.title }).labelsHidden().fixedSize()

@@ -277,8 +277,14 @@ struct CatalogCommands: Commands {
             Button(L10n.tr("Sync Edits…")) { catalog.requestSyncEdits(editor: editor) }
                 .keyboardShortcut("s", modifiers: [.command, .shift]).disabled(!catalog.canSyncEdits(editor: editor))
             Divider()
-            Button(L10n.tr("Rotate Left")) { editor.edit { $0.quarterTurns = ($0.quarterTurns + 3) % 4 } }.keyboardShortcut("[").disabled(inLibrary || !editor.hasImage || editor.busy)
-            Button(L10n.tr("Rotate Right")) { editor.edit { $0.quarterTurns = ($0.quarterTurns + 1) % 4 } }.keyboardShortcut("]").disabled(inLibrary || !editor.hasImage || editor.busy)
+            // While Convert Negative is open they turn its scan, not the photo behind it.
+            if let negative = catalog.negativeHistory {
+                Button(L10n.tr("Rotate Left")) { negative.rotate(clockwise: false) }.keyboardShortcut("[")
+                Button(L10n.tr("Rotate Right")) { negative.rotate(clockwise: true) }.keyboardShortcut("]")
+            } else {
+                Button(L10n.tr("Rotate Left")) { editor.edit { $0.quarterTurns = ($0.quarterTurns + 3) % 4 } }.keyboardShortcut("[").disabled(inLibrary || !editor.hasImage || editor.busy)
+                Button(L10n.tr("Rotate Right")) { editor.edit { $0.quarterTurns = ($0.quarterTurns + 1) % 4 } }.keyboardShortcut("]").disabled(inLibrary || !editor.hasImage || editor.busy)
+            }
             Button(editor.comparing ? L10n.tr("Hide Comparison") : L10n.tr("Compare with Original")) { editor.comparing.toggle() }.disabled(inLibrary || !editor.hasImage)
             Button(L10n.tr("Reset Adjustments"), action: editor.reset).keyboardShortcut("r", modifiers: [.command, .shift])
                 .disabled(inLibrary || !editor.hasImage || editor.busy)

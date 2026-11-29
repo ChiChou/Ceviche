@@ -13,10 +13,16 @@ public enum NegativeFilm: String, Codable, CaseIterable, Sendable {
 
 /// Quarter turns followed by a horizontal reflection. Controls operate on the displayed axes; the frame stays
 /// in scan coordinates so orientation never changes the film-base measurement or the selected picture area.
-public struct NegativeOrientation: Equatable, Sendable {
+public struct NegativeOrientation: Equatable, Codable, Sendable {
     public private(set) var quarterTurns = 0
     public private(set) var mirrored = false
     public init() {}
+    private enum CodingKeys: String, CodingKey { case quarterTurns, mirrored }
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        quarterTurns = try values.decode(Int.self, forKey: .quarterTurns); mirrored = try values.decode(Bool.self, forKey: .mirrored)
+        guard (0..<4).contains(quarterTurns) else { throw DecodingError.dataCorruptedError(forKey: .quarterTurns, in: values, debugDescription: "out of range") }
+    }
 
     public var swapsDimensions: Bool { quarterTurns % 2 != 0 }
     public func rotated(clockwise: Bool) -> Self {
@@ -115,12 +121,41 @@ public struct NegativeSample: Sendable {
     var neutral = SIMD3<Float>(repeating: 1)
     /// The base at an exposure of 1 under the fixed white balance, for telling rolls apart.
     public var comparableBase: SIMD3<Float> { NegativeConverter.measuredBase(self) * neutral / Float(exposure) }
+    /// The frame small, as the negative, for showing the scan's positive in a strip once its roll is balanced.
+    public var thumbnail: NegativeThumbnail?
+}
+
+/// A frame of a scan straightened and small, in the scan's linear values: any inversion turns it into the positive
+/// without reading the scan again.
+public struct NegativeThumbnail: Sendable {
+    /// The long side, in pixels: a strip cell, bounded so a long roll stays small in memory.
+    public static let longEdge = 240
+    let rgba: [Float]
+    public let width: Int, height: Int
+    private static let context = NegativeConverter.context()
+    private static let display = CGColorSpace(name: CGColorSpace.sRGB)!
+
+    /// The positive as `inversion` makes it, printed on paper when `print` is given, turned as the scan is.
+    public func positive(_ inversion: NegativeInversion, orientation: NegativeOrientation, print: NegativePrint? = nil) -> CGImage? {
+        guard width > 0, height > 0 else { return nil }
+        var values = rgba
+        if let print, !inversion.monochrome, let printed = print.printed(values, width: width, height: height, inversion: inversion, context: Self.context) {
+            values = printed
+        } else {
+            inversion.apply(&values)
+        }
+        for p in stride(from: 3, to: values.count, by: 4) { values[p] = 1 }
+        let image = CIImage(bitmapData: Data(bytes: values, count: values.count * 4), bytesPerRow: width * 16,
+                            size: CGSize(width: width, height: height), format: .RGBAf, colorSpace: PanoramaDecoder.space)
+        let oriented = orientation.apply(to: image)
+        return Self.context.createCGImage(oriented, from: oriented.extent, format: .RGBA8, colorSpace: Self.display)
+    }
 }
 
 /// How a negative becomes a positive: its film base (the clear orange or grey of unexposed film), each channel's
 /// density range above it, and a midtone balance. Measured on the frame, or on a whole roll, so scans convert the
 /// same in the preview and the file.
-public struct NegativeInversion: Equatable, Sendable {
+public struct NegativeInversion: Equatable, Codable, Sendable {
     /// Linear scan values of the film base, the positive's black.
     var base: SIMD3<Float>
     /// Stops of density above the base at the positive's white, per channel.
@@ -137,6 +172,11 @@ public struct NegativeInversion: Equatable, Sendable {
     /// The brightest a positive gets: two stops over white. The opaque holder or dust would otherwise
     /// invert to values so high the DNG's white level leaves the picture too few levels.
     static let ceiling: Float = 3.6
+    /// Whether a saved inversion can be used: finite, a positive base and density, and gammas in a sane range.
+    public var isValid: Bool {
+        let values = [base.x, base.y, base.z, density.x, density.y, density.z, gamma.x, gamma.y, gamma.z, stops, median.x, median.y, median.z]
+        return values.allSatisfy(\.isFinite) && base.min() > 0 && density.min() > 0 && gamma.min() > 0.05 && gamma.max() < 20 && stops > 0
+    }
 
     /// Linear positive RGB for linear scan RGB.
     @inline(__always) func positive(_ r: Float, _ g: Float, _ b: Float) -> SIMD3<Float> {
@@ -517,6 +557,11 @@ public enum NegativeConverter {
             var sample = NegativeConverter.sample(rgba, width: width, height: height, frame: frame, straightened: picture.rgba,
                                                   frameWidth: picture.width, frameHeight: picture.height, limit: limit)
             sample.exposure = exposure
+            // A roll's samples also show the scan's positive in the strip.
+            if limit != nil {
+                let small = NegativeConverter.pixels(NegativeConverter.straightened(image, frame: frame, longEdge: NegativeThumbnail.longEdge), context: context)
+                sample.thumbnail = NegativeThumbnail(rgba: small.rgba, width: small.width, height: small.height)
+            }
             return sample
         }
         /// The inversion for `frame` alone, with the film its base suggests.
@@ -616,6 +661,15 @@ public final class NegativePreviewer: @unchecked Sendable {
     /// The scan's color around `point` (fractions of the scan from its top left) at an exposure of 1, for picking
     /// the film base.
     public func base(at point: CGPoint) -> SIMD3<Float> { analysis.color(at: point) / Float(analysis.exposure) }
+    /// The inversion `frame` measures on its own, for a scan not balanced with a roll.
+    public func inversion(_ frame: FrameQuad, film: NegativeFilm, base: SIMD3<Float>? = nil) -> NegativeInversion {
+        analysis.inversion(frame: frame, film: film, base: base, context: context).0
+    }
+    /// The negative in `frame`, small, for pictures of what each paper or stock makes of it.
+    public func thumbnail(_ frame: FrameQuad) -> NegativeThumbnail {
+        let small = NegativeConverter.pixels(NegativeConverter.straightened(analysis.image, frame: frame, longEdge: NegativeThumbnail.longEdge), context: context)
+        return NegativeThumbnail(rgba: small.rgba, width: small.width, height: small.height)
+    }
 
     /// The whole scan inverted as `frame` measures it, for judging the frame on the positive; printed on paper when
     /// `print` is given and the negative is in color.
@@ -654,6 +708,8 @@ public struct NegativePrint: Codable, Hashable, Sendable {
         var settings = FilmSimulation(stock: stock); settings.medium = paper
         settings.grain = 0; settings.halation = 0
         guard width > 0, height > 0, let medium = settings.output, medium.id == paper, medium.kind == .paper || medium.kind == .printFilm else { return nil }
-        return FilmSimulationRenderer.print(scan: scan, width: width, height: height, base: inversion.base, settings: settings)
+        var positive = scan
+        inversion.apply(&positive)
+        return FilmSimulationRenderer.print(positive: positive, width: width, height: height, settings: settings)
     }
 }

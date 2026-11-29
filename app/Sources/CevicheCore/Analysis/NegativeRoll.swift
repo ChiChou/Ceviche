@@ -93,7 +93,7 @@ public enum NegativeRoll {
     /// roll. `print` goes to every scan.
     public static func choices(_ ids: [String], kept: [String: NegativeChoice], samples: [String: NegativeSample],
                                inversions: [String: NegativeInversion]?, shared: (String) -> NegativeRollShared?,
-                               print: NegativePrint?) -> [String: NegativeChoice] {
+                               print: (String) -> NegativePrint?) -> [String: NegativeChoice] {
         var all = kept
         if let inversions {
             for id in ids {
@@ -102,7 +102,7 @@ public enum NegativeRoll {
                                          orientation: set?.orientation ?? NegativeOrientation(), base: set?.base, inversion: inversions[id])
             }
         }
-        for id in ids { all[id, default: NegativeChoice()].print = print }
+        for id in ids { all[id, default: NegativeChoice()].print = print(id) }
         return all
     }
 }

@@ -237,7 +237,7 @@ struct CatalogTile: View {
                     }
                 }
             HStack(spacing: 5) {
-                if asset.isLatent { Image(systemName: "circle.bottomhalf.filled").help(L10n.tr("Latent Image")) }
+                if asset.isLatent { Image(systemName: "circle.bottomhalf.filled").help(L10n.tr("Editable")) }
                 if let label { LabelDot(label: label) }
                 Text(asset.title.isEmpty ? asset.filename : asset.title).font(.caption).lineLimit(1).truncationMode(.middle)
                     .foregroundStyle(selected ? .primary : .secondary)

@@ -200,7 +200,7 @@ struct ChartProfileDialog: View {
 
     var body: some View {
         ToolWorkspace(title: L10n.tr("Chart Profile"), status: status, statusIsWarning: statusIsWarning, statusHelp: statusHelp,
-                      primary: model.scope == .none || model.result == nil ? L10n.tr("Save") : L10n.tr("Save and Apply"),
+                      primary: model.scope == .none || model.result == nil ? L10n.tr("Save") : L10n.tr("Apply"),
                       primaryDisabled: !model.canSave, cancel: { model.close(catalog: catalog) }, action: { model.save(catalog: catalog, editor: editor) },
                       showsToolbar: model.result != nil) {
             if let result = model.result {
@@ -208,13 +208,13 @@ struct ChartProfileDialog: View {
                     .help(L10n.tr("The profile’s name under Camera Profile in Develop"))
                 Text(L10n.tr("\(Int((result.temperature / 50).rounded()) * 50) K")).monospacedDigit().foregroundStyle(.secondary)
                     .help(L10n.tr("The light the profile is for: the white balance that makes the chart’s greys neutral. It suits photos developed near it."))
-                Rule(.vertical).frame(height: 16)
+                ToolbarDivider()
                 FormSegments(title: L10n.tr("Colour shown"), selection: $model.showsProfile, options: [false, true], label: { $0 ? L10n.tr("Profile") : L10n.tr("Built-in") })
                     .labelsHidden().fixedSize()
                     .help(L10n.tr("The chart with the camera’s own colour, or with the profile"))
                 Text(L10n.tr("ΔE \(number(result.before)) → \(number(result.after))")).monospacedDigit().foregroundStyle(.secondary)
                     .help(L10n.tr("Mean colour error of the chart’s patches (ΔE 2000): as decoded, then with the profile. On patches the fit hadn’t seen: \(number(result.heldOut))."))
-                Rule(.vertical).frame(height: 16)
+                ToolbarDivider()
                 Text(L10n.tr("Apply to")).foregroundStyle(.secondary)
                 PanelPicker(title: L10n.tr("Apply to"), selection: $model.scope, options: model.scopes(catalog: catalog), label: { model.title($0, catalog: catalog) })
                     .fixedSize()

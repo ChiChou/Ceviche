@@ -51,7 +51,7 @@ final class NegativeRollTests: XCTestCase {
         let inversion = NegativeConverter.balance([sample()], film: .color).inversions[0]
         let print = NegativePrint(stock: "stock", paper: "paper")
 
-        let alone = NegativeRoll.choices(["a", "b"], kept: kept, samples: samples, inversions: nil, shared: { _ in nil }, print: print)
+        let alone = NegativeRoll.choices(["a", "b"], kept: kept, samples: samples, inversions: nil, shared: { _ in nil }, print: { _ in print })
         XCTAssertEqual(alone["a"]?.film, .blackAndWhite)
         XCTAssertEqual(alone["a"]?.orientation, turned)
         XCTAssertNil(alone["b"]?.frame)
@@ -59,7 +59,7 @@ final class NegativeRollTests: XCTestCase {
 
         let shared = NegativeRollShared(film: .color, orientation: NegativeOrientation(), base: nil)
         let roll = NegativeRoll.choices(["a", "b"], kept: kept, samples: samples, inversions: ["a": inversion, "b": inversion],
-                                        shared: { $0 == "a" ? shared : nil }, print: nil)
+                                        shared: { $0 == "a" ? shared : nil }, print: { _ in nil })
         XCTAssertEqual(roll["a"]?.frame, moved)
         XCTAssertEqual(roll["a"]?.film, .color)
         XCTAssertEqual(roll["a"]?.orientation, NegativeOrientation())

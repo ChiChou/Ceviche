@@ -19,7 +19,7 @@ struct FiltersDialog: View {
     }
 
     var body: some View {
-        ToolWorkspace(title: L10n.tr("Creative Filters"), status: status, statusIsWarning: model.renderError != nil, primary: model.request.assets.count > 1 ? L10n.tr("Export \(model.request.assets.count) Photos…") : L10n.tr("Export…"),
+        ToolWorkspace(title: L10n.tr("Creative Filters"), status: status, statusIsWarning: model.renderError != nil, primary: L10n.tr("Export…"),
                       primaryDisabled: !model.canApply,
                       cancel: { model.close(catalog: catalog) }, action: { model.showingExport = true },
                       showsToolbar: false) {

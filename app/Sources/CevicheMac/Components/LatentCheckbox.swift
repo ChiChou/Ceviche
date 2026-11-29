@@ -11,11 +11,11 @@ struct LatentCheckbox: View {
     init(type: String, changed: ((Bool) -> Void)? = nil) { _keeps = AppStorage(wrappedValue: false, LatentPreference.key(type)); self.changed = changed }
     var body: some View {
         HStack(spacing: 4) {
-            Toggle(L10n.tr("Keep Latent Image"), isOn: $keeps).fixedSize()
+            Toggle(L10n.tr("Keep Editable"), isOn: $keeps).fixedSize()
                 .onChange(of: keeps) { changed?(keeps) }
             Button { explaining.toggle() } label: { Image(systemName: "info.circle") }
                 .buttonStyle(.borderless).foregroundStyle(.secondary)
-                .help(L10n.tr("What is a latent image?"))
+                .help(L10n.tr("About Keep Editable"))
                 .popover(isPresented: $explaining, arrowEdge: .bottom) {
                     Text(L10n.tr("Save this tool's settings as a new item in the catalog. You can open it anytime again to pick up where you left off."))
                         .font(.callout).fixedSize(horizontal: false, vertical: true).padding(14).frame(width: 280)

@@ -268,7 +268,7 @@ struct HDRMergeView: View {
             Toggle(L10n.tr("Show Motion"), isOn: $model.showMotion)
                 .disabled(model.settings.deghosting == .off)
                 .help(motionHelp)
-            Rule(.vertical).frame(height: 16)
+            ToolbarDivider()
             paintControls
             Spacer(minLength: 0)
         }
@@ -286,18 +286,18 @@ struct HDRMergeView: View {
     @ViewBuilder private var paintControls: some View {
         let layer = model.selectedLayer
         HStack(spacing: 2) {
-            NightSkyIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
+            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
                 .help(L10n.tr("Undoes the last brush stroke or reset (⌘Z)"))
-            NightSkyIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
+            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
                 .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
         }
         NightSkyBrushSize(diameter: $model.brushDiameter)
         HStack(spacing: 2) {
-            NightSkyIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Add to Layer"), on: model.brush == .add && layer != nil) { use(.add) }
+            ToolIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Add to Layer"), on: model.brush == .add && layer != nil) { use(.add) }
                 .help(L10n.tr("Add to Layer: paint over the preview to take those areas from the selected exposure alone"))
-            NightSkyIconButton(icon: "paintbrush.pointed", badge: "minus", label: L10n.tr("Remove from Layer"), on: model.brush == .remove && layer != nil) { use(.remove) }
+            ToolIconButton(icon: "paintbrush.pointed", badge: "minus", label: L10n.tr("Remove from Layer"), on: model.brush == .remove && layer != nil) { use(.remove) }
                 .help(L10n.tr("Remove from Layer: paint over the preview to keep the selected exposure out of those areas; the others fill them"))
-            NightSkyIconButton(icon: "arrow.counterclockwise", label: L10n.tr("Reset Layer")) { model.resetPainting(layer) }
+            ToolIconButton(icon: "arrow.counterclockwise", label: L10n.tr("Reset Layer")) { model.resetPainting(layer) }
                 .disabled(layer.map { l in !model.settings.strokes.contains { $0.photo == l } } ?? true)
                 .help(L10n.tr("Removes what the brushes painted on the selected layer, so it is as the merge chose it"))
         }.disabled(layer == nil)

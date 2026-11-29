@@ -149,7 +149,7 @@ struct ExposureRampDialog: View {
     var body: some View {
         let count = model.changes.count
         ToolWorkspace(title: L10n.tr("Timelapse Deflicker"), status: summary,
-                      primary: count == 1 ? L10n.tr("Apply to 1 Photo") : L10n.tr("Apply to \(count) Photos"),
+                      primary: L10n.tr("Apply"),
                       primaryDisabled: model.stage != .ready || count == 0 || !catalog.canStartJob, cancel: close,
                       action: { catalog.applyExposureRamp(model.frames, exposures: model.changes, editor: editor); close() }) {
             switch model.stage {
