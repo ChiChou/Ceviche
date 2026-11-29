@@ -36,6 +36,8 @@ final class NightSkyGPU {
         /// The photo trails are drawn over, RGBA.
         var photo: MTLBuffer?
         var texture: MTLTexture?
+        /// The local background's box radius in the sums' pixels: the full-size one, shrunk with the sums.
+        var backgroundRadius = Int(NightSkyAnalyzer.backgroundRadius)
         fileprivate var background: MTLTexture?
         fileprivate var scratch: MTLTexture?
         init(width: Int, height: Int, ground: MTLBuffer, sky: MTLBuffer?, peak: MTLBuffer?) {
@@ -137,7 +139,7 @@ final class NightSkyGPU {
             // A separable box blur: rows into the scratch texture, then its columns into the background.
             for (input, output, vertical) in [(texture, scratch, UInt32(0)), (scratch, background, UInt32(1))] {
                 guard let encoder = commands.makeComputeCommandEncoder() else { throw PanoramaError.message(L10n.tr("The GPU couldn’t stack these photos.")) }
-                var settings = SIMD2<UInt32>(UInt32(NightSkyAnalyzer.backgroundRadius), vertical)
+                var settings = SIMD2<UInt32>(UInt32(max(1, sums.backgroundRadius)), vertical)
                 encoder.setComputePipelineState(boxPipeline)
                 encoder.setTexture(input, index: 0)
                 encoder.setTexture(output, index: 1)

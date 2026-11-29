@@ -54,12 +54,58 @@ final class NightSkyMemoryProfileTests: XCTestCase {
         sampler.start()
         let progress: @Sendable (Double, String) -> Void = { _, step in recorder.set(step) }
         let start = Date()
-        if ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_TOOL"] == "trails" {
+        let tool = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_TOOL"]
+        if tool == "trails" {
             let merger = try StarTrailsMerger(urls: Array(urls))
             recorder.set("analyze")
-            _ = try autoreleasepool { try merger.analyze(progress: progress) }
+            let frames = try autoreleasepool { try merger.analyze(progress: progress) }.frames.count
+            // CEVICHE_NIGHT_SKY_PAUSE=<seconds>: wait after the analysis, to tell memory let go late from memory held.
+            if let pause = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_PAUSE"].flatMap(Double.init) {
+                recorder.set("pause"); Thread.sleep(forTimeInterval: pause)
+            }
+            recorder.set("preview")
+            _ = try autoreleasepool { try merger.preview(StarTrailsSettings()) }
             recorder.set("merge")
             try autoreleasepool { try merger.merge(StarTrailsSettings(), to: output, progress: progress) }
+            // CEVICHE_NIGHT_SKY_VIDEO=2160|1080: the trails building up as a video, each frame developed as the app does.
+            if let lines = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_VIDEO"].flatMap(Int.init), let resolution = VideoResolution(rawValue: lines) {
+                // CEVICHE_NIGHT_SKY_TRAILS=dashed leaves the pauses between photos; Smooth (the default) fills them.
+                let trails: StarTrailsVideoTrails = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_TRAILS"] == "dashed" ? .dashed : .smooth
+                // CEVICHE_NIGHT_SKY_FRAME_SIZE=0 stacks the movie at full size, as before.
+                NightSkyAnalyzer.animatesAtFrameSize = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_FRAME_SIZE"] != "0"
+                defer { NightSkyAnalyzer.animatesAtFrameSize = true }
+                recorder.set("video \(lines)")
+                let videoStart = Date()
+                defer { print(String(format: "NIGHTMEM video %@ %@ %.1f s", trails == .smooth ? "smooth" : "dashed", NightSkyAnalyzer.animatesAtFrameSize ? "frame size" : "full size", Date().timeIntervalSince(videoStart))) }
+                let info = try RawRenderer(sourceURL: urls.first!).info
+                let photo = CGSize(width: info.width, height: info.height)
+                var video = TimelapseSettings(); video.aspect = .original; video.temporalDenoise = false; video.resolution = resolution
+                let size = video.outputSize(photo: photo), ratio = video.ratio(photo: photo), crop = video.crop, settings = video
+                let longEdge = Int((max(photo.width, photo.height) * min(1, size.width / max(1, photo.width))).rounded(.up))
+                let url = FileManager.default.temporaryDirectory.appendingPathComponent("night-memory-\(UUID().uuidString).mov")
+                defer { try? FileManager.default.removeItem(at: url) }
+                try awaitResult {
+                    let writer = try TimelapseWriter(url: url, settings: settings, size: size, frames: frames)
+                    while let runs = await writer.nextPass() {
+                        let wanted = Set(runs.flatMap { Array($0) })
+                        try await merger.animation(StarTrailsSettings(), trails: trails, longEdge: longEdge, frames: { wanted.contains($0) }) { index, file in
+                            let buffer = try writer.makeBuffer()
+                            let renderer = try autoreleasepool { try RawRenderer(sourceURL: file) }
+                            try await renderer.renderTimelapseFrame(renderer.info.defaults, crop: crop, ratio: ratio, into: buffer)
+                            try await writer.append(buffer, at: index)
+                        }
+                    }
+                    try await writer.finish(overwriteExisting: true)
+                }
+            }
+        } else if tool == "meteors" {
+            let merger = try MeteorShowerMerger(urls: Array(urls))
+            recorder.set("analyze")
+            _ = try autoreleasepool { try merger.analyze(progress: progress) }
+            recorder.set("preview")
+            _ = try autoreleasepool { try merger.preview(MeteorShowerSettings()) }
+            recorder.set("merge")
+            try autoreleasepool { try merger.merge(MeteorShowerSettings(), to: output, progress: progress) }
         } else {
             let merger = try NightSkyDenoiser(urls: Array(urls))
             recorder.set("analyze")
