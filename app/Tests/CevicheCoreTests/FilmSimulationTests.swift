@@ -316,6 +316,9 @@ final class FilmSimulationTests: XCTestCase {
     func testAmountBlendsTheCameraAndFilmRenderings() async throws {
         try XCTSkipUnless(catalog.isAvailable)
         let (renderer, defaults) = try RawRenderer.open(sample)
+        // Every rendering decoded live: a decode an earlier test left in the cache is sharpened apart from a live one
+        // at high-contrast edges, which would be taken for the blend's error.
+        await renderer.setDecodeUse(.off)
         var settings = defaults; settings.film = FilmSimulation(stock: "portra400"); settings.film?.grain = 0
         let full = pixels(try await renderer.preview(settings).image)
         settings.film?.amount = 0

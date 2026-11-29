@@ -4,8 +4,8 @@ import CevicheCore
 
 final class CameraImportTests: XCTestCase {
     /// Looking for cameras and cards is what makes macOS ask for access to a connected card, so it waits for the
-    /// person to choose Import from Camera: opening a catalog does not start it, the camera importer does, and
-    /// closing the catalog stops it.
+    /// person to choose Import from Camera: opening a catalog does not start it, Import from Camera does (to list the
+    /// cameras before opening the importer, or to say there are none), and closing the catalog stops it.
     @MainActor func testDiscoveryWaitsForTheCameraImporter() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let suite = UUID().uuidString
@@ -21,10 +21,12 @@ final class CameraImportTests: XCTestCase {
         await catalog.refresh()
         XCTAssertFalse(catalog.cameraImporter.isDiscovering, "opening a catalog does not look for cards")
         catalog.requestCameraImport()
-        XCTAssertTrue(catalog.showingCameraImport)
-        XCTAssertFalse(catalog.cameraImporter.isDiscovering, "nor does asking for the importer, until it opens")
-        await catalog.cameraImporter.start(store: store)
-        XCTAssertTrue(catalog.cameraImporter.isDiscovering, "the camera importer looks for cameras and cards")
+        // A camera may or may not be connected to the Mac running the tests: either the importer opens or the alert
+        // says there is none, once Image Capture has listed them (at most 10 s when access is refused).
+        for _ in 0..<130 where !catalog.showingCameraImport && catalog.failure == nil { try await Task.sleep(for: .milliseconds(100)) }
+        XCTAssertTrue(catalog.cameraImporter.isDiscovering, "Import from Camera looks for cameras and cards")
+        if catalog.showingCameraImport { await catalog.cameraImporter.start(store: store) }
+        else { XCTAssertEqual(catalog.failure?.title, "No Camera Found") }
         await catalog.closeCatalog(editor: editor)
         XCTAssertFalse(catalog.cameraImporter.isDiscovering, "closing the catalog stops looking")
     }
@@ -139,7 +141,9 @@ final class CameraImportTests: XCTestCase {
         }
         await model.activity.wait(job)
         XCTAssertEqual(model.assets.count, 1)
-        XCTAssertTrue(model.failure?.message.contains("Disconnected") == true)
+        // Each failed file is listed with where it was and why.
+        XCTAssertEqual(model.failure?.details.map(\.path), ["DCIM/two.jpg"])
+        XCTAssertEqual(model.failure?.details.first?.reason, "Disconnected")
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path))
         model.stopIndexing()
     }

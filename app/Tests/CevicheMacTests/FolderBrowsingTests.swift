@@ -143,7 +143,7 @@ final class FolderBrowsingTests: XCTestCase {
         /// accessibility tree inside a test process). The lowest match, so a folder in the home tree wins over the
         /// place of the same name above it. The recogniser may read a row's icon as stray letters before its title, so the
         /// title is matched at the end of the line. `chevronAtDepth` aims at the row's disclosure button instead: 8 pt of
-        /// list padding, 2 of row padding, 14 a level, then half the 12 pt button.
+        /// list padding, 2 of row padding, 24 a level (an 18 pt icon and its 6 pt spacing), then half the 12 pt button.
         /// The fast recogniser misses some short titles; `after` then places the row that many 29 pt rows below a title it does read.
         func target(_ label: String, chevronAtDepth depth: Int? = nil, after anchor: (title: String, rows: Int)? = nil) throws -> NSPoint {
             host.layoutSubtreeIfNeeded()
@@ -164,7 +164,7 @@ final class FolderBrowsingTests: XCTestCase {
                 located = (label, NSRect(x: above.1.maxX - above.1.width * share, y: above.1.minY - CGFloat(anchor.rows) * 29, width: above.1.width * share, height: above.1.height))
             }
             let match = try XCTUnwrap(located, "No “\(label)” in the sidebar: \(found.map(\.0))")
-            if let depth { return NSPoint(x: 16 + CGFloat(depth) * 14, y: match.1.midY) }
+            if let depth { return NSPoint(x: 16 + CGFloat(depth) * 24, y: match.1.midY) }
             let share = CGFloat(label.count) / CGFloat(max(match.0.count, 1))
             let half = match.1.width * share / 2
             return NSPoint(x: match.1.maxX - half, y: match.1.midY)
