@@ -226,6 +226,8 @@ public struct TimelapseSettings: Codable, Equatable, Sendable {
     /// As chosen; `fileContainer` is what the encoder can go in.
     public var container = VideoContainer.mp4
     public var aspect = VideoAspect.widescreen
+    /// The aspect stood on its short edge (9:16 for 16:9); not for As Photo or a typed size, whose shape is their own.
+    public var portrait = false
     public var resolution = VideoResolution.uhd2160
     /// The typed size for `.custom`.
     public var customWidth = 3840
@@ -261,7 +263,7 @@ public struct TimelapseSettings: Codable, Equatable, Sendable {
     public var livePhotoSize = LivePhotoSize.iPhone
     public init() {}
     private enum CodingKeys: String, CodingKey {
-        case codec, container, aspect, resolution, customWidth, customHeight, framesPerSecond, fractionalRate, color, rateControl, quality, bitrate, multiPass,
+        case codec, container, aspect, portrait, resolution, customWidth, customHeight, framesPerSecond, fractionalRate, color, rateControl, quality, bitrate, multiPass,
              includeMetadata, temporalDenoise, stabilize, timing, frameStep, fill, pauseLimit, crop, livePhotoSize
     }
     /// A missing option decodes with its default.
@@ -270,6 +272,7 @@ public struct TimelapseSettings: Codable, Equatable, Sendable {
         codec = try c.decodeIfPresent(VideoCodec.self, forKey: .codec) ?? codec
         container = try c.decodeIfPresent(VideoContainer.self, forKey: .container) ?? container
         aspect = try c.decodeIfPresent(VideoAspect.self, forKey: .aspect) ?? aspect
+        portrait = try c.decodeIfPresent(Bool.self, forKey: .portrait) ?? false
         resolution = try c.decodeIfPresent(VideoResolution.self, forKey: .resolution) ?? resolution
         customWidth = try c.decodeIfPresent(Int.self, forKey: .customWidth) ?? customWidth
         customHeight = try c.decodeIfPresent(Int.self, forKey: .customHeight) ?? customHeight
@@ -315,7 +318,7 @@ public struct TimelapseSettings: Codable, Equatable, Sendable {
 
     /// Width over height for a sequence whose first photo is `photo`.
     public func ratio(photo: CGSize) -> Double {
-        if let ratio = aspect.ratio { return ratio }
+        if let ratio = aspect.ratio { return portrait ? 1 / ratio : ratio }
         if aspect == .custom { return Double(max(1, customWidth)) / Double(max(1, customHeight)) }
         return photo.height > 0 ? photo.width / photo.height : 16.0 / 9
     }
@@ -323,7 +326,8 @@ public struct TimelapseSettings: Codable, Equatable, Sendable {
     public func outputSize(photo: CGSize) -> CGSize {
         func even(_ value: Double) -> Double { max(2, (value / 2).rounded() * 2) }
         if aspect == .custom { return CGSize(width: even(Double(customWidth)), height: even(Double(customHeight))) }
-        let ratio = self.ratio(photo: photo), box = resolution.box
+        // Stood on end, the frame keeps the size class's long edge.
+        let ratio = self.ratio(photo: photo), box = portrait && aspect.ratio != nil ? CGSize(width: resolution.box.height, height: resolution.box.width) : resolution.box
         if ratio >= box.width / box.height { return CGSize(width: even(box.width), height: even(box.width / ratio)) }
         return CGSize(width: even(box.height * ratio), height: even(box.height))
     }
