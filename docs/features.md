@@ -244,7 +244,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   macOS aligns nearby starry skies and requires the Sky model. Stabilize, for tripod series and Live Photos, holds the
   view still by moving each photo back by the drift measured on the land, cropping slightly to cover it; frames that
   moved more than 5 % or rolled more than 1° are flagged Not stabilized, and a sky without land is left as it is.
-  Timelapse Deflicker smooths exposure changes across the frames.
+  Timelapse Deflicker smooths exposure changes across the frames. Its options put what the preview shows and how the
+  movie plays first (Frame, upright or on its side, with Crop; then Frame rate with the timing), and what changes only
+  the file last: Size, Encoder, Container, Color and compression. Star Trails' video options follow the same order.
 - **Live Photo.** Create Live Photo opens the Timelapse window with Output set to Live Photo: the photos play with
   its framing, frame rate and timing at Small, iPhone or Large size, Make Key Photo above the frames picks the still, and Bounce
   plays them forward and back; when it runs far from 3 seconds, a button sets the frame rate that fits. The Live Photo is added to Photos.

@@ -2973,6 +2973,7 @@
 "The first frame’s capture time, the first GPS position and the camera, so Photos and Finder file the video where it was shot. MPEG-4 keeps the time and position only." = "The first frame’s capture time, the first GPS position and the camera, so Photos and Finder file the video where it was shot. MPEG-4 keeps the time and position only.";
 "The folder and everything in it move to the Finder’s Trash." = "The folder and everything in it move to the Finder’s Trash.";
 "The four corners must form a quadrilateral that doesn’t fold over itself." = "The four corners must form a quadrilateral that doesn’t fold over itself.";
+"The frame on its long or its short edge, at the same size" = "The frame on its long or its short edge, at the same size";
 "The guide is too short. Drag along a longer edge." = "The guide is too short. Drag along a longer edge.";
 "The guides disagree. Vertical edges take priority; adjust the other endpoints." = "The guides disagree. Vertical edges take priority; adjust the other endpoints.";
 "The installed system cannot encode %1$@." = "The installed system cannot encode %1$@.";

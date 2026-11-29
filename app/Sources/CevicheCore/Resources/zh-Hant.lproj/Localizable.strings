@@ -3485,3 +3485,4 @@
 "Removes the areas painted from the base photo" = "移除從底圖繪製的區域";
 "Makes the whole frame sky, for a photo without ground or a sky that isn’t found well. Ground can then keep areas out." = "將整個畫面標為天空，適用於沒有地面或天空偵測不佳的照片。之後可用「地面」排除部分區域。";
 "Goes back to the sky as it was detected: undoes Mark All as Sky and what the Sky and Ground brushes painted" = "恢復為偵測到的天空：取消「全部標為天空」以及用「天空」和「地面」畫筆塗抹的內容";
+"The frame on its long or its short edge, at the same size" = "畫框橫放或直放，尺寸不變";

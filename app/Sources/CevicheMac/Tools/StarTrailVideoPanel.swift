@@ -58,8 +58,9 @@ struct StarTrailVideoOptions: Codable, Equatable {
 }
 
 /// The video's options beside the Objects list while Star Trails makes a video, in the same frame: a resizable edge,
-/// a header (with Crop, which edits the video's frame on the preview) and the options below, how the trails and meteors
-/// are drawn, then the encoding, frame and size as in Timelapse.
+/// a header (with Crop, which edits the video's frame on the preview) and the options below: the frame, how the trails
+/// and meteors are drawn and a video's frame rate, then what changes only the file (its size and encoding), as in
+/// Timelapse.
 struct StarTrailVideoPanel: View {
     @Binding var options: StarTrailVideoOptions
     @Binding var cropping: Bool
@@ -93,17 +94,9 @@ struct StarTrailVideoPanel: View {
     private var settings: some View {
             VStack(alignment: .leading, spacing: 14) {
                 // The frame's proportions first, under Crop, which places that frame on the preview.
-                ExportRow(L10n.tr("Frame")) {
-                    FormSelect(L10n.tr("Frame"), selection: $options.settings.aspect, valueLabel: options.settings.aspect.title) {
-                        ForEach(VideoAspect.allCases) { aspect in
-                            Text(aspect.title).tag(aspect)
-                            if aspect == .scope { Divider() }
-                        }
-                    }.labelsHidden()
-                }
-                if output == .livePhoto {
-                    LivePhotoSizeRow(settings: $options.settings, ratio: options.settings.ratio(photo: photoSize), photo: photoSize)
-                }
+                VideoFrameRow(settings: $options.settings, allowsCustom: output == .video)
+                // How fast it plays, which the meteors' hold and fade are counted against; a Live Photo is always 3 s.
+                if output == .video { VideoFrameRateRow(settings: $options.settings) }
                 ExportRow(L10n.tr("Trails")) {
                     FormSegments(title: L10n.tr("Trails"), selection: $options.trails, options: StarTrailsVideoTrails.allCases, label: { $0.title }).fixedSize()
                         .help(L10n.tr("Smooth draws in the pauses between exposures and adds a slight glow; Dashed shows the trails as the photos recorded them"))
@@ -132,10 +125,12 @@ struct StarTrailVideoPanel: View {
                             .help(L10n.tr("How long it then takes to fade out; 0 takes it away at once"))
                     }
                 }
+                Rule()
                 if output == .video {
-                    Rule()
-                    VideoEncodingOptions(settings: $options.settings, photoSize: photoSize, frames: frames, showsFrame: false)
+                    VideoEncodingOptions(settings: $options.settings, photoSize: photoSize, frames: frames)
                     VideoEncodingOptions.metadataToggle($options.settings.includeMetadata)
+                } else {
+                    LivePhotoSizeRow(settings: $options.settings, ratio: options.settings.ratio(photo: photoSize), photo: photoSize)
                 }
             }
             .font(.system(size: 12))

@@ -1,17 +1,18 @@
 import SwiftUI
 import CevicheCore
 
-/// The movie's encoder, color, frame and rate, for any dialog that writes a video from photos.
+/// What changes only the movie's file, for any dialog that writes a video from photos: its size, encoder, container,
+/// color and compression, last in the options. What the preview shows or how the movie plays (its frame, rate and
+/// timing) is the tool's own, above them (`VideoFrameRow`, `VideoFrameRateRow`).
 struct VideoEncodingOptions: View {
     @Binding var settings: TimelapseSettings
     /// The developed photo's size, which As Photo follows.
     let photoSize: CGSize
     /// The video's frame count for the size estimate; nil while unknown.
     let frames: Int?
-    /// False leaves the frame's proportions to the caller, which shows them elsewhere, as Star Trails does beside Crop.
-    var showsFrame = true
 
     var body: some View {
+        sizeRow
         ExportRow(L10n.tr("Encoder")) {
             FormSelect(L10n.tr("Encoder"), selection: $settings.codec, valueLabel: settings.codec.title) {
                 ForEach(VideoCodec.allCases) { codec in
@@ -68,16 +69,10 @@ struct VideoEncodingOptions: View {
                 }
             }
         }
-        if showsFrame {
-            ExportRow(L10n.tr("Frame")) {
-                FormSelect(L10n.tr("Frame"), selection: $settings.aspect, valueLabel: settings.aspect.title) {
-                    ForEach(VideoAspect.allCases) { aspect in
-                        Text(aspect.title).tag(aspect)
-                        if aspect == .scope { Divider() }
-                    }
-                }.labelsHidden()
-            }
-        }
+    }
+
+    /// The typed size for a Custom Size frame, else the size class, each named with the frame it makes.
+    @ViewBuilder private var sizeRow: some View {
         if settings.aspect == .custom {
             ExportRow(L10n.tr("Size")) {
                 HStack(spacing: 6) {
@@ -99,17 +94,52 @@ struct VideoEncodingOptions: View {
                 }.labelsHidden()
             }
         }
-        ExportRow(L10n.tr("Frame rate")) {
-            FormSelect(L10n.tr("Frame rate"), selection: $settings.frameRate, valueLabel: settings.frameRate.title) {
-                ForEach(TimelapseSettings.frameRateChoices, id: \.self) { Text($0.title).tag($0) }
-            }.labelsHidden()
-                .help(L10n.tr("23.976, 29.97 and 59.94 fps match NTSC broadcast and most editing timelines"))
-        }
     }
 
     static func metadataToggle(_ isOn: Binding<Bool>) -> some View {
         Toggle(L10n.tr("Include capture date, location and camera"), isOn: isOn).toggleStyle(.formCheckbox)
             .help(L10n.tr("The first frame’s capture time, the first GPS position and the camera, so Photos and Finder file the video where it was shot. MPEG-4 keeps the time and position only."))
+    }
+}
+
+/// The movie's frame: its proportions, and upright or on its side for a fixed one. With Crop, which places it on the
+/// preview; Custom Size where the dialog can type one (a video, not a Live Photo).
+struct VideoFrameRow: View {
+    @Binding var settings: TimelapseSettings
+    var allowsCustom = true
+
+    var body: some View {
+        ExportRow(L10n.tr("Frame")) {
+            HStack(spacing: 8) {
+                FormSelect(L10n.tr("Frame"), selection: $settings.aspect, valueLabel: settings.aspect.title) {
+                    ForEach(VideoAspect.allCases.filter { allowsCustom || $0 != .custom }) { aspect in
+                        Text(aspect.title).tag(aspect)
+                        if aspect == .scope { Divider() }
+                    }
+                }.labelsHidden()
+                FormSegments(title: L10n.tr("Orientation"), selection: $settings.portrait, options: [false, true],
+                             label: { $0 ? L10n.tr("Portrait", context: "orientation") : L10n.tr("Landscape", context: "orientation") },
+                             icon: { $0 ? "rectangle.portrait" : "rectangle" })
+                    .labelsHidden().fixedSize()
+                    .disabled(settings.aspect.ratio == nil)
+                    .help(L10n.tr("The frame on its long or its short edge, at the same size"))
+            }
+        }
+    }
+}
+
+/// How fast the movie plays: with its timing, since together they set its length.
+struct VideoFrameRateRow: View {
+    @Binding var settings: TimelapseSettings
+    var choices = TimelapseSettings.frameRateChoices
+
+    var body: some View {
+        ExportRow(L10n.tr("Frame rate")) {
+            FormSelect(L10n.tr("Frame rate"), selection: $settings.frameRate, valueLabel: settings.frameRate.title) {
+                ForEach(choices, id: \.self) { Text($0.title).tag($0) }
+            }.labelsHidden()
+                .help(L10n.tr("23.976, 29.97 and 59.94 fps match NTSC broadcast and most editing timelines"))
+        }
     }
 }
 

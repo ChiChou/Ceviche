@@ -411,7 +411,7 @@
   {
     "key": "%1$@ can’t encode %2$@ × %3$@. Choose a smaller size or another encoder.",
     "source": "\"\\(codec.title) can’t encode \\(long) × \\(short). Choose a smaller size or another encoder.\"",
-    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:341"
+    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:345"
   },
   {
     "key": "%1$@ can’t show these photos: they cover too wide a view.",
@@ -566,7 +566,7 @@
   {
     "key": "%1$@ frames moved back, %2$@ %% crop",
     "source": "\"\\(moved) frames moved back, \\(crop) % crop\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:370"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:362"
   },
   {
     "key": "%1$@ frames not stabilized",
@@ -1525,7 +1525,7 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:569",
       "Sources/CevicheMac/Tools/FocusStackView.swift:669",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:354",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:51",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:52",
       "Sources/CevicheMac/Tools/WideAngleDialog.swift:491",
       "Sources/CevicheCore/Export/ExportPreset.swift:40"
     ]
@@ -1739,7 +1739,7 @@
   {
     "key": "1 frame moved back, %1$@ %% crop",
     "source": "\"1 frame moved back, \\(crop) % crop\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:370"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:362"
   },
   {
     "key": "1 frame not stabilized",
@@ -1977,7 +1977,7 @@
   {
     "key": "23.976, 29.97 and 59.94 fps match NTSC broadcast and most editing timelines",
     "source": "\"23.976, 29.97 and 59.94 fps match NTSC broadcast and most editing timelines\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:106"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:141"
   },
   {
     "key": "32-bit float linear RGB",
@@ -2105,7 +2105,7 @@
   {
     "key": "A frame between two photos shows the nearer one, or both mixed by how near each is, which smooths the motion like a longer shutter",
     "source": "\"A frame between two photos shows the nearer one, or both mixed by how near each is, which smooths the motion like a longer shutter\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:329"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:313"
   },
   {
     "key": "A merged result, not a photo",
@@ -2115,7 +2115,7 @@
   {
     "key": "A pause longer than this is cut to it, so a break in shooting doesn’t become a long, slow dissolve",
     "source": "\"A pause longer than this is cut to it, so a break in shooting doesn’t become a long, slow dissolve\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:342"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:326"
   },
   {
     "key": "A photo adds only light clearly brighter than the base: for light painting on black, where each pass also spills light on the room. Cuts faint light too.",
@@ -2585,7 +2585,7 @@
   {
     "key": "Aligns up to five nearby photos to reduce noise in starry skies. Requires the Sky model.",
     "source": "\"Aligns up to five nearby photos to reduce noise in starry skies. Requires the Sky model.\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:355"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:339"
   },
   {
     "key": "All",
@@ -2655,7 +2655,7 @@
   {
     "key": "Already steady",
     "source": "\"Already steady\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:368"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:360"
   },
   {
     "key": "Also delete the files from disk",
@@ -3431,19 +3431,19 @@
   {
     "key": "Between photos",
     "source": "\"Between photos\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:325",
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:309",
     "uses": [
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:325",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:326"
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:309",
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:310"
     ]
   },
   {
     "key": "Bitrate",
     "source": "\"Bitrate\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:55",
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:56",
     "uses": [
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:55",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:57"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:56",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:58"
     ]
   },
   {
@@ -3667,7 +3667,7 @@
   {
     "key": "Bounce",
     "source": "\"Bounce\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:282"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:284"
   },
   {
     "key": "Boundary Warp",
@@ -4437,7 +4437,7 @@
   {
     "key": "Choose a bitrate from %1$@ to %2$@ Mbps.",
     "source": "\"Choose a bitrate from \\(Int(Self.bitrateRange.lowerBound)) to \\(Int(Self.bitrateRange.upperBound)) Mbps.\"",
-    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:347"
+    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:351"
   },
   {
     "key": "Choose a camera card or folder to scan.",
@@ -4481,7 +4481,7 @@
   {
     "key": "Choose a frame rate from %1$@ to %2$@ fps.",
     "source": "\"Choose a frame rate from \\(Self.frameRateRange.lowerBound) to \\(Self.frameRateRange.upperBound) fps.\"",
-    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:344"
+    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:348"
   },
   {
     "key": "Choose a library folder.",
@@ -4985,8 +4985,8 @@
       "Sources/CevicheMac/Editor/EditorInspector.swift:85",
       "Sources/CevicheMac/Editor/PhotoPrinting.swift:92",
       "Sources/CevicheMac/Editor/PointColorPanel.swift:17",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:30",
       "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:31",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:32",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:7",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:18",
       "Sources/CevicheCore/Analysis/NegativeConverter.swift:11",
@@ -5167,8 +5167,8 @@
       "Sources/CevicheMac/Export/ExportOptions.swift:93",
       "Sources/CevicheMac/Export/ExportOptions.swift:94",
       "Sources/CevicheMac/Export/ExportOptions.swift:98",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:41",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:42"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:42",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:43"
     ]
   },
   {
@@ -5209,7 +5209,7 @@
   {
     "key": "Constant Quality keeps the look and lets the size follow; Average Bitrate keeps the size and lets the look follow",
     "source": "\"Constant Quality keeps the look and lets the size follow; Average Bitrate keeps the size and lets the look follow\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:45"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:46"
   },
   {
     "key": "Constrain Crop",
@@ -5219,10 +5219,10 @@
   {
     "key": "Container",
     "source": "\"Container\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:23",
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:24",
     "uses": [
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:23",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:24"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:24",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:25"
     ]
   },
   {
@@ -6052,7 +6052,7 @@
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:12",
       "Sources/CevicheMac/Editor/EditorModel.swift:12",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:82",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:83",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:98"
     ]
   },
@@ -6089,9 +6089,9 @@
   {
     "key": "Crop: edit the video’s frame on the preview, drag it to move it, a corner to resize it",
     "source": "\"Crop: edit the video’s frame on the preview, drag it to move it, a corner to resize it\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:83",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:84",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:83",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:84",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:101"
     ]
   },
@@ -6213,7 +6213,7 @@
   {
     "key": "Cut to %1$@× the interval",
     "source": "\"Cut to \\(limit.formatted(.number.precision(.fractionLength(0...1))))× the interval\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:336"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:320"
   },
   {
     "key": "Cyan",
@@ -6932,9 +6932,9 @@
   {
     "key": "Drag the frame to move it, a corner to resize it. Double-click to fill the photo.",
     "source": "\"Drag the frame to move it, a corner to resize it. Double-click to fill the photo.\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:205",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:200",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:205",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:200",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:236"
     ]
   },
@@ -7161,7 +7161,7 @@
   {
     "key": "Each frame",
     "source": "\"Each frame\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:313"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:297"
   },
   {
     "key": "Each photo as a JPEG at the document's size, within its upload limits, to print or send",
@@ -7411,10 +7411,10 @@
   {
     "key": "Encoder",
     "source": "\"Encoder\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:15",
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:16",
     "uses": [
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:15",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:16"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:16",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:17"
     ]
   },
   {
@@ -8718,7 +8718,7 @@
   {
     "key": "Follow Capture Time places each photo by when it was taken, so bursts keep the series’ pace and pauses are filled; the video can then have more or fewer frames than photos",
     "source": "\"Follow Capture Time places each photo by when it was taken, so bursts keep the series’ pace and pauses are filled; the video can then have more or fewer frames than photos\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:310"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:294"
   },
   {
     "key": "Font",
@@ -8737,7 +8737,7 @@
   {
     "key": "For a tripod: moves each photo back by the drift measured on the land, cropping slightly to cover it. Frames that moved more than a tripod drifts are left as they are.",
     "source": "\"For a tripod: moves each photo back by the drift measured on the land, cropping slightly to cover it. Frames that moved more than a tripod drifts are left as they are.\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:348"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:332"
   },
   {
     "key": "Forehead",
@@ -8789,13 +8789,9 @@
     "uses": [
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:245",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:336",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:96",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:97",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:162",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:286",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:287",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:72",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:73",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:112",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:114",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:40"
     ]
   },
@@ -8816,12 +8812,10 @@
   {
     "key": "Frame rate",
     "source": "\"Frame rate\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:295",
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:137",
     "uses": [
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:295",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:296",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:102",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:103"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:137",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:138"
     ]
   },
   {
@@ -8832,9 +8826,9 @@
   {
     "key": "Frames",
     "source": "\"Frames\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:127",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:120",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:127",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:120",
       "Sources/CevicheMac/Tools/TimelapseFilmstrip.swift:51"
     ]
   },
@@ -8850,7 +8844,7 @@
   {
     "key": "Frames are ordered by the capture time in each original’s metadata.",
     "source": "\"Frames are ordered by the capture time in each original’s metadata.\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:373"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:365"
   },
   {
     "key": "Free",
@@ -8996,10 +8990,10 @@
   {
     "key": "Glow",
     "source": "\"Glow\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:112",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:105",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:112",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:113",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:105",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:106",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:31"
     ]
   },
@@ -9232,7 +9226,7 @@
   {
     "key": "H.264 is Rec. 709 only; choose HEVC or ProRes for Rec. 2020 or HDR",
     "source": "\"H.264 is Rec. 709 only; choose HEVC or ProRes for Rec. 2020 or HDR\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:38"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:39"
   },
   {
     "key": "HDR",
@@ -9433,7 +9427,7 @@
       "Sources/CevicheMac/Editor/CropPanel.swift:90",
       "Sources/CevicheMac/Editor/GeometrySection.swift:157",
       "Sources/CevicheMac/Export/ExportOptions.swift:192",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:86"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:81"
     ]
   },
   {
@@ -9595,7 +9589,7 @@
   {
     "key": "Hold",
     "source": "\"Hold\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:122"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:115"
   },
   {
     "key": "Hold Nearest Photo",
@@ -9652,12 +9646,12 @@
   {
     "key": "How long a meteor stays at full strength from its photo on",
     "source": "\"How long a meteor stays at full strength from its photo on\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:125"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:118"
   },
   {
     "key": "How long it then takes to fade out; 0 takes it away at once",
     "source": "\"How long it then takes to fade out; 0 takes it away at once\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:132"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:125"
   },
   {
     "key": "How much of the change in light to keep. 0% holds it level; 100% leaves it as shot.",
@@ -10002,7 +9996,7 @@
   {
     "key": "Include capture date, location and camera",
     "source": "\"Include capture date, location and camera\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:111"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:100"
   },
   {
     "key": "Include capture metadata",
@@ -10667,7 +10661,7 @@
   {
     "key": "Kept in real time",
     "source": "\"Kept in real time\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:340"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:324"
   },
   {
     "key": "Kept on this Mac and shared by every catalog.",
@@ -11306,7 +11300,7 @@
   {
     "key": "Live",
     "source": "\"Live\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:282"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:284"
   },
   {
     "key": "Live Photo",
@@ -11317,7 +11311,7 @@
       "Sources/CevicheMac/Tools/CatalogModel+Timelapse.swift:18",
       "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:11",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:16",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:279"
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:342"
     ]
   },
   {
@@ -11428,7 +11422,7 @@
   {
     "key": "Long pauses",
     "source": "\"Long pauses\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:331"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:315"
   },
   {
     "key": "Longest edge, in pixels, of previews sent to the client (64–4096).",
@@ -11438,7 +11432,7 @@
   {
     "key": "Longest pause",
     "source": "\"Longest pause\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:337"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:321"
   },
   {
     "key": "Look",
@@ -11620,7 +11614,7 @@
   {
     "key": "MPEG-4 plays on more devices and sites; QuickTime suits video editors",
     "source": "\"MPEG-4 plays on more devices and sites; QuickTime suits video editors\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:28"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:29"
   },
   {
     "key": "Mac",
@@ -11926,7 +11920,7 @@
   {
     "key": "Mbps",
     "source": "\"Mbps\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:59"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:60"
   },
   {
     "key": "Mean",
@@ -11974,7 +11968,7 @@
   {
     "key": "Measuring drift…",
     "source": "\"Measuring drift…\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:364"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:356"
   },
   {
     "key": "Measuring exposures",
@@ -12256,8 +12250,8 @@
     "uses": [
       "Sources/CevicheMac/Tools/NightSkyObjects.swift:93",
       "Sources/CevicheMac/Tools/NightSkyObjects.swift:218",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:116",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:117"
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:109",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:110"
     ]
   },
   {
@@ -13320,7 +13314,7 @@
   {
     "key": "No steady land to hold",
     "source": "\"No steady land to hold\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:366"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:358"
   },
   {
     "key": "No supported photos were found in %1$@.",
@@ -13911,7 +13905,8 @@
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:277",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:358",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:359",
-      "Sources/CevicheMac/Editor/CompareView.swift:32"
+      "Sources/CevicheMac/Editor/CompareView.swift:32",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:120"
     ]
   },
   {
@@ -14457,7 +14452,7 @@
   {
     "key": "Photos edited in HDR keep their highlights up to their HDR headroom; the preview here shows them in SDR.",
     "source": "\"Photos edited in HDR keep their highlights up to their HDR headroom; the preview here shows them in SDR.\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:377"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:369"
   },
   {
     "key": "Photos from one camera taken within this time of each other that show the same scene form a burst",
@@ -14685,21 +14680,21 @@
   {
     "key": "Playback",
     "source": "\"Playback\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:280",
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:282",
     "uses": [
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:280",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:281"
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:282",
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:283"
     ]
   },
   {
     "key": "Plays forward once",
     "source": "\"Plays forward once\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:283"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:285"
   },
   {
     "key": "Plays forward, then backward",
     "source": "\"Plays forward, then backward\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:283"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:285"
   },
   {
     "key": "Point color",
@@ -15005,12 +15000,12 @@
   {
     "key": "ProRes is written as a QuickTime movie",
     "source": "\"ProRes is written as a QuickTime movie\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:27"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:28"
   },
   {
     "key": "ProRes keeps 10 bits per channel, 12 in 4444.",
     "source": "\"ProRes keeps 10 bits per channel, 12 in 4444.\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:375"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:367"
   },
   {
     "key": "Processed among RAW photos",
@@ -15124,7 +15119,7 @@
     "context": "Sources/CevicheMac/Export/ExportOptions.swift:98",
     "uses": [
       "Sources/CevicheMac/Export/ExportOptions.swift:98",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:48"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:49"
     ]
   },
   {
@@ -15377,7 +15372,7 @@
   {
     "key": "Rec. 709 is what HD and UHD players assume. HLG also looks right on SDR screens; PQ is HDR10, what most HDR delivery asks for.",
     "source": "\"Rec. 709 is what HD and UHD players assume. HLG also looks right on SDR screens; PQ is HDR10, what most HDR delivery asks for.\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:37"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:38"
   },
   {
     "key": "Received from iCloud",
@@ -16903,12 +16898,12 @@
   {
     "key": "Seconds",
     "source": "\"Seconds\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:127"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:120"
   },
   {
     "key": "Seconds per frame",
     "source": "\"Seconds per frame\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:315"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:299"
   },
   {
     "key": "Section toggles",
@@ -17258,7 +17253,7 @@
   {
     "key": "Shorten long pauses",
     "source": "\"Shorten long pauses\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:333"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:317"
   },
   {
     "key": "Shot",
@@ -17671,9 +17666,9 @@
       "Sources/CevicheMac/Tools/LivePhotoOptions.swift:11",
       "Sources/CevicheMac/Tools/NightSkyView.swift:241",
       "Sources/CevicheMac/Tools/NightSkyView.swift:244",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:82",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:92",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:93",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:77",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:87",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:88",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:104",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:108",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:110",
@@ -17747,7 +17742,7 @@
   {
     "key": "Sky Noise Reduction",
     "source": "\"Sky Noise Reduction\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:353"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:337"
   },
   {
     "key": "Sky masks",
@@ -17830,7 +17825,7 @@
   {
     "key": "Smooth draws in the pauses between exposures and adds a slight glow; Dashed shows the trails as the photos recorded them",
     "source": "\"Smooth draws in the pauses between exposures and adds a slight glow; Dashed shows the trails as the photos recorded them\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:109"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:102"
   },
   {
     "key": "Smooth trails in the video draw every pause; choose Dashed to leave them",
@@ -18098,7 +18093,7 @@
   {
     "key": "Stabilize",
     "source": "\"Stabilize\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:346"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:330"
   },
   {
     "key": "Stack",
@@ -18192,7 +18187,7 @@
   {
     "key": "Stay keeps each meteor to the end, as the still does; Fade holds it a while from its photo on, then fades it out",
     "source": "\"Stay keeps each meteor to the end, as the still does; Fade holds it a while from its photo on, then fades it out\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:119"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:112"
   },
   {
     "key": "Stock",
@@ -18865,7 +18860,7 @@
   {
     "key": "The encoder reads the whole video before it spends its bits, so motion gets more of them. Every frame is developed twice, so the video takes about twice as long.",
     "source": "\"The encoder reads the whole video before it spends its bits, so motion gets more of them. Every frame is developed twice, so the video takes about twice as long.\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:67"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:68"
   },
   {
     "key": "The exposures couldn’t be merged. %1$@",
@@ -18904,7 +18899,7 @@
   {
     "key": "The first frame’s capture time, the first GPS position and the camera, so Photos and Finder file the video where it was shot. MPEG-4 keeps the time and position only.",
     "source": "\"The first frame’s capture time, the first GPS position and the camera, so Photos and Finder file the video where it was shot. MPEG-4 keeps the time and position only.\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:112"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:101"
   },
   {
     "key": "The folder and everything in it move to the Finder’s Trash.",
@@ -18920,6 +18915,11 @@
       "Sources/CevicheCore/Adjustments/PerspectiveCrop.swift:110",
       "Sources/CevicheCore/Adjustments/PerspectiveCrop.swift:118"
     ]
+  },
+  {
+    "key": "The frame on its long or its short edge, at the same size",
+    "source": "\"The frame on its long or its short edge, at the same size\"",
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:125"
   },
   {
     "key": "The guide is too short. Drag along a longer edge.",
@@ -19245,7 +19245,7 @@
   {
     "key": "The series’ usual interval, %1$@: one frame per photo where the shooting was steady",
     "source": "\"The series’ usual interval, \\(TimelapseDialog.duration(model.usualStep)): one frame per photo where the shooting was steady\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:321"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:305"
   },
   {
     "key": "The sheets as JPEGs at the paper's size, for a print shop",
@@ -19294,12 +19294,12 @@
   {
     "key": "The video is SDR; HDR edits are tone mapped.",
     "source": "\"The video is SDR; HDR edits are tone mapped.\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:378"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:370"
   },
   {
     "key": "The video must be at least 16 pixels on each side.",
     "source": "\"The video must be at least 16 pixels on each side.\"",
-    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:339"
+    "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:343"
   },
   {
     "key": "The volume holding this original is not connected.",
@@ -19756,10 +19756,10 @@
   {
     "key": "Timing",
     "source": "\"Timing\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:306",
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:290",
     "uses": [
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:306",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:307"
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:290",
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:291"
     ]
   },
   {
@@ -19984,10 +19984,10 @@
   {
     "key": "Trails",
     "source": "\"Trails\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:107",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:100",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:107",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:108"
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:100",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:101"
     ]
   },
   {
@@ -20114,7 +20114,7 @@
   {
     "key": "Two-pass encoding",
     "source": "\"Two-pass encoding\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:66"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:67"
   },
   {
     "key": "Two-photo comparison needs photos from the library.",
@@ -20332,7 +20332,7 @@
   {
     "key": "Unit",
     "source": "\"Unit\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:126"
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:119"
   },
   {
     "key": "Unknown",
@@ -20575,7 +20575,7 @@
   {
     "key": "Usual",
     "source": "\"Usual\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:320"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:304"
   },
   {
     "key": "Variance",
@@ -20646,7 +20646,7 @@
     "uses": [
       "Sources/CevicheMac/Tools/CatalogModel+Timelapse.swift:18",
       "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:10",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:301"
+      "Sources/CevicheMac/Tools/TimelapseDialog.swift:345"
     ]
   },
   {
@@ -20661,16 +20661,16 @@
   {
     "key": "Video frame",
     "source": "\"Video frame\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:206",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:201",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:206",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:201",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:235"
     ]
   },
   {
     "key": "Video quality",
     "source": "\"Video quality\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:50"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:51"
   },
   {
     "key": "Video stopped",
@@ -21024,7 +21024,7 @@
       "Sources/CevicheMac/Editor/CropPanel.swift:88",
       "Sources/CevicheMac/Editor/GeometrySection.swift:154",
       "Sources/CevicheMac/Export/ExportOptions.swift:187",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:84",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:79",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:97"
     ]
   },
@@ -21656,17 +21656,17 @@
   {
     "key": "meteors|Fade",
     "source": "\"Fade\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:118",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:111",
     "meaning": "meteors",
     "uses": [
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:118",
-      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:130"
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:111",
+      "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:123"
     ]
   },
   {
     "key": "meteors|Stay",
     "source": "\"Stay\"",
-    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:118",
+    "context": "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:111",
     "meaning": "meteors"
   },
   {
@@ -21709,24 +21709,28 @@
   {
     "key": "options group|Motion",
     "source": "\"Motion\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:294",
-    "meaning": "options group",
-    "uses": [
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:294",
-      "Sources/CevicheMac/Tools/TimelapseDialog.swift:304"
-    ]
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:288",
+    "meaning": "options group"
   },
   {
     "key": "orientation|Landscape",
     "source": "\"Landscape\"",
     "context": "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:466",
-    "meaning": "orientation"
+    "meaning": "orientation",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:466",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:121"
+    ]
   },
   {
     "key": "orientation|Portrait",
     "source": "\"Portrait\"",
     "context": "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:467",
-    "meaning": "orientation"
+    "meaning": "orientation",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:467",
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:121"
+    ]
   },
   {
     "key": "orientation|Square",
@@ -21770,13 +21774,13 @@
     "uses": [
       "Sources/CevicheMac/Export/ExportOptions.swift:218",
       "Sources/CevicheMac/Export/ExportOptions.swift:267",
-      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:87"
+      "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:82"
     ]
   },
   {
     "key": "s of real time",
     "source": "\"s of real time\"",
-    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:318"
+    "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:302"
   },
   {
     "key": "sRGB + HDR gain map",
@@ -21957,7 +21961,7 @@
   {
     "key": "≈ %1$@",
     "source": "\"≈ \\(ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file))\"",
-    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:61"
+    "context": "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:62"
   },
   {
     "key": "⌘-click a photo in the filmstrip to compare it with this one.",

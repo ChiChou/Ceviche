@@ -3485,3 +3485,4 @@
 "Removes the areas painted from the base photo" = "Rimuove le zone dipinte dalla foto base";
 "Makes the whole frame sky, for a photo without ground or a sky that isn’t found well. Ground can then keep areas out." = "Rende cielo l’intera inquadratura, per una foto senza terreno o un cielo rilevato male. Poi Terreno può tenere fuori alcune zone.";
 "Goes back to the sky as it was detected: undoes Mark All as Sky and what the Sky and Ground brushes painted" = "Torna al cielo come è stato rilevato: annulla Segna tutto come cielo e ciò che è stato dipinto con i pennelli Cielo e Terreno";
+"The frame on its long or its short edge, at the same size" = "L’inquadratura sul lato lungo o su quello corto, alla stessa dimensione";
