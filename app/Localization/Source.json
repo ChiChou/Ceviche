@@ -837,7 +837,7 @@
       "Sources/CevicheMac/Export/CatalogExport.swift:98",
       "Sources/CevicheMac/Export/CatalogExport.swift:137",
       "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:41",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:628"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:702"
     ]
   },
   {
@@ -1341,7 +1341,7 @@
   {
     "key": "%1$@ scans",
     "source": "\"\\(rolls[number].count.formatted()) scans\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:785"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:859"
   },
   {
     "key": "%1$@ seconds",
@@ -1914,7 +1914,7 @@
   {
     "key": "1 scan",
     "source": "\"1 scan\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:785"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:859"
   },
   {
     "key": "1 second",
@@ -3097,10 +3097,10 @@
   {
     "key": "Auto Frame",
     "source": "\"Auto Frame\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:720",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:794",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:720",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:720"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:794",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:794"
     ]
   },
   {
@@ -3298,7 +3298,7 @@
   {
     "key": "Balance Separately",
     "source": "\"Balance Separately\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:843"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:917"
   },
   {
     "key": "Balance from the skin and the wall behind the head",
@@ -4293,15 +4293,15 @@
   {
     "key": "Changed here",
     "source": "\"Changed here\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:821"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:895"
   },
   {
     "key": "Changed since saved: %1$@",
     "source": "\"Changed since saved: \\(model.changedSources.formatted(.list(type: .and)))\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:625",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:699",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:625",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:815"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:699",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:889"
     ]
   },
   {
@@ -4883,7 +4883,7 @@
       "Sources/CevicheMac/Catalog/PlaceMap.swift:55",
       "Sources/CevicheMac/Editor/EditorInspector.swift:349",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:35",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:593",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:667",
       "Sources/CevicheMac/Tools/NightSkyView.swift:101"
     ]
   },
@@ -5258,7 +5258,7 @@
   {
     "key": "Convert",
     "source": "\"Convert\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:584"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:658"
   },
   {
     "key": "Convert Negative",
@@ -5267,7 +5267,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:278",
       "Sources/CevicheMac/Catalog/LatentDetailView.swift:80",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:583"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:657"
     ]
   },
   {
@@ -5293,7 +5293,7 @@
   {
     "key": "Convert this scan",
     "source": "\"Convert this scan\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:850"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:924"
   },
   {
     "key": "Converting %1$@",
@@ -5597,7 +5597,7 @@
     "context": "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:30",
     "uses": [
       "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:30",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:324"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:360"
     ]
   },
   {
@@ -5718,7 +5718,7 @@
     "uses": [
       "Sources/CevicheMac/Tools/FiltersModel.swift:34",
       "Sources/CevicheMac/Tools/FocusStackView.swift:128",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:534",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:608",
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:75",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:121"
     ]
@@ -6646,7 +6646,7 @@
     "context": "Sources/CevicheMac/Tools/DenoiseDialog.swift:186",
     "uses": [
       "Sources/CevicheMac/Tools/DenoiseDialog.swift:186",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:603"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:677"
     ]
   },
   {
@@ -6681,10 +6681,10 @@
   {
     "key": "Different film base - converted on its own",
     "source": "\"Different film base - converted on its own\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:742",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:816",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:742",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:828"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:816",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:902"
     ]
   },
   {
@@ -6973,7 +6973,7 @@
   {
     "key": "Drag to resize the filmstrip - double-click to reset",
     "source": "\"Drag to resize the filmstrip - double-click to reset\"",
-    "context": "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:214"
+    "context": "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:215"
   },
   {
     "key": "Drag to set %1$@ hue and saturation - Shift changes saturation only - Control changes hue only - Option for fine control - double-click to reset",
@@ -8241,7 +8241,7 @@
     "context": "Sources/CevicheMac/Editor/FilmPanel.swift:57",
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:57",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:701",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:775",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:42",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:139"
@@ -8250,10 +8250,10 @@
   {
     "key": "Film base - click to measure it again",
     "source": "\"Film base - click to measure it again\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:714",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:788",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:714",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:714"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:788",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:788"
     ]
   },
   {
@@ -8590,8 +8590,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:29",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:29",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:724",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:724"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:798",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:798"
     ]
   },
   {
@@ -8600,8 +8600,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:30",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:30",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:725",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:725"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:799",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:799"
     ]
   },
   {
@@ -9976,9 +9976,9 @@
   {
     "key": "Include",
     "source": "\"Include\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:836",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:910",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:836",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:910",
       "Sources/CevicheMac/Tools/NightSkyObjects.swift:199"
     ]
   },
@@ -10517,8 +10517,8 @@
     "uses": [
       "Sources/CevicheMac/Editor/MaskPanel.swift:132",
       "Sources/CevicheMac/Tools/FocusStackView.swift:420",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:700",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:700"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:774",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:774"
     ]
   },
   {
@@ -10608,7 +10608,7 @@
   {
     "key": "Join Previous Roll",
     "source": "\"Join Previous Roll\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:841"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:915"
   },
   {
     "key": "Join this group to the one above",
@@ -10913,7 +10913,7 @@
     "uses": [
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:423",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:634",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:836"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:910"
     ]
   },
   {
@@ -11948,7 +11948,7 @@
   {
     "key": "Measuring %1$@ of %2$@",
     "source": "\"Measuring \\(measuring.done + 1) of \\(measuring.total)\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:737"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:811"
   },
   {
     "key": "Measuring %1$@ of %2$@ in %3$@…",
@@ -13386,7 +13386,7 @@
       "Sources/CevicheMac/Export/WatermarkControls.swift:61",
       "Sources/CevicheMac/Export/WatermarkControls.swift:62",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:482",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:871",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:945",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:72",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:77"
     ]
@@ -14167,7 +14167,7 @@
       "Sources/CevicheMac/Editor/FilmPanel.swift:217",
       "Sources/CevicheMac/Editor/PrintProof.swift:225",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:140",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:880"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:954"
     ]
   },
   {
@@ -14547,10 +14547,10 @@
   {
     "key": "Pick film base",
     "source": "\"Pick film base\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:704",
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:778",
     "uses": [
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:704",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:704"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:778",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:778"
     ]
   },
   {
@@ -15522,8 +15522,8 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:34",
       "Sources/CevicheMac/Tools/FocusStackView.swift:499",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:291",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:566",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:697",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:640",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:771",
       "Sources/CevicheMac/Tools/NightSkyView.swift:10",
       "Sources/CevicheMac/Tools/NightSkyView.swift:262",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:311"
@@ -15541,7 +15541,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:338",
       "Sources/CevicheMac/Editor/EditorView.swift:23",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:697"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:771"
     ]
   },
   {
@@ -16475,12 +16475,12 @@
   {
     "key": "Roll %1$@",
     "source": "\"Roll \\(number + 1)\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:784"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:858"
   },
   {
     "key": "Roll %1$@ - balanced as one roll",
     "source": "\"Roll \\($0 + 1) - balanced as one roll\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:792"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:866"
   },
   {
     "key": "Rotate",
@@ -16511,8 +16511,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:28",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:28",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:722",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:722"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:796",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:796"
     ]
   },
   {
@@ -16521,8 +16521,8 @@
     "context": "Sources/CevicheMac/Editor/CropPanel.swift:27",
     "uses": [
       "Sources/CevicheMac/Editor/CropPanel.swift:27",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:723",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:723"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:797",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:797"
     ]
   },
   {
@@ -18184,7 +18184,7 @@
   {
     "key": "Start New Roll Here",
     "source": "\"Start New Roll Here\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:841"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:915"
   },
   {
     "key": "Starting…",
@@ -18204,7 +18204,7 @@
   {
     "key": "Stock",
     "source": "\"Stock\"",
-    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:881"
+    "context": "Sources/CevicheMac/Tools/NegativeDialog.swift:955"
   },
   {
     "key": "Stop",
@@ -19508,7 +19508,7 @@
   {
     "key": "This catalog was deleted from iCloud.",
     "source": "\"This catalog was deleted from iCloud.\"",
-    "context": "Sources/CevicheCore/Catalog/CloudSync.swift:757"
+    "context": "Sources/CevicheCore/Catalog/CloudSync.swift:761"
   },
   {
     "key": "This catalog was last opened by a newer version of Ceviche.",
@@ -20197,8 +20197,8 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:33",
       "Sources/CevicheMac/Tools/FocusStackView.swift:497",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:289",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:565",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:696",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:639",
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:770",
       "Sources/CevicheMac/Tools/NightSkyView.swift:9",
       "Sources/CevicheMac/Tools/NightSkyView.swift:260",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:309"
@@ -20216,7 +20216,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:337",
       "Sources/CevicheMac/Editor/EditorView.swift:22",
-      "Sources/CevicheMac/Tools/NegativeDialog.swift:696"
+      "Sources/CevicheMac/Tools/NegativeDialog.swift:770"
     ]
   },
   {
