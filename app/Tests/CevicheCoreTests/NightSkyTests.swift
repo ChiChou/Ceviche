@@ -739,7 +739,9 @@ final class NightSkyTests: XCTestCase {
         let even = StarTrailFrameFiles()
         try await merger.animation(settings, frames: { $0 % 2 == 0 }) { _, url in await even.append(url) }
         let evenNames = await even.urls.map(\.lastPathComponent)
-        XCTAssertEqual(evenNames, stride(from: 0, to: night.count - 1, by: 2).map { "\($0).dng" })
+        // Frames are written as the photos are: a DNG for RAW photos, a TIFF for these processed ones.
+        let frameExtension = ToolResult.isRAW(try photos()[0]) ? "dng" : "tif"
+        XCTAssertEqual(evenNames, stride(from: 0, to: night.count - 1, by: 2).map { "\($0).\(frameExtension)" })
         let cancelled = StarTrailFrameFiles()
         do {
             try await merger.animation(settings) { _, url in
@@ -785,7 +787,9 @@ final class NightSkyTests: XCTestCase {
         }
         try await writer.finish()
         let written = await files.urls.map(\.lastPathComponent)
-        XCTAssertEqual(written, shown.map { "\($0).dng" })
+        // Frames are written as the photos are: a DNG for RAW photos, a TIFF for these processed ones.
+        let frameExtension = ToolResult.isRAW(try photos()[0]) ? "dng" : "tif"
+        XCTAssertEqual(written, shown.map { "\($0).\(frameExtension)" })
         let image = try XCTUnwrap(CGImageSourceCreateWithURL(still as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) })
         XCTAssertEqual(CGSize(width: image.width, height: image.height), stillSize)
         let duration = try await AVURLAsset(url: movie).load(.duration).seconds
