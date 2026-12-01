@@ -396,7 +396,8 @@ public final class StarTrailsMerger: @unchecked Sendable {
     public private(set) var analysis: StarTrailsAnalysis?
     public var urls: [URL] { analyzer.urls }
 
-    public init(urls: [URL]) throws { analyzer = try NightSkyAnalyzer(urls: urls, space: .camera) }
+    /// `darks` are dark frames to take out of every photo; none by default.
+    public init(urls: [URL], darks: [URL] = []) throws { analyzer = try NightSkyAnalyzer(urls: urls, darks: darks, space: .camera) }
 
     /// Analyzes with everything as sky or the sky corrected by `skyStrokes`, for finding and aligning stars; analyzing
     /// again with other corrections reuses the sky found the first time.
@@ -567,7 +568,8 @@ public final class NightSkyDenoiser: @unchecked Sendable {
     public private(set) var analysis: NightSkyDenoiseAnalysis?
     public var urls: [URL] { analyzer.urls }
 
-    public init(urls: [URL]) throws { analyzer = try NightSkyAnalyzer(urls: urls, space: .sky) }
+    /// `darks` are dark frames to take out of every photo; none by default.
+    public init(urls: [URL], darks: [URL] = []) throws { analyzer = try NightSkyAnalyzer(urls: urls, darks: darks, space: .sky) }
 
     /// Analyzes with everything as sky or the sky corrected by `skyStrokes`, for finding and aligning stars; analyzing
     /// again with other corrections reuses the sky found the first time.
@@ -709,7 +711,8 @@ public final class MeteorShowerMerger: @unchecked Sendable {
     public private(set) var analysis: MeteorShowerAnalysis?
     public var urls: [URL] { analyzer.urls }
 
-    public init(urls: [URL]) throws { analyzer = try NightSkyAnalyzer(urls: urls, space: .sky) }
+    /// `darks` are dark frames to take out of every photo; none by default.
+    public init(urls: [URL], darks: [URL] = []) throws { analyzer = try NightSkyAnalyzer(urls: urls, darks: darks, space: .sky) }
 
     /// Analyzes with everything as sky or the sky corrected by `skyStrokes`, for finding and aligning stars; analyzing
     /// again with other corrections reuses the sky found the first time.

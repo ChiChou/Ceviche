@@ -143,7 +143,7 @@ extension NightSkyAnalyzer {
                 if Task.isCancelled { throw CancellationError() }
                 step(done, c.index, list.count + clipped.count + restoring.count)
                 try autoreleasepool {
-                    let frame = try HDRMergeDecoder.decode(urls[c.index], metadata: metadata[c.index].base, longEdge: nil, whiteBalance: whiteBalance, context: context)
+                    let frame = try decodeFullSize(c.index, context: context)
                     if c.isSkyPhoto { photo = frame.pixels.enumerated().map { $0.offset % 4 == 3 ? 1 : $0.element * c.gain } }
                     if c.isSkyPhoto, !plan.regions.isEmpty { regionPhotoPixels = photo }
                     let background = c.detail ? localBackground(frame) : nil
@@ -159,7 +159,7 @@ extension NightSkyAnalyzer {
                     if Task.isCancelled { throw CancellationError() }
                     step(list.count + done, c.index, list.count + clipped.count + restoring.count)
                     try autoreleasepool {
-                        let frame = try HDRMergeDecoder.decode(urls[c.index], metadata: metadata[c.index].base, longEdge: nil, whiteBalance: whiteBalance, context: context)
+                        let frame = try decodeFullSize(c.index, context: context)
                         accumulate(frame, contribution: c, base: baseAlignment, sky: &sky, ground: &ground, peak: &peak, squares: &squares,
                                    clip: (first, firstSquares, clipping), background: nil)
                     }
@@ -178,7 +178,7 @@ extension NightSkyAnalyzer {
                     if Task.isCancelled { throw CancellationError() }
                     step(list.count + clipped.count + done, i, list.count + clipped.count + restoring.count)
                     try autoreleasepool {
-                        let frame = try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: nil, whiteBalance: whiteBalance, context: context)
+                        let frame = try decodeFullSize(i, context: context)
                         for (line, background) in zip(plan.restore, backgrounds) where line.frame == i {
                             guard let background else { continue }
                             restore(frame, line: line, region: restoreRegion(line, plan: plan), base: baseAlignment,
@@ -374,8 +374,8 @@ extension NightSkyAnalyzer {
     /// the lower tiles of a large float TIFF wrong (rows past the middle of a 22-megapixel one came out darker), while
     /// rendering the same image to memory is right.
     func developedForGPU(_ i: Int, longEdge: Int? = nil) throws -> CIImage {
-        if metadata[i].base.isRAW { return try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: longEdge, whiteBalance: whiteBalance) }
-        let frame = try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: longEdge, whiteBalance: whiteBalance, context: context)
+        if metadata[i].base.isRAW { return try developedImage(i, longEdge: longEdge) }
+        let frame = try decode(i, longEdge: longEdge, context: context)
         let data = frame.pixels.withUnsafeBytes { Data($0) }
         return CIImage(bitmapData: data, bytesPerRow: frame.width * 16, size: CGSize(width: frame.width, height: frame.height), format: .RGBAf, colorSpace: PanoramaDecoder.space)
     }

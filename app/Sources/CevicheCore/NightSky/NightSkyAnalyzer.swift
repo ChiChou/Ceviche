@@ -60,6 +60,8 @@ final class NightSkyAnalyzer: @unchecked Sendable {
     /// Full-size pixel indices of hot pixels: single-pixel spikes at the same place in photos far apart in time.
     private(set) var hotPixels: [Int] = []
     private var hotPixelsFound = false
+    /// Taken out of every photo as it is decoded; nil without dark frames.
+    let darks: NightSkyDarkFrames?
     /// Brightening for pictures of this sequence.
     private(set) var displayExposure: Float = 1
     /// False when the sky model isn't installed: everything counts as sky.
@@ -95,12 +97,13 @@ final class NightSkyAnalyzer: @unchecked Sendable {
     /// each frame, for comparing the two.
     nonisolated(unsafe) static var animatesAtFrameSize = true
 
-    init(urls: [URL], space: Space) throws {
+    init(urls: [URL], darks: [URL] = [], space: Space) throws {
         guard urls.count >= 2 else { throw PanoramaError.message(L10n.tr("Choose at least two photos of the night sky.")) }
         self.urls = urls
         self.space = space
         guard let device = MTLCreateSystemDefaultDevice() else { throw EditorError.noGPU }
         self.device = device
+        self.darks = darks.isEmpty ? nil : try NightSkyDarkFrames(urls: darks, device: device)
         gpu = Self.analyzesOnGPU ? NightSkyAnalysisGPU(device: device) : nil
     }
 
@@ -114,10 +117,16 @@ final class NightSkyAnalyzer: @unchecked Sendable {
         try readSequence(progress: progress)
         // Hot pixels before the sequence, while nothing of it is held: the search decodes three photos at full size
         // (about 2 GB at 42 MP), which on top of what the sequence keeps until it ends was the analysis's peak. They only
-        // repair the result, and don't depend on the sky: analyzing again with another correction keeps them.
+        // repair the result, and don't depend on the sky: analyzing again with another correction keeps them. Dark frames
+        // show them without stars in the way, so with darks they come from the full-size master, which the merge needs anyway.
         if !hotPixelsFound {
-            progress(0.005, L10n.tr("Finding hot pixels…"))
-            hotPixels = try autoreleasepool { try findHotPixels { progress(0.005 + 0.002 * Double($0), L10n.tr("Finding hot pixels…")) } }
+            if let darks {
+                progress(0.005, L10n.tr("Averaging dark frames…"))
+                hotPixels = try autoreleasepool { try darks.hotPixels(whiteBalance: whiteBalance) }
+            } else {
+                progress(0.005, L10n.tr("Finding hot pixels…"))
+                hotPixels = try autoreleasepool { try findHotPixels { progress(0.005 + 0.002 * Double($0), L10n.tr("Finding hot pixels…")) } }
+            }
             hotPixelsFound = true
         }
         // The sequence in a function of its own, so its decodes, planes and GPU maps are let go when it returns.
@@ -150,6 +159,7 @@ final class NightSkyAnalyzer: @unchecked Sendable {
         if Set(frames.map { "\($0.base.width)×\($0.base.height)" }).count > 1 {
             throw PanoramaError.message(L10n.tr("These photos have different sizes. A night sequence needs photos of the same size and orientation."))
         }
+        try darks?.validate(against: frames)
         metadata = frames
         width = frames[0].base.width; height = frames[0].base.height
         let count = frames.count
@@ -331,6 +341,8 @@ extension NightSkyAnalyzer {
         /// Full-size pixel indices as little-endian Int64.
         var hotPixels: Data
         var displayExposure: Float
+        /// How many dark frames were taken out of the photos; nil from before dark frames.
+        var darkFrames: Int?
     }
 
     func results() throws -> Results {
@@ -343,7 +355,7 @@ extension NightSkyAnalyzer {
                        foundSky: try (found as NSData).compressed(using: .lzfse) as Data, skyModelInstalled: skyModelInstalled,
                        alignments: alignments, failures: failures, starCounts: starCounts, starRadii: starRadii,
                        backgrounds: backgrounds, lines: lines, hotPixels: hotPixels.map { Int64($0).littleEndian }.withUnsafeBytes { Data($0) },
-                       displayExposure: displayExposure)
+                       displayExposure: displayExposure, darkFrames: darks?.count)
     }
     func encodedResults() throws -> Data {
         let encoder = PropertyListEncoder(); encoder.outputFormat = .binary
@@ -369,6 +381,8 @@ extension NightSkyAnalyzer {
               found.count == r.analysisWidth * r.analysisHeight * MemoryLayout<Float>.size,
               r.hotPixels.count % MemoryLayout<Int64>.size == 0,
               r.skyCorrection.edge == 0,
+              // Found with other dark frames, the stored hot pixels and the preview copies' development would differ.
+              (r.darkFrames ?? 0) == (darks?.count ?? 0),
               r.lines.allSatisfy({ (0..<count).contains($0.frame) }),
               r.alignments.compactMap({ $0 }).allSatisfy({ a in
                   a.transform.m.count == 9 && a.inverse.m.count == 9 &&
@@ -471,7 +485,7 @@ extension NightSkyAnalyzer {
         let context = context ?? self.context
         return try autoreleasepool {
             let pw = previewWidth, ph = previewHeight
-            var image = try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: max(pw, ph), whiteBalance: whiteBalance)
+            var image = try developedImage(i, longEdge: max(pw, ph))
             if image.extent.size != CGSize(width: pw, height: ph) {
                 image = image.transformed(by: CGAffineTransform(scaleX: Double(pw) / image.extent.width, y: Double(ph) / image.extent.height))
             }

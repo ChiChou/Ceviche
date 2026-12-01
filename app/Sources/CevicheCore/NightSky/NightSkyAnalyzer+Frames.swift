@@ -17,14 +17,14 @@ extension NightSkyAnalyzer {
             if Task.isCancelled { throw CancellationError() }
             let found = try autoreleasepool { () -> Set<Int> in
                 if let gpu {
-                    let image = try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: nil, whiteBalance: whiteBalance)
+                    let image = try developedImage(i, longEdge: nil)
                     // Half floats: a spike eight noise deviations above its ring needs nothing finer, and the full-size
                     // decode's working surfaces take half the memory.
                     let half = CIContext(mtlDevice: device, options: [.workingColorSpace: PanoramaDecoder.space, .workingFormat: CIFormat.RGBAh, .cacheIntermediates: false])
                     // Nil when the frame is too noisy to have a sensor's few defects: it then marks nothing.
                     return Set(try gpu.spikes(image, context: half) ?? [])
                 }
-                let frame = try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: nil, whiteBalance: whiteBalance, context: context)
+                let frame = try decodeFullSize(i, context: context)
                 return Set(Self.spikes(frame.pixels, width: frame.width, height: frame.height))
             }
             persistent = persistent.map { $0.intersection(found) } ?? found
@@ -166,11 +166,38 @@ extension NightSkyAnalyzer {
         return a.extrapolated(from: b, factor: (now - t1) / (t1 - t0))
     }
 
+    /// Photo `i` developed at `longEdge` (nil for full size), less the master dark when there are dark frames. Every
+    /// decode of a photo goes through here or `decodeFullSize`, so analysis, previews and the merge all see the same photo.
+    func developedImage(_ i: Int, longEdge: Int?) throws -> CIImage {
+        let image = try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: longEdge, whiteBalance: whiteBalance)
+        guard let darks else { return image }
+        return try darks.subtract(from: image, light: metadata[i], longEdge: longEdge, whiteBalance: whiteBalance)
+    }
+
+    /// Photo `i` at full size in memory, as `HDRMergeDecoder.decode` renders it, less the master dark.
+    func decodeFullSize(_ i: Int, context: CIContext) throws -> PanoramaFrame { try decode(i, longEdge: nil, context: context) }
+
+    /// Photo `i` reduced to fit `longEdge` (nil for full size) in memory, as `HDRMergeDecoder.decode` renders it, less
+    /// the master dark.
+    func decode(_ i: Int, longEdge: Int?, context: CIContext) throws -> PanoramaFrame {
+        guard darks != nil else { return try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: longEdge, whiteBalance: whiteBalance, context: context) }
+        return try autoreleasepool {
+            let image = try developedImage(i, longEdge: longEdge)
+            let w = Int(image.extent.width.rounded(.down)), h = Int(image.extent.height.rounded(.down))
+            var pixels = [Float](repeating: 0, count: w * h * 4)
+            pixels.withUnsafeMutableBytes {
+                context.render(image, toBitmap: $0.baseAddress!, rowBytes: w * 16, bounds: CGRect(x: 0, y: 0, width: w, height: h), format: .RGBAf, colorSpace: PanoramaDecoder.space)
+            }
+            for k in pixels.indices where !pixels[k].isFinite { pixels[k] = 0 }
+            return PanoramaFrame(width: w, height: h, pixels: pixels)
+        }
+    }
+
     /// One photo developed at analysis size: RGBA top row first, and its image for the sky model.
     func developAnalysis(_ i: Int, context: CIContext? = nil) throws -> (CIImage, [Float]) {
         let context = context ?? self.context
         return try autoreleasepool {
-            let image = try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: Self.analysisLongEdge, whiteBalance: whiteBalance)
+            let image = try developedImage(i, longEdge: Self.analysisLongEdge)
             let w = Int(image.extent.width.rounded(.down)), h = Int(image.extent.height.rounded(.down))
             if analysisWidth > 0, w != analysisWidth || h != analysisHeight {
                 throw PanoramaError.message(L10n.tr("\(metadata[i].filename) develops at a different size from the other photos."))

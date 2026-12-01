@@ -61,7 +61,7 @@ Open questions: whether Darkroom film printing should also move here as a filter
 
 | | What | Notes |
 |---|---|---|
-| 8a | **Calibration frames** | Support dark, flat and bias frames. First test dark-frame correction on a real night sequence for hot pixels that survive RAW decoding. |
+| 8a | **Calibration frames, the rest** | Dark frames are subtracted in the Night Sky tools (`NightSkyDarkFrames`), checked on synthetic sequences only: measure them on a real night sequence with darks, Apple's noise reduction left on. Then flat frames (vignetting, dust; a master smoothed per colour) and dark frames in Stack for tracked sequences. Bias frames add nothing to RAW decoded with its black level. |
 | 8b | **Show Radiant** | In Composite Meteor Shower, show the likely radiant in a review-only overlay when enough selected meteor paths converge on the aligned sky. |
 
 ## Order

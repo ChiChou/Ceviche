@@ -115,7 +115,7 @@ struct NightSkyChrome<Workflow: NightSkyWorkflow, Toolbar: View, Sidebar: View, 
 
     private var currentStatus: String {
         if case .failed(let message) = model.stage { return message }
-        return model.previewError ?? model.saveError ?? status
+        return model.previewError ?? model.saveError ?? (statusIsWarning ? status : status + NightSkyFormat.darks(model.darks.count))
     }
     private var warning: Bool {
         if case .failed = model.stage { return true }
@@ -584,6 +584,9 @@ enum NightSkyFormat {
         var text = L10n.tr(" - \(duration(timing.span)), every \(duration(timing.interval))")
         if timing.gaps == 1 { text += L10n.tr(" - 1 pause") } else if timing.gaps > 1 { text += L10n.tr(" - \(timing.gaps) pauses") }
         return text
+    }
+    static func darks(_ count: Int) -> String {
+        count == 0 ? "" : count == 1 ? L10n.tr(" - 1 dark frame subtracted") : L10n.tr(" - \(count) dark frames subtracted")
     }
     /// How the included photos differ from the series, as the timelapse counts it; pauses are in `timing`.
     static func series(_ frames: [NightSkyFrameInfo], excluded: Set<Int>) -> String {

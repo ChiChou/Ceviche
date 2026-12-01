@@ -25,6 +25,11 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Trash.swift:166"
   },
   {
+    "key": " - %1$@ dark frames subtracted",
+    "source": "\" - \\(count) dark frames subtracted\"",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:589"
+  },
+  {
     "key": " - %1$@ deleted from it recently",
     "source": "\" - \\(deleted) deleted from it recently\"",
     "context": "Sources/CevicheMac/Import/CardImportView.swift:246"
@@ -62,6 +67,11 @@
     "key": " - %1$@, every %2$@",
     "source": "\" - \\(duration(timing.span)), every \\(duration(timing.interval))\"",
     "context": "Sources/CevicheMac/Tools/NightSkyView.swift:584"
+  },
+  {
+    "key": " - 1 dark frame subtracted",
+    "source": "\" - 1 dark frame subtracted\"",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:589"
   },
   {
     "key": " - 1 pause",
@@ -474,7 +484,7 @@
   {
     "key": "%1$@ develops at a different size from the other photos.",
     "source": "\"\\(metadata[i].filename) develops at a different size from the other photos.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer+Frames.swift:176"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer+Frames.swift:203"
   },
   {
     "key": "%1$@ does not contain a Core ML model.",
@@ -1212,9 +1222,9 @@
   {
     "key": "%1$@ photos off pace",
     "source": "\"\\(faster) photos off pace\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:596",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:599",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:596",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:599",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:365"
     ]
   },
@@ -1236,14 +1246,14 @@
   {
     "key": "%1$@ photos with other settings",
     "source": "\"\\(settings) photos with other settings\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:599"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:602"
   },
   {
     "key": "%1$@ photos without capture time",
     "source": "\"\\(untimed) photos without capture time\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:598",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:601",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:598",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:601",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:358"
     ]
   },
@@ -1313,9 +1323,9 @@
   {
     "key": "%1$@ repeats",
     "source": "\"\\(repeats) repeats\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:597",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:600",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:597",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:600",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:359"
     ]
   },
@@ -1877,32 +1887,32 @@
   {
     "key": "1 photo off pace",
     "source": "\"1 photo off pace\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:596",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:599",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:596",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:599",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:365"
     ]
   },
   {
     "key": "1 photo with other settings",
     "source": "\"1 photo with other settings\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:599"
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:602"
   },
   {
     "key": "1 photo without capture time",
     "source": "\"1 photo without capture time\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:598",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:601",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:598",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:601",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:358"
     ]
   },
   {
     "key": "1 repeat",
     "source": "\"1 repeat\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:597",
+    "context": "Sources/CevicheMac/Tools/NightSkyView.swift:600",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyView.swift:597",
+      "Sources/CevicheMac/Tools/NightSkyView.swift:600",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:359"
     ]
   },
@@ -2742,7 +2752,7 @@
       "Sources/CevicheCore/NightSky/NightSkyCache.swift:43",
       "Sources/CevicheCore/NightSky/NightSkyCache.swift:83",
       "Sources/CevicheCore/NightSky/NightSkyTools.swift:285",
-      "Sources/CevicheCore/NightSky/NightSkyTools.swift:743",
+      "Sources/CevicheCore/NightSky/NightSkyTools.swift:746",
       "Sources/CevicheCore/PixelShift/PixelShiftFusion.swift:104",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:316",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:408",
@@ -2753,10 +2763,10 @@
   {
     "key": "Analyzing %1$@ (%2$@ of %3$@)",
     "source": "\"Analyzing \\(frames[i].filename) (\\(n) of \\(count))\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:241",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:251",
     "uses": [
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:241",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:248"
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:251",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:258"
     ]
   },
   {
@@ -2786,10 +2796,10 @@
   {
     "key": "Analyzing the sky…",
     "source": "\"Analyzing the sky…\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:308",
+    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:324",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:308",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:364"
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:324",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:380"
     ]
   },
   {
@@ -3124,7 +3134,7 @@
     "context": "Sources/CevicheCore/Metadata/PhotoMetadata.swift:70",
     "uses": [
       "Sources/CevicheCore/Metadata/PhotoMetadata.swift:70",
-      "Sources/CevicheCore/NightSky/NightSkyTools.swift:528"
+      "Sources/CevicheCore/NightSky/NightSkyTools.swift:529"
     ]
   },
   {
@@ -3160,6 +3170,11 @@
     "key": "Averages the sky of the base photo with the photos taken just before and after it, aligned to it, to lower noise. Neighbors in time differ least from the base, so the sky glow and clouds match. A photo unchecked in the strip is replaced by the next nearest. Takes longer to create.",
     "source": "\"Averages the sky of the base photo with the photos taken just before and after it, aligned to it, to lower noise. Neighbors in time differ least from the base, so the sky glow and clouds match. A photo unchecked in the strip is replaced by the next nearest. Takes longer to create.\"",
     "context": "Sources/CevicheMac/Tools/NightSkyToolViews.swift:345"
+  },
+  {
+    "key": "Averaging dark frames…",
+    "source": "\"Averaging dark frames…\"",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:124"
   },
   {
     "key": "B&W",
@@ -3343,7 +3358,7 @@
   {
     "key": "Base Photo",
     "source": "\"Base Photo\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyTools.swift:528"
+    "context": "Sources/CevicheCore/NightSky/NightSkyTools.swift:529"
   },
   {
     "key": "Base Photo Only",
@@ -4023,9 +4038,9 @@
   {
     "key": "Can’t Combine These Photos",
     "source": "\"Can’t Combine These Photos\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:444",
+    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:460",
     "uses": [
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:444",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:460",
       "Sources/CevicheMac/Tools/NightSkyView.swift:143"
     ]
   },
@@ -4542,7 +4557,7 @@
   {
     "key": "Choose at least two photos of the night sky.",
     "source": "\"Choose at least two photos of the night sky.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:99"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:101"
   },
   {
     "key": "Choose at least two photos to focus stack.",
@@ -5982,11 +5997,11 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:394",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:74",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:229",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:218",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:222",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:299",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:345",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:356",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:223",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:227",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:306",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:361",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:372",
       "Sources/CevicheMac/Tools/NightSkyView.swift:146",
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:173",
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:301",
@@ -8385,10 +8400,10 @@
   {
     "key": "Finding hot pixels…",
     "source": "\"Finding hot pixels…\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:119",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:127",
     "uses": [
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:119",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:120"
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:127",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:128"
     ]
   },
   {
@@ -8423,12 +8438,12 @@
   {
     "key": "Finding the sky…",
     "source": "\"Finding the sky…\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:171",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:181",
     "uses": [
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:171",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:176",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:179",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:186"
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:181",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:186",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:189",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:196"
     ]
   },
   {
@@ -9990,7 +10005,7 @@
   {
     "key": "Include at least two photos whose stars could be aligned.",
     "source": "\"Include at least two photos whose stars could be aligned.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyTools.swift:607"
+    "context": "Sources/CevicheCore/NightSky/NightSkyTools.swift:609"
   },
   {
     "key": "Include at least two photos.",
@@ -9998,7 +10013,7 @@
     "context": "Sources/CevicheCore/FocusStack/FocusStacker.swift:200",
     "uses": [
       "Sources/CevicheCore/FocusStack/FocusStacker.swift:200",
-      "Sources/CevicheCore/NightSky/NightSkyTools.swift:430",
+      "Sources/CevicheCore/NightSky/NightSkyTools.swift:431",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:237"
     ]
   },
@@ -13445,6 +13460,11 @@
     ]
   },
   {
+    "key": "Not enough memory to average %1$@ × %2$@ dark frames.",
+    "source": "\"Not enough memory to average \\(w) × \\(h) dark frames.\"",
+    "context": "Sources/CevicheCore/NightSky/NightSkyDarkFrames.swift:102"
+  },
+  {
     "key": "Not enough memory to merge %1$@ × %2$@ photos.",
     "source": "\"Not enough memory to merge \\(width) × \\(height) photos.\"",
     "context": "Sources/CevicheCore/HDRMerge/HDRMerger+Rendering.swift:196"
@@ -15308,11 +15328,11 @@
       "Sources/CevicheMac/Tools/MatchSeriesDialog.swift:198",
       "Sources/CevicheMac/Tools/MatchSeriesDialog.swift:230",
       "Sources/CevicheMac/Tools/NightSkyModel.swift:124",
-      "Sources/CevicheMac/Tools/NightSkyModel.swift:285",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:290",
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:14",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:13",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:13",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:131",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:140",
       "Sources/CevicheCore/Panorama/HDRPanoramaMerger.swift:131",
       "Sources/CevicheCore/PixelShift/PixelShiftFusion.swift:72",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:105"
@@ -16046,7 +16066,7 @@
   {
     "key": "Render Video",
     "source": "\"Render Video\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:560"
+    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:577"
   },
   {
     "key": "Rendered from the original",
@@ -18114,7 +18134,7 @@
   {
     "key": "Stack RAW photos or processed photos, not both. A night sequence needs photos of one kind.",
     "source": "\"Stack RAW photos or processed photos, not both. A night sequence needs photos of one kind.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:144"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:153"
   },
   {
     "key": "Stack stopped",
@@ -18834,6 +18854,16 @@
     "context": "Sources/CevicheMac/Editor/CropTools.swift:170"
   },
   {
+    "key": "The dark frame %1$@ develops at a different size from the others.",
+    "source": "\"The dark frame \\(metadata[k].filename) develops at a different size from the others.\"",
+    "context": "Sources/CevicheCore/NightSky/NightSkyDarkFrames.swift:107"
+  },
+  {
+    "key": "The dark frame %1$@ isn’t from the same camera, kind and size as the photos.",
+    "source": "\"The dark frame \\(m.filename) isn’t from the same camera, kind and size as the photos.\"",
+    "context": "Sources/CevicheCore/NightSky/NightSkyDarkFrames.swift:53"
+  },
+  {
     "key": "The development could not be read.",
     "source": "\"The development could not be read.\"",
     "context": "Sources/CevicheCore/Catalog/DevelopmentMerge.swift:171"
@@ -19364,7 +19394,7 @@
   {
     "key": "These photos come from different cameras. A night sequence needs photos from one camera.",
     "source": "\"These photos come from different cameras. A night sequence needs photos from one camera.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:148"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:157"
   },
   {
     "key": "These photos come from different cameras. HDR brackets need photos from one camera.",
@@ -19393,7 +19423,7 @@
   {
     "key": "These photos have different sizes. A night sequence needs photos of the same size and orientation.",
     "source": "\"These photos have different sizes. A night sequence needs photos of the same size and orientation.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:151"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:160"
   },
   {
     "key": "These photos have different sizes. A stack needs photos of the same size and orientation.",
@@ -19876,7 +19906,11 @@
   {
     "key": "Too few photos are left to combine.",
     "source": "\"Too few photos are left to combine.\"",
-    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:284"
+    "context": "Sources/CevicheMac/Tools/NightSkyModel.swift:289",
+    "uses": [
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:289",
+      "Sources/CevicheMac/Tools/NightSkyModel.swift:299"
+    ]
   },
   {
     "key": "Too few stars agree on one sky motion.",

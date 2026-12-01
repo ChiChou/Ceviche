@@ -4,6 +4,7 @@
 " + HDR gain map" = " + HDR gain map";
 " - %1$@ already in the catalog" = " - %1$@ already in the catalog";
 " - %1$@ copies deleted" = " - %1$@ copies deleted";
+" - %1$@ dark frames subtracted" = " - %1$@ dark frames subtracted";
 " - %1$@ deleted from it recently" = " - %1$@ deleted from it recently";
 " - %1$@ failed" = " - %1$@ failed";
 " - %1$@ left out" = " - %1$@ left out";
@@ -11,6 +12,7 @@
 " - %1$@ photos couldn’t be aligned" = " - %1$@ photos couldn’t be aligned";
 " - %1$@ selected" = " - %1$@ selected";
 " - %1$@, every %2$@" = " - %1$@, every %2$@";
+" - 1 dark frame subtracted" = " - 1 dark frame subtracted";
 " - 1 pause" = " - 1 pause";
 " - 1 photo couldn’t be aligned" = " - 1 photo couldn’t be aligned";
 " - base %1$@" = " - base %1$@";
@@ -506,6 +508,7 @@
 "Averages out noise, leaving out what passes through only some photos" = "Averages out noise, leaving out what passes through only some photos";
 "Averages the sky again without samples far from the other photos at that spot, such as faint satellites, hot pixels and passing lights. Takes about twice as long to create." = "Averages the sky again without samples far from the other photos at that spot, such as faint satellites, hot pixels and passing lights. Takes about twice as long to create.";
 "Averages the sky of the base photo with the photos taken just before and after it, aligned to it, to lower noise. Neighbors in time differ least from the base, so the sky glow and clouds match. A photo unchecked in the strip is replaced by the next nearest. Takes longer to create." = "Averages the sky of the base photo with the photos taken just before and after it, aligned to it, to lower noise. Neighbors in time differ least from the base, so the sky glow and clouds match. A photo unchecked in the strip is replaced by the next nearest. Takes longer to create.";
+"Averaging dark frames…" = "Averaging dark frames…";
 "B&W" = "B&W";
 "B&W mixer" = "B&W mixer";
 "Back Up" = "Back Up";
@@ -2112,6 +2115,7 @@
 "Not defined" = "Not defined";
 "Not enough GPU memory for a %1$@ × %2$@ panorama." = "Not enough GPU memory for a %1$@ × %2$@ panorama.";
 "Not enough GPU memory for the panorama." = "Not enough GPU memory for the panorama.";
+"Not enough memory to average %1$@ × %2$@ dark frames." = "Not enough memory to average %1$@ × %2$@ dark frames.";
 "Not enough memory to merge %1$@ × %2$@ photos." = "Not enough memory to merge %1$@ × %2$@ photos.";
 "Not enough memory to stack %1$@ × %2$@ photos." = "Not enough memory to stack %1$@ × %2$@ photos.";
 "Not enough memory to stack these photos." = "Not enough memory to stack these photos.";
@@ -2949,6 +2953,8 @@
 "The copy is missing from this Mac's catalog folder." = "The copy is missing from this Mac's catalog folder.";
 "The copy keeps the photo's EXIF and edits, and the HDR of a HEIC or JPEG, but not crops, masks or retouching." = "The copy keeps the photo's EXIF and edits, and the HDR of a HEIC or JPEG, but not crops, masks or retouching.";
 "The corners cross: drag them into a quadrilateral" = "The corners cross: drag them into a quadrilateral";
+"The dark frame %1$@ develops at a different size from the others." = "The dark frame %1$@ develops at a different size from the others.";
+"The dark frame %1$@ isn’t from the same camera, kind and size as the photos." = "The dark frame %1$@ isn’t from the same camera, kind and size as the photos.";
 "The development could not be read." = "The development could not be read.";
 "The development refers to mask data that is missing from this catalog." = "The development refers to mask data that is missing from this catalog.";
 "The edges could not be filled." = "The edges could not be filled.";

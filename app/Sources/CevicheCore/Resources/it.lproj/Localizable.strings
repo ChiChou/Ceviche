@@ -3472,3 +3472,9 @@
 "Balance Separately" = "Bilancia separatamente";
 "Roll %1$@" = "Rullino %1$@";
 "Roll %1$@ - balanced as one roll" = "Rullino %1$@ - bilanciato come un unico rullino";
+" - %1$@ dark frames subtracted" = " - %1$@ dark frame sottratti";
+" - 1 dark frame subtracted" = " - 1 dark frame sottratto";
+"Averaging dark frames…" = "Media dei dark frame…";
+"Not enough memory to average %1$@ × %2$@ dark frames." = "Memoria insufficiente per la media di dark frame da %1$@ × %2$@.";
+"The dark frame %1$@ develops at a different size from the others." = "Il dark frame %1$@ si sviluppa a una dimensione diversa dagli altri.";
+"The dark frame %1$@ isn’t from the same camera, kind and size as the photos." = "Il dark frame %1$@ non ha la stessa fotocamera, lo stesso tipo e la stessa dimensione delle foto.";

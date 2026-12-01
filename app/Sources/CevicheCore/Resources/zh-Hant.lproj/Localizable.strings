@@ -3472,3 +3472,9 @@
 "Balance Separately" = "單獨平衡";
 "Roll %1$@" = "第 %1$@ 卷";
 "Roll %1$@ - balanced as one roll" = "第 %1$@ 卷 - 作為同一卷平衡";
+" - %1$@ dark frames subtracted" = " - 已減去 %1$@ 張暗場";
+" - 1 dark frame subtracted" = " - 已減去 1 張暗場";
+"Averaging dark frames…" = "正在平均暗場…";
+"Not enough memory to average %1$@ × %2$@ dark frames." = "記憶體不足，無法平均 %1$@ × %2$@ 的暗場。";
+"The dark frame %1$@ develops at a different size from the others." = "暗場 %1$@ 顯影後的尺寸與其他暗場不同。";
+"The dark frame %1$@ isn’t from the same camera, kind and size as the photos." = "暗場 %1$@ 與照片的相機、類型或尺寸不同。";

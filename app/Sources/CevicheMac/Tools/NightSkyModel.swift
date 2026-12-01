@@ -69,7 +69,7 @@ extension MeteorShowerSettings: NightSkyEditableSettings {}
 protocol NightSkyWorkflow: AnyObject, Sendable {
     associatedtype Settings: Codable & Equatable & Sendable & NightSkyEditableSettings
     associatedtype Analysis: Sendable
-    init(urls: [URL]) throws
+    init(urls: [URL], darks: [URL]) throws
     var urls: [URL] { get }
     func analyze(allSky: Bool, skyStrokes: [NightSkyStroke], progress: @escaping @Sendable (Double, String) -> Void) throws -> Analysis
     func saveAnalysis(to directory: URL) throws
@@ -134,8 +134,11 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
     private var latentURL: URL?
     private var latentAssetID: String?
     private var analysisNeedsSaving = true
-    /// How many of the request's photos the tool works with: all, less any left out for not stacking with the rest.
+    /// How many of the request's photos the tool works with: all, less any left out for not stacking with the rest and
+    /// the dark frames.
     private(set) var photoCount = 0
+    /// Dark frames among the request's photos: taken out of the others, not stacked with them.
+    @Published private(set) var darks: [URL] = []
     @Published private(set) var rendering = false
     @Published private(set) var closing = false
     @Published private(set) var previewError: String?
@@ -214,7 +217,9 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
                     let latent = try await Task.detached(priority: .utility) { try LatentImage.load(bundle) }.value
                     let originals = urls
                     sourceReferences = Dictionary(uniqueKeysWithValues: zip(originals, latent.sources))
-                    let workflow = try Workflow(urls: urls)
+                    // Found again rather than stored: the same files give the same darks.
+                    let lights = await separateDarks(urls)
+                    let workflow = try Workflow(urls: lights, darks: darks)
                     stage = .preparing(L10n.tr("Creating preview…"), 0)
                     let progress: @Sendable (Double, String) -> Void = { fraction, _ in
                         Task { @MainActor in
@@ -290,7 +295,9 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
     }
 
     private func begin(_ urls: [URL]) async throws {
-        let workflow = try Workflow(urls: urls)
+        let lights = await separateDarks(urls)
+        guard lights.count >= request.tool.minimumCount else { abort(L10n.tr("Too few photos are left to combine.")); return }
+        let workflow = try Workflow(urls: lights, darks: darks)
         let analysis = try await analyze(workflow)
         self.workflow = workflow
         self.analysis = analysis
@@ -298,6 +305,15 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
         configure?(analysis, &settings)
         stage = .preparing(L10n.tr("Creating preview…"), nil)
         if settings != self.settings { self.settings = settings } else { render(immediately: true) }
+    }
+
+    /// Sets the dark frames among `urls` apart and returns the rest, in order. Darks are told apart by being black all
+    /// over, so photographers select them with the sequence they were shot for.
+    private func separateDarks(_ urls: [URL]) async -> [URL] {
+        let found = await Task.detached(priority: .userInitiated) { NightSkyPhotos.darkFrames(urls) }.value
+        darks = found.sorted().map { urls[$0] }
+        photoCount = urls.count - found.count
+        return urls.indices.filter { !found.contains($0) }.map { urls[$0] }
     }
 
     /// Finds and aligns the stars again with the corrected sky, keeping the options.
@@ -426,11 +442,11 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
     /// Processed photos are kept as `format` asks; RAW photos give a DNG.
     func merge(catalog: CatalogModel, beside: Int, count: Int, format: ProcessedFormat = .original) {
         guard canMerge, let workflow else { return }
-        let access = self.access, settings = self.settings, sources = sourceReferences
+        let access = self.access, settings = self.settings, sources = sourceReferences, darks = self.darks
         self.access = []
         catalog.startNightSky(request.tool, beside: workflow.urls[beside], editsFrom: assetsByURL[workflow.urls[beside]], count: count,
                               access: access, format: format) { url, progress in
-            for sourceURL in workflow.urls { try sources[sourceURL]?.validate(sourceURL) }
+            for sourceURL in workflow.urls + darks { try sources[sourceURL]?.validate(sourceURL) }
             try workflow.merge(settings, to: url, progress: progress)
         }
         close(catalog: catalog)
@@ -498,7 +514,8 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
         let isNew = latentURL == nil
         defer { if isNew { try? FileManager.default.removeItem(at: temporary) } }
         let analysisID = analysisNeedsSaving ? UUID().uuidString : latent!.analysisID
-        let sources = try workflow.urls.map { url -> LatentImage.Source in
+        // The dark frames are sources too: reopening finds them among the photos again.
+        let sources = try (workflow.urls + darks).map { url -> LatentImage.Source in
             guard let source = sourceReferences[url] else { throw LatentImage.invalid() }
             return source
         }
@@ -509,7 +526,7 @@ final class NightSkyModel<Workflow: NightSkyWorkflow>: ObservableObject {
         saved.presentation = presentation
         let snapshot = saved
         let needsAnalysis = analysisNeedsSaving
-        let originals = workflow.urls
+        let originals = workflow.urls + darks
         let pictures = try await Task.detached(priority: .utility) {
             if needsAnalysis {
                 for (source, url) in zip(sources, originals) { try source.validate(url) }
