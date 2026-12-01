@@ -92,7 +92,7 @@ public struct FilmSimulation: Codable, Equatable, Sendable {
         func number(_ key: CodingKeys, _ fallback: Double) throws -> Double { try c.decodeIfPresent(Double.self, forKey: key) ?? fallback }
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         // A stock the catalog lacks (from a pack since removed) stays as saved: it renders without the
-        // film, and the Darkroom says so.
+        // film, and Film says so.
         stock = try c.decode(String.self, forKey: .stock)
         medium = try c.decodeIfPresent(String.self, forKey: .medium)
         style = (try? c.decodeIfPresent(FilmScanStyle.self, forKey: .style)) ?? .auto

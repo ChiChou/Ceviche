@@ -25,7 +25,7 @@ public struct FilmMedium: Identifiable, Hashable, Sendable {
     }
 }
 
-/// A film stock from Fotufilm's profiles (CC BY-SA 4.0, MUAStudio Inc.), as the Darkroom lists it.
+/// A film stock from Fotufilm's profiles (CC BY-SA 4.0, MUAStudio Inc.), as Film lists it.
 public struct FilmProfile: Identifiable, Hashable, Sendable {
     public enum Kind: String, CaseIterable, Sendable { case negative, slide, monochrome, cine, creative, instant }
     public let id: String
@@ -57,7 +57,7 @@ public final class FilmCatalog: @unchecked Sendable {
     public let films: [FilmProfile]
     private let stocks: [String: FilmPrint.FilmStock]
     /// Whether the Mac has a GPU for the film print. Without one a film renders as the camera's own picture and the
-    /// Darkroom says so.
+    /// Film says so.
     public let isAvailable: Bool
 
     public func film(_ id: String) -> FilmProfile? { films.first { $0.id == id } }
@@ -66,7 +66,7 @@ public final class FilmCatalog: @unchecked Sendable {
     private init() {
         #if canImport(Metal)
         isAvailable = FilmPrintRenderer.shared != nil
-        // The kernels compile while the Darkroom is still being looked at.
+        // The kernels compile while Film is still being looked at.
         DispatchQueue.global(qos: .utility).async { FilmPrintRenderer.shared?.prepare() }
         #else
         isAvailable = false

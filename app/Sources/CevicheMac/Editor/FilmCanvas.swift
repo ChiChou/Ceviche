@@ -1,7 +1,7 @@
 import SwiftUI
 import CevicheCore
 
-/// Over the canvas while Darkroom prints a film: the view picker, and the strip or ring-around in place of the photo.
+/// Over the canvas while Film prints a stock: the view picker, and the strip or ring-around in place of the photo.
 /// Clicking a band or a print takes its setting and centres the next one on it, as on the darkroom bench. The ring
 /// is there for a medium that takes a color balance.
 struct PrintCanvas: View {

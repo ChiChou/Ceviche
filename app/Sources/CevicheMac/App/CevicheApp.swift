@@ -279,10 +279,10 @@ enum DebugSnapshot {
             }
             try? await Task.sleep(for: .seconds(2))
         }
-        // CEVICHE_SNAPSHOT_PRINT=Photo, Strip or Ring prints the photo on Portra and opens Darkroom in that view.
+        // CEVICHE_SNAPSHOT_PRINT=Photo, Strip or Ring prints the photo on Portra and opens Film in that view.
         if let view = ProcessInfo.processInfo.environment["CEVICHE_SNAPSHOT_PRINT"], let printView = EditorModel.PrintView(rawValue: view) {
             model.edit { $0.film = FilmSimulation() }
-            model.toolTab = .darkroom; model.showInspector = true; model.printView = printView
+            model.toolTab = .film; model.showInspector = true; model.printView = printView
             try? await Task.sleep(for: .seconds(8))
         }
         if ProcessInfo.processInfo.environment["CEVICHE_SNAPSHOT_EXPORT"] == "1" {

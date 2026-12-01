@@ -40,7 +40,7 @@ extension EditorModel {
     }
 }
 
-/// Over the photo in Portrait, as Darkroom's view bar: what clicks on the photo do (spots, the face's handles, the
+/// Over the photo in Portrait, as Film's view bar: what clicks on the photo do (spots, the face's handles, the
 /// framings), and for the framings their aspect. The framings are measured while Reframe is on.
 struct PortraitToolbar: View {
     @ObservedObject var model: EditorModel

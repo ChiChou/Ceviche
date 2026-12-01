@@ -469,7 +469,7 @@ struct NegativeDialog: View {
 
     // MARK: Controls
 
-    /// Inverted, or printed on a paper or print film from the Darkroom with the stock the roll was shot on.
+    /// Inverted, or printed on a paper or print film from Film with the stock the roll was shot on.
     private var printMenu: some View {
         let catalog = FilmCatalog.shared
         let stock = model.print?.stock ?? NegativePrint.defaultStock

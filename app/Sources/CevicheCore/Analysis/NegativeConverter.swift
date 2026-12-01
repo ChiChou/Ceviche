@@ -640,7 +640,7 @@ public final class NegativePreviewer: @unchecked Sendable {
 }
 
 /// Printing a color negative instead of inverting it: the film print reads the scan against its film base as the
-/// densities of `stock`, the film the roll was shot on, and prints them on `paper` as the Darkroom prints a film,
+/// densities of `stock`, the film the roll was shot on, and prints them on `paper` as Film prints a stock,
 /// at the paper's own timing for that stock.
 public struct NegativePrint: Codable, Hashable, Sendable {
     public var stock: String

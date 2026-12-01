@@ -3,16 +3,16 @@ import AppKit
 import UniformTypeIdentifiers
 import CevicheCore
 
-/// The Darkroom's print previews and the Looks tab's thumbnails.
+/// Film's print previews and the Looks tab's thumbnails.
 extension EditorModel {
     /// The stock previews give a feel for each film on this photo, at the film's own settings: only the edits
-    /// before the film (exposure, white balance, crop…) make new ones, never the Darkroom's own controls.
+    /// before the film (exposure, white balance, crop…) make new ones, never Film's own controls.
     static func filmPreviewsKey(_ adjustments: Adjustments) -> Adjustments {
         var key = adjustments
         key.film = nil
         return key
     }
-    /// The Darkroom's proofs of the open photo: whole prints by print exposure for the test strip, and small prints by
+    /// Film's proofs of the open photo: whole prints by print exposure for the test strip, and small prints by
     /// color balance for the ring-around. Each set holds for one `base` (everything else about the photo and its
     /// development) and drops the prints used longest ago; a new photo starts both empty.
     struct FilmProofs {

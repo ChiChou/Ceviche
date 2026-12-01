@@ -479,7 +479,7 @@
   {
     "key": "%1$@ develops at a different size from the other photos.",
     "source": "\"\\(metadata[i].filename) develops at a different size from the other photos.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer+Frames.swift:171"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer+Frames.swift:176"
   },
   {
     "key": "%1$@ does not contain a Core ML model.",
@@ -2125,7 +2125,7 @@
   {
     "key": "A photo developed at a different size from the others.",
     "source": "\"A photo developed at a different size from the others.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyGPU.swift:314"
+    "context": "Sources/CevicheCore/NightSky/NightSkyGPU.swift:316"
   },
   {
     "key": "A photo is too large for the GPU.",
@@ -2743,10 +2743,10 @@
   {
     "key": "Analyzing %1$@ (%2$@ of %3$@)",
     "source": "\"Analyzing \\(frames[i].filename) (\\(n) of \\(count))\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:231",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:241",
     "uses": [
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:231",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:238"
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:241",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:248"
     ]
   },
   {
@@ -2785,7 +2785,7 @@
   {
     "key": "Analyzing tones locally…",
     "source": "\"Analyzing tones locally…\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:890"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:891"
   },
   {
     "key": "Angle",
@@ -4536,7 +4536,7 @@
   {
     "key": "Choose at least two photos of the night sky.",
     "source": "\"Choose at least two photos of the night sky.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:96"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:99"
   },
   {
     "key": "Choose at least two photos to focus stack.",
@@ -6256,11 +6256,6 @@
     "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:39"
   },
   {
-    "key": "Darkroom",
-    "source": "\"Darkroom\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:12"
-  },
-  {
     "key": "Darks",
     "source": "\"Darks\"",
     "context": "Sources/CevicheMac/Editor/EditorInspector.swift:180"
@@ -6622,7 +6617,7 @@
       "Sources/CevicheCore/FocusStack/FocusStacker+Rendering.swift:153",
       "Sources/CevicheCore/HDRMerge/HDRMerger+Rendering.swift:201",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:70",
-      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:234",
+      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:241",
       "Sources/CevicheCore/Panorama/PanoramaMerger.swift:275",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:533"
     ]
@@ -8207,8 +8202,9 @@
   {
     "key": "Film",
     "source": "\"Film\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:57",
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:12",
     "uses": [
+      "Sources/CevicheMac/Editor/EditorModel.swift:12",
       "Sources/CevicheMac/Editor/FilmPanel.swift:57",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:42",
@@ -8363,10 +8359,10 @@
   {
     "key": "Finding hot pixels…",
     "source": "\"Finding hot pixels…\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:116",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:119",
     "uses": [
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:116",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:117"
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:119",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:120"
     ]
   },
   {
@@ -8401,12 +8397,12 @@
   {
     "key": "Finding the sky…",
     "source": "\"Finding the sky…\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:161",
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:171",
     "uses": [
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:161",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:166",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:169",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:176"
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:171",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:176",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:179",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:186"
     ]
   },
   {
@@ -9677,7 +9673,7 @@
   {
     "key": "ICC profiles must be smaller than 4 MB.",
     "source": "\"ICC profiles must be smaller than 4 MB.\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:906"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:907"
   },
   {
     "key": "ID Card",
@@ -10455,12 +10451,12 @@
   {
     "key": "Invalid template near character %1$@.",
     "source": "\"Invalid template near character \\(index).\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:165"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:167"
   },
   {
     "key": "Invalid template tone curve.",
     "source": "\"Invalid template tone curve.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:112"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:114"
   },
   {
     "key": "Invalid upright analysis.",
@@ -13444,15 +13440,16 @@
     "context": "Sources/CevicheCore/FocusStack/FocusStacker+Rendering.swift:150",
     "uses": [
       "Sources/CevicheCore/FocusStack/FocusStacker+Rendering.swift:150",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:136",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:222",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:320",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:138",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:224",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:322",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:50",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:82",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:86",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:101",
-      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:216",
-      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:226"
+      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:222",
+      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:233",
+      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:251"
     ]
   },
   {
@@ -13964,7 +13961,7 @@
   {
     "key": "Other editors read the portable settings only; camera profiles, masks, retouch, HDR, defringing and transformed crops stay in Ceviche's recipe.",
     "source": "\"Other editors read the portable settings only; camera profiles, masks, retouch, HDR, defringing and transformed crops stay in Ceviche's recipe.\"",
-    "context": "Sources/CevicheCore/XMP/XMPExport.swift:22"
+    "context": "Sources/CevicheCore/XMP/XMPExport.swift:24"
   },
   {
     "key": "Other edits",
@@ -14837,7 +14834,7 @@
     "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:21",
     "uses": [
       "Sources/CevicheCore/Looks/DevelopPreset.swift:21",
-      "Sources/CevicheCore/Looks/DevelopPreset.swift:62"
+      "Sources/CevicheCore/Looks/DevelopPreset.swift:64"
     ]
   },
   {
@@ -15171,7 +15168,7 @@
   {
     "key": "RGB ICC profile",
     "source": "\"RGB ICC profile\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:902"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:903"
   },
   {
     "key": "Radial",
@@ -15302,7 +15299,7 @@
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:14",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:13",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:13",
-      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:124",
+      "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:131",
       "Sources/CevicheCore/Panorama/HDRPanoramaMerger.swift:131",
       "Sources/CevicheCore/PixelShift/PixelShiftFusion.swift:72",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:105"
@@ -18103,7 +18100,7 @@
   {
     "key": "Stack RAW photos or processed photos, not both. A night sequence needs photos of one kind.",
     "source": "\"Stack RAW photos or processed photos, not both. A night sequence needs photos of one kind.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:137"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:144"
   },
   {
     "key": "Stack stopped",
@@ -18592,12 +18589,12 @@
   {
     "key": "Template has no develop settings.",
     "source": "\"Template has no develop settings.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:83"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:85"
   },
   {
     "key": "Template is too deeply nested.",
     "source": "\"Template is too deeply nested.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:208"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:210"
   },
   {
     "key": "Template must be UTF-8.",
@@ -18715,17 +18712,17 @@
       "Sources/CevicheCore/FocusStack/FocusStackGPU.swift:89",
       "Sources/CevicheCore/FocusStack/FocusStackRepairGPU.swift:30",
       "Sources/CevicheCore/NightSky/NightSkyAnalysisGPU.swift:36",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:81",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:123",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:139",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:166",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:195",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:236",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:255",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:268",
-      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:292",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:83",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:125",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:141",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:168",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:197",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:238",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:257",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:270",
+      "Sources/CevicheCore/NightSky/NightSkyGPU.swift:294",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:78",
-      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:221",
+      "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:227",
       "Sources/CevicheCore/Stack/PhotoStackGPU.swift:50",
       "Sources/CevicheCore/Stack/PhotoStackGPU.swift:58",
       "Sources/CevicheCore/Stack/PhotoStackGPU.swift:79",
@@ -19353,7 +19350,7 @@
   {
     "key": "These photos come from different cameras. A night sequence needs photos from one camera.",
     "source": "\"These photos come from different cameras. A night sequence needs photos from one camera.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:141"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:148"
   },
   {
     "key": "These photos come from different cameras. HDR brackets need photos from one camera.",
@@ -19382,7 +19379,7 @@
   {
     "key": "These photos have different sizes. A night sequence needs photos of the same size and orientation.",
     "source": "\"These photos have different sizes. A night sequence needs photos of the same size and orientation.\"",
-    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:144"
+    "context": "Sources/CevicheCore/NightSky/NightSkyAnalyzer.swift:151"
   },
   {
     "key": "These photos have different sizes. A stack needs photos of the same size and orientation.",
@@ -19558,7 +19555,7 @@
   {
     "key": "This is a local adjustment brush preset; only develop presets can be applied.",
     "source": "\"This is a local adjustment brush preset; only develop presets can be applied.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:79"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:81"
   },
   {
     "key": "This mask is created directly on the photograph.",
@@ -19576,7 +19573,7 @@
     "context": "Sources/CevicheMac/Editor/LookFiles.swift:125",
     "uses": [
       "Sources/CevicheMac/Editor/LookFiles.swift:125",
-      "Sources/CevicheCore/Looks/DevelopPreset.swift:57"
+      "Sources/CevicheCore/Looks/DevelopPreset.swift:59"
     ]
   },
   {
@@ -21126,12 +21123,12 @@
   {
     "key": "XMP exceeds 32 MB; save a Ceviche document instead.",
     "source": "\"XMP exceeds 32 MB; save a Ceviche document instead.\"",
-    "context": "Sources/CevicheCore/XMP/XMPExport.swift:123"
+    "context": "Sources/CevicheCore/XMP/XMPExport.swift:126"
   },
   {
     "key": "XMP export cannot overwrite the original image.",
     "source": "\"XMP export cannot overwrite the original image.\"",
-    "context": "Sources/CevicheCore/XMP/XMPExport.swift:128"
+    "context": "Sources/CevicheCore/XMP/XMPExport.swift:131"
   },
   {
     "key": "XMP must be UTF-8/UTF-16, at most 32 MB, and contain no DTD or entity declarations.",
