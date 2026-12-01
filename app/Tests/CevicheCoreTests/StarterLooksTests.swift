@@ -46,7 +46,7 @@ final class StarterLooksTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
         let library = LookLibrary(root: root)
         try StarterLooks.install(in: library)
-        let folder = library.folder(.presets).appendingPathComponent(StarterLooks.tools.folder)
+        let folder = library.folder(.presets).appendingPathComponent(StarterLooks.resets.folder)
         var defaults = Adjustments(); defaults.exposure = 0.3; defaults.sharpness = 40
         var edited = defaults; edited.exposure = 1.2; edited.highlights = -60; edited.temperature = 4300; edited.sharpness = 90; edited.vignette = 20
         func apply(_ name: String) throws -> Adjustments {
@@ -54,7 +54,7 @@ final class StarterLooksTests: XCTestCase {
             XCTAssertTrue(warnings.isEmpty, "\(name): \(warnings)")
             return applied
         }
-        XCTAssertEqual(Set(StarterLooks.tools.looks.map(\.name)).count, StarterLooks.tools.looks.count)
+        XCTAssertEqual(Set(StarterLooks.resets.looks.map(\.name)).count, StarterLooks.resets.looks.count)
         let light = try apply("Reset Light")
         XCTAssertEqual(light.exposure, 0.3); XCTAssertEqual(light.highlights, 0)
         XCTAssertEqual(light.temperature, 4300); XCTAssertEqual(light.sharpness, 90)

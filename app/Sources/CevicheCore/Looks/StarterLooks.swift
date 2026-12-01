@@ -38,7 +38,7 @@ public enum StarterLooks {
         }
     }
 
-    public static let packs = [color, blackWhite, tools]
+    public static let packs = [color, blackWhite, resets]
 
     /// Writes every pack into `library`'s Presets, a folder each, leaving any file already there as it is: a look the
     /// photographer changed is theirs. Answers how many were written.
@@ -111,12 +111,12 @@ public enum StarterLooks {
         toner("Toned Selenium", shadows: (270, 14), highlights: (40, 5), balance: -20),
     ])
 
-    // MARK: Tools
+    // MARK: Reset
 
     /// Not looks but tools, as the general presets every editor has: each puts one part of the development back to
     /// how the photo opened (its camera's profile, lens and noise defaults, not a blank), leaving the rest of the edit.
     /// Reset takes the whole development back; composition, masks and retouching stay, as they do for every preset.
-    public static let tools = Pack(folder: "Tools", items: EditTransferItem.defaults, resets: true, prepare: { _ in }, looks: [
+    public static let resets = Pack(folder: "Reset", items: EditTransferItem.defaults, resets: true, prepare: { _ in }, looks: [
         Look(name: "Reset"),
         Look(name: "Reset Light", items: Set(EditTransferItem.allCases.filter { $0.section == .light })),
         Look(name: "Reset Color", items: Set(EditTransferItem.allCases.filter { $0.section == .color })),
