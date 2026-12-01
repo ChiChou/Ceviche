@@ -92,9 +92,11 @@ final class FilmSimulationRenderer {
 
 /// One frame's development: what the kernel develops, and the developed frame once it has been asked for, so every
 /// part of it and every later render share one development. The picture is a texture in the working space, top row
-/// first. A preview-sized frame takes its scene as the kernel's input. A large one renders the scene itself, into a
-/// texture on its own context: asked for a large input in one piece, Core Image assembles it from its own tiles and
-/// decodes the RAW again and again as they fall out of its cache.
+/// first. A small frame (a thumbnail's, a proof's) takes its scene as the kernel's input. A larger one renders the
+/// scene itself, into a texture on its own context: asked for a large input in one piece, Core Image assembles it from
+/// its own tiles and decodes the RAW again and again as they fall out of its cache, and it draws the whole graph under
+/// the film at that size at once, which on iOS passes its memory limit for a render (256 MB by default) already at a
+/// preview's size, so the render fails.
 private final class FilmFrame: NSObject, @unchecked Sendable {
     let development: FilmDevelopment
     let extent: CGRect
@@ -111,8 +113,8 @@ private final class FilmFrame: NSObject, @unchecked Sendable {
         self.development = development; self.extent = extent; source = scene; self.context = context; self.interruptible = interruptible
     }
 
-    /// Whether the frame renders its own scene: past 12 megapixels.
-    var isLarge: Bool { width * height > 12_000_000 }
+    /// Whether the frame renders its own scene: past a megapixel.
+    var isLarge: Bool { width * height > 1_000_000 }
     var width: Int { Int(extent.width) }
     var height: Int { Int(extent.height) }
     /// The memory the developed frame takes.
@@ -120,7 +122,7 @@ private final class FilmFrame: NSObject, @unchecked Sendable {
     var isDeveloped: Bool { lock.lock(); defer { lock.unlock() }; return picture != nil }
 
     /// The developed frame, developed once: from `scene` (rows of RGBA floats, top row first, covering the frame) for
-    /// a preview-sized frame, from its own rendering of the scene for a large one.
+    /// a small frame, from its own rendering of the scene for a large one.
     func developed(scene: (pixels: UnsafeRawPointer, rowBytes: Int)?) -> MTLTexture? {
         lock.lock(); defer { lock.unlock() }
         if let picture { return picture }
@@ -162,7 +164,7 @@ private final class FilmFrameKernel: CIImageProcessorKernel {
     override class var outputFormat: CIFormat { .RGBAf }
     override class var outputIsOpaque: Bool { true }
     override class func formatForInput(at input: Int32) -> CIFormat { .RGBAf }
-    /// The whole scene for a preview-sized frame, whatever part is drawn; a pixel of it for a large frame, which
+    /// The whole scene for a small frame, whatever part is drawn; a pixel of it for a large frame, which
     /// renders its own.
     override class func roi(forInput input: Int32, arguments: [String: Any]?, outputRect: CGRect) -> CGRect {
         guard let frame = arguments?["frame"] as? FilmFrame else { return outputRect }
