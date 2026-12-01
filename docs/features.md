@@ -191,7 +191,7 @@ Closing a tool stops measuring the photos it asked for. Their large preview show
 
 ## Tools
 
-Merges add their result to the catalog. If the first source is referenced from a writable local folder, the result goes beside it.
+Merges add their result to the catalog. Their filmstrips show each photo as developed, from the catalog's thumbnails. If the first source is referenced from a writable local folder, the result goes beside it.
 For other sources, including those on network shares, it goes into catalog originals. RAW merges normally produce a linear DNG. Oversized Pixel Shift results are saved as TIFF or JPEG. Merges of
 HEIC, JPEG, TIFF or PNG photos (Merge to HDR, Focus Stack, Stack, Merge Best Faces and the Night Sky tools) keep the
 photos' own format, color space and HDR gain map, or with **Merge to TIFF** (**Stack to TIFF**) are a 16-bit TIFF, and
@@ -226,8 +226,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   developed, yet Merge Pixel Shift can still make a usable TIFF or JPEG from it.
 - **Merge Best Faces.** From a few frames of the same group, finds the one where everyone's eyes are open, facing the
   camera and sharp; when none is, it puts each person's best face from another frame into a base frame, chosen in the
-  filmstrip. Every person's face in every frame is beside the result to choose from, and a swap that would show (a head
-  that moved or turned, hair, hands or a neighbour that moved, different light) is marked. The result takes the base
+  filmstrip. A face is laid onto the base one by its features and only the face is blended in, so a head that moved or
+  leaned leaves no ghost. Every person's face in every frame is beside the result to choose from, and a swap that would
+  show (a head turned differently, hair or a hand across the face, different light) is marked. The result takes the base
   photo's edits; a merge that swaps no face asks first. Photos that don't show the same group in the
   same places aren't merged.
 - **Night Sky.** Create Star Trails, Night Sky Noise Reduction (averages the sky aligned to the stars) and Composite
@@ -235,8 +236,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   and frame in the window and the filmstrip as its timeline; meteors can stay or hold and then fade out, timed in
   seconds or frames. Output set to Live Photo fits that build-up into 3 seconds, ending on the finished trails as the
   still at the chosen size, and adds it to Photos. Star Trails and Meteor Shower list the meteors and aircraft found, each aircraft as one row
-  across its photos, to choose which stay in the result. Sky Mask tints the sky and brings up tools to paint it in or
-  out or treat the whole frame as sky. Meteor Shower matches the sky around each meteor to the base, keeping changes
+  across its photos, to choose which stay in the result. Sky Mask tints the sky and brings up the Sky and Ground brushes, which paint what an
+  area is, and Mark All as Sky in one step; Deghost paints areas of the result from the base photo alone, for something
+  that moved. Star Trails always has a base, chosen in the strip: One Photo keeps its sky. Meteor Shower matches the sky around each meteor to the base, keeping changes
   in horizon glow or sky colour from appearing as bright strips around the meteors.
 - **Stack.** Blends a sequence by median, mean, clipped mean, lighten or darken: removing people, smoothing water,
   light painting or action sequences.
@@ -244,7 +246,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   macOS aligns nearby starry skies and requires the Sky model. Stabilize, for tripod series and Live Photos, holds the
   view still by moving each photo back by the drift measured on the land, cropping slightly to cover it; frames that
   moved more than 5 % or rolled more than 1° are flagged Not stabilized, and a sky without land is left as it is.
-  Timelapse Deflicker smooths exposure changes across the frames.
+  Timelapse Deflicker smooths exposure changes across the frames. Its options put what the preview shows and how the
+  movie plays first (Frame, upright or on its side, with Crop; then Frame rate with the timing), and what changes only
+  the file last: Size, Encoder, Container, Color and compression. Star Trails' video options follow the same order.
 - **Live Photo.** Create Live Photo opens the Timelapse window with Output set to Live Photo: the photos play with
   its framing, frame rate and timing at Small, iPhone or Large size, Make Key Photo above the frames picks the still, and Bounce
   plays them forward and back; when it runs far from 3 seconds, a button sets the frame rate that fits. The Live Photo is added to Photos.

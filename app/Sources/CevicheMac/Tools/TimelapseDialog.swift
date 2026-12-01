@@ -275,34 +275,18 @@ private struct TimelapseOptions: View {
                     }
                 }
             }
+            // What the preview shows and how the movie plays first, by the picture: its frame (placed with Crop), then
+            // its pace and motion. What changes only the file is last, under the output's name.
+            VideoFrameRow(settings: $model.settings, allowsCustom: !live)
             if live {
-                OptionsHeading(L10n.tr("Live Photo"))
                 ExportRow(L10n.tr("Playback")) {
                     FormSegments(title: L10n.tr("Playback"), selection: $model.bounce, options: [false, true],
                                  label: { $0 ? L10n.tr("Bounce") : L10n.tr("Live") }).labelsHidden().fixedSize()
                         .help(model.bounce ? L10n.tr("Plays forward, then backward") : L10n.tr("Plays forward once"))
                 }
-                LivePhotoSizeRow(settings: $model.settings, ratio: model.ratio, photo: model.captures.first?.size)
-                ExportRow(L10n.tr("Frame")) {
-                    FormSelect(L10n.tr("Frame"), selection: $model.settings.aspect, valueLabel: settings.aspect.title) {
-                        ForEach(VideoAspect.allCases.filter { $0 != .custom }) { aspect in
-                            Text(aspect.title).tag(aspect)
-                            if aspect == .scope { Divider() }
-                        }
-                    }.labelsHidden()
-                }
-                OptionsHeading(L10n.tr("Motion", context: "options group"))
-                ExportRow(L10n.tr("Frame rate")) {
-                    FormSelect(L10n.tr("Frame rate"), selection: $model.settings.frameRate, valueLabel: settings.frameRate.title) {
-                        ForEach(TimelapseModel.liveRates, id: \.self) { Text($0.title).tag($0) }
-                    }.labelsHidden()
-                }
-            } else {
-                OptionsHeading(L10n.tr("Video"))
-                VideoEncodingOptions(settings: $model.settings, photoSize: model.photoSize,
-                                     frames: model.stage == .ready ? model.plan?.frames.count ?? model.frames.count : nil)
-                OptionsHeading(L10n.tr("Motion", context: "options group"))
             }
+            OptionsHeading(L10n.tr("Motion", context: "options group"))
+            VideoFrameRateRow(settings: $model.settings, choices: live ? TimelapseModel.liveRates : TimelapseSettings.frameRateChoices)
             ExportRow(L10n.tr("Timing")) {
                 FormSelect(L10n.tr("Timing"), selection: $model.settings.timing, valueLabel: settings.timing.title) {
                     ForEach(TimelapseTiming.allCases) { Text($0.title).tag($0) }
@@ -353,6 +337,14 @@ private struct TimelapseOptions: View {
                 Toggle(L10n.tr("Sky Noise Reduction"), isOn: $model.settings.temporalDenoise)
                     .toggleStyle(.formCheckbox)
                     .help(L10n.tr("Aligns up to five nearby photos to reduce noise in starry skies. Requires the Sky model."))
+            }
+            if live {
+                OptionsHeading(L10n.tr("Live Photo"))
+                LivePhotoSizeRow(settings: $model.settings, ratio: model.ratio, photo: model.captures.first?.size)
+            } else {
+                OptionsHeading(L10n.tr("Video"))
+                VideoEncodingOptions(settings: $model.settings, photoSize: model.photoSize,
+                                     frames: model.stage == .ready ? model.plan?.frames.count ?? model.frames.count : nil)
                 VideoEncodingOptions.metadataToggle($model.settings.includeMetadata)
             }
             if model.request.latent == nil { LatentCheckbox(type: LatentImage.timelapse).toggleStyle(.formCheckbox) }

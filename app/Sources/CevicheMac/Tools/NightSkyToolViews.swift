@@ -41,9 +41,9 @@ struct StarTrailsView: View {
                        },
                        filmstrip: model.analysis?.frames ?? []) { frame in
             NightSkyFrameCell(frame: frame, included: !model.settings.excluded.contains(frame.index), canToggle: canToggle(frame),
-                              badge: model.settings.sky == .onePhoto && frame.index == skyPhoto ? L10n.tr("Base") : nil, onToggle: { toggle(frame.index) },
-                              onSelect: model.settings.sky == .onePhoto ? { useSky(frame.index) } : nil,
-                              selectHelp: L10n.tr("Draw the trails over this photo’s sky"), lane: output.animates ? lane[frame.index] ?? NightSkyLaneMark.empty : nil)
+                              badge: frame.index == skyPhoto ? L10n.tr("Base") : nil, onToggle: { toggle(frame.index) },
+                              onSelect: { useSky(frame.index) },
+                              selectHelp: model.settings.sky == .onePhoto ? L10n.tr("Draw the trails over this photo’s sky") : L10n.tr("Use as Base"), lane: output.animates ? lane[frame.index] ?? NightSkyLaneMark.empty : nil)
         }
         .onAppear {
             if model.request.latentURL == nil { restoredPresentation = true; savePresentation() }
@@ -83,7 +83,7 @@ struct StarTrailsView: View {
         ToolbarDivider()
         NightSkyEdgeControls(settings: $model.settings, showSky: $model.showSky)
         ToolbarDivider()
-        NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter, photo: model.settings.sky == .onePhoto ? L10n.tr("the base photo") : L10n.tr("the middle photo"))
+        NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter)
         NightSkyHistoryButtons(history: model.history)
         ToolbarDivider()
         Toggle(L10n.tr("Objects"), isOn: Binding(get: { showsObjects }, set: { showObjects = $0 }))
@@ -119,14 +119,14 @@ struct StarTrailsView: View {
         guard let timing = analysis.timing else { return photos }
         return L10n.tr("\(photos), \(NightSkyFormat.duration(timing.span))")
     }
-    /// The photo whose sky One Photo keeps: the chosen one, or the middle included one.
+    /// The base: the photo whose sky One Photo keeps and Deghost paints from, the chosen one or the middle included one.
     private var skyPhoto: Int? {
         guard let analysis = model.analysis else { return nil }
         let included = analysis.frames.map(\.index).filter { !model.settings.excluded.contains($0) }
         return model.settings.skyPhoto.flatMap { included.contains($0) ? $0 : nil } ?? (included.isEmpty ? nil : included[included.count / 2])
     }
     private func canToggle(_ frame: NightSkyFrameInfo) -> Bool {
-        !(model.settings.sky == .onePhoto && frame.index == skyPhoto)
+        frame.index != skyPhoto
             && (model.settings.excluded.contains(frame.index) || (model.analysis?.frames.count ?? 0) - model.settings.excluded.count > 2)
     }
     private func toggle(_ index: Int) {
@@ -246,7 +246,7 @@ struct NightSkyDenoiseView: View {
         ToolbarDivider()
         NightSkyEdgeControls(settings: $model.settings, showSky: $model.showSky)
         ToolbarDivider()
-        NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter, photo: L10n.tr("the base photo"))
+        NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter)
         NightSkyHistoryButtons(history: model.history)
         ToolbarDivider()
         Toggle(L10n.tr("Show Base"), isOn: $showReference).help(L10n.tr("Shows the base photo alone, to compare"))
@@ -334,8 +334,6 @@ struct MeteorShowerView: View {
     }
 
     @ViewBuilder private var toolbar: some View {
-        FormSegments(title: L10n.tr("Meteors"), selection: $model.settings.asCaptured, options: [false, true], label: { $0 ? L10n.tr("As Captured") : L10n.tr("On Base Sky") }).labelsHidden().fixedSize()
-            .help(L10n.tr("On Base Sky moves each meteor with the stars to where the sky stood in the base photo, so the shower radiates as it would have at that moment. As Captured keeps each meteor where the camera recorded it; over a long night the stars it crossed have moved on, and the radiant smears."))
         Text(L10n.tr("Sky Noise")).foregroundStyle(.secondary)
         FormSelect(L10n.tr("Sky Noise"), selection: $model.settings.skyPhotos, valueLabel: model.settings.skyPhotos == 1 ? L10n.tr("Base Photo Only") : L10n.tr("Average \(model.settings.skyPhotos) Photos")) {
             Text(L10n.tr("Base Photo Only")).tag(1)
@@ -348,7 +346,7 @@ struct MeteorShowerView: View {
         ToolbarDivider()
         NightSkyEdgeControls(settings: $model.settings, showSky: $model.showSky)
         ToolbarDivider()
-        NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter, photo: L10n.tr("the base photo"))
+        NightSkyPhotoBrushes(brush: $model.brush, settings: $model.settings, diameter: $model.brushDiameter)
         NightSkyHistoryButtons(history: model.history)
         ToolbarDivider()
         Toggle(L10n.tr("Outlines"), isOn: $showOutlines)

@@ -94,6 +94,14 @@ serves every photo; all other masks derive from it and the sky corrections. A ca
 Timelapse, and a tracking mount needs no alignment, so plain stacking covers it. Supporting a tracking mount whose
 ground turns on purpose would add a ground transform per photo, the inverse of the sky's rotation, not a mask per photo.
 
+Analysis finds hot pixels first, from the first, middle and last photos at full size, before the sequence holds anything:
+the full-size decode (about 2 GB at 42 MP) no longer adds to what the sequence keeps. Hot pixels only repair results.
+A Star Trails video or Live Photo is stacked at its largest frame's size rather than the photo's, each photo decoded at
+that size, unless the frame is as large as the photo; the brightest trail pixels keep 97–99 % of their light against a
+full-size stack shrunk (42 MP to 4K or 1080p). Each frame is finished in the GPU buffer it was composed in, and the
+ground it is composed over is kept in a mapped file, so no full-size copy is made. On an M1 iPad Pro a 4K video of 42 MP
+photos went from 5.2 to 2.0 GB, a 1080p one from 4.9 to 1.4 GB.
+
 Meteor Shower restores source pixels after subtracting the local source-minus-composite sky difference. Robust RGB
 profiles measured outside both sides of each line's footprint follow the glow along and across it, excluding other
 selected lines. Preview, CPU and Metal export share the preview-sized estimate; missing samples interpolate from

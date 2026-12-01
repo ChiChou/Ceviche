@@ -91,6 +91,9 @@ final class NightSkyAnalyzer: @unchecked Sendable {
     nonisolated(unsafe) static var skyOverride: ((Int, Int) -> [Float])?
     /// Tests turn the analysis kernels off to compare them with the CPU reference.
     nonisolated(unsafe) static var analyzesOnGPU = true
+    /// A star trail movie is stacked at its frame's size rather than the photo's; false stacks at full size and shrinks
+    /// each frame, for comparing the two.
+    nonisolated(unsafe) static var animatesAtFrameSize = true
 
     init(urls: [URL], space: Space) throws {
         guard urls.count >= 2 else { throw PanoramaError.message(L10n.tr("Choose at least two photos of the night sky.")) }
@@ -108,19 +111,23 @@ final class NightSkyAnalyzer: @unchecked Sendable {
     // MARK: Analysis
 
     func analyze(progress: @escaping @Sendable (Double, String) -> Void) throws {
-        // The sequence first, in a function of its own, so its decodes, planes and GPU maps are let go before the
-        // hot-pixel search decodes three photos at full size.
-        try analyzeSequence(progress: progress)
-        // Hot pixels don't depend on the sky: analyzing again with another correction keeps them.
+        try readSequence(progress: progress)
+        // Hot pixels before the sequence, while nothing of it is held: the search decodes three photos at full size
+        // (about 2 GB at 42 MP), which on top of what the sequence keeps until it ends was the analysis's peak. They only
+        // repair the result, and don't depend on the sky: analyzing again with another correction keeps them.
         if !hotPixelsFound {
-            progress(0.94, L10n.tr("Finding hot pixels…"))
-            hotPixels = try autoreleasepool { try findHotPixels { progress(0.94 + 0.02 * Double($0), L10n.tr("Finding hot pixels…")) } }
+            progress(0.005, L10n.tr("Finding hot pixels…"))
+            hotPixels = try autoreleasepool { try findHotPixels { progress(0.005 + 0.002 * Double($0), L10n.tr("Finding hot pixels…")) } }
             hotPixelsFound = true
         }
+        // The sequence in a function of its own, so its decodes, planes and GPU maps are let go when it returns.
+        try analyzeSequence(progress: progress)
         progress(1, "")
     }
 
-    private func analyzeSequence(progress: @escaping @Sendable (Double, String) -> Void) throws {
+    /// The photos' metadata, in capture order, and what follows from it alone: the anchor, white balance, gains and
+    /// weights.
+    private func readSequence(progress: @escaping @Sendable (Double, String) -> Void) throws {
         progress(0, L10n.tr("Reading photos…"))
         var read = [NightSkyFrameMetadata?](repeating: nil, count: urls.count)
         var failure: Error?
@@ -157,7 +164,10 @@ final class NightSkyAnalyzer: @unchecked Sendable {
         gains = stops.allSatisfy({ $0 != nil }) ? stops.map { Float(exp2(stops[anchor]! - $0!)) } : Array(repeating: 1, count: count)
         let lights = frames.map(\.light)
         weights = lights.allSatisfy({ $0 != nil }) ? lights.map { Float($0! / lights[anchor]!) } : Array(repeating: 1, count: count)
+    }
 
+    private func analyzeSequence(progress: @escaping @Sendable (Double, String) -> Void) throws {
+        let frames = metadata, count = frames.count, lock = NSLock()
         progress(0.01, L10n.tr("Finding the sky…"))
         let (anchorImage, anchorRGBA) = try developAnalysis(anchor)
         analysisWidth = Int(anchorImage.extent.width.rounded(.down)); analysisHeight = Int(anchorImage.extent.height.rounded(.down))

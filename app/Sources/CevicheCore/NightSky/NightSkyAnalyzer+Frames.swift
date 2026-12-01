@@ -75,9 +75,14 @@ extension NightSkyAnalyzer {
     /// the median of the ring around them. Where the result shows warped sky there, nothing stands out and nothing changes.
     func repairHotPixels(_ raster: inout PanoramaRaster) {
         let w = raster.width, h = raster.height
+        raster.rgba.withUnsafeMutableBufferPointer { repairHotPixels($0, width: w, height: h) }
+    }
+
+    /// The same on RGBA pixels held elsewhere (a GPU buffer the result was composed in), top row first.
+    func repairHotPixels(_ rgba: UnsafeMutableBufferPointer<Float>, width w: Int, height h: Int) {
         guard !hotPixels.isEmpty, w == width, h == height else { return }
         let ring = [(-2, -2), (-1, -2), (0, -2), (1, -2), (2, -2), (-2, 2), (-1, 2), (0, 2), (1, 2), (2, 2), (-2, -1), (-2, 0), (-2, 1), (2, -1), (2, 0), (2, 1)]
-        raster.rgba.withUnsafeMutableBufferPointer { rgba in
+        do {
             func l(_ i: Int) -> Float { 0.2126 * rgba[4 * i] + 0.7152 * rgba[4 * i + 1] + 0.0722 * rgba[4 * i + 2] }
             for i in hotPixels {
                 let x = i % w, y = i / w

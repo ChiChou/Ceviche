@@ -121,7 +121,7 @@ extension NightSkyAnalyzer {
                     let selected = plan.restore.indices.filter { plan.restore[$0].frame == i }
                     let lines = selected.map { plan.restore[$0] }
                     try gpu.restore(image, lines: lines, regions: lines.map { restoreRegion($0, plan: plan) }, into: sums, maps: maps, context: mergeContext, gain: gains[i],
-                                    alignment: i == anchor || plan.restoreAsCaptured ? nil : alignments[i], base: plan.restoreAsCaptured ? nil : baseAlignment,
+                                    alignment: i == anchor ? nil : alignments[i], base: baseAlignment,
                                     analysis: (analysisWidth, analysisHeight), backgrounds: selected.map { backgrounds[$0] })
                 }
                 lap("restore")
@@ -181,8 +181,8 @@ extension NightSkyAnalyzer {
                         let frame = try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: nil, whiteBalance: whiteBalance, context: context)
                         for (line, background) in zip(plan.restore, backgrounds) where line.frame == i {
                             guard let background else { continue }
-                            restore(frame, line: line, region: restoreRegion(line, plan: plan), base: plan.restoreAsCaptured ? nil : baseAlignment,
-                                    alignment: line.frame == anchor || plan.restoreAsCaptured ? nil : alignments[line.frame], background: background,
+                            restore(frame, line: line, region: restoreRegion(line, plan: plan), base: baseAlignment,
+                                    alignment: line.frame == anchor ? nil : alignments[line.frame], background: background,
                                     clean: clean, out: &out, score: &score)
                         }
                     }
@@ -211,7 +211,13 @@ extension NightSkyAnalyzer {
     func trailAnimation(_ plan: Plan, glow: Float? = nil, fading: (lines: [NightSkyLine], fade: StarTrailsMeteorFade)? = nil, longEdge: Int? = nil,
                         lastLongEdge: Int? = nil, frames wanted: (Int) -> Bool = { _ in true },
                         progress: (String) -> Void = { _ in }, frame: (Int, PanoramaRaster) async throws -> Void) async throws {
-        let w = width, h = height
+        // Stacked at the movie's largest frame rather than the photo's size, when that is smaller (anything short of a
+        // frame as large as the photo): each photo decodes at that size and every buffer is that size.
+        let full = max(width, height), largest = max(longEdge ?? full, lastLongEdge ?? 0)
+        let work: Int? = Self.animatesAtFrameSize && largest < full ? largest : nil
+        let size = try developedForGPU(plan.base, longEdge: work).extent
+        let w = work == nil ? width : Int(size.width.rounded(.down)), h = work == nil ? height : Int(size.height.rounded(.down))
+        let shrink = Double(w) / Double(width)
         guard Double(w) * Double(h) * 80 < MemoryBudget.bytes else {
             throw PanoramaError.message(L10n.tr("Not enough memory to stack \(w) × \(h) photos."))
         }
@@ -220,6 +226,7 @@ extension NightSkyAnalyzer {
         guard let sums = gpu.sums(width: w, height: h, sky: false, peak: true) else {
             throw PanoramaError.message(L10n.tr("The GPU couldn’t stack these photos."))
         }
+        sums.backgroundRadius = Int((Self.backgroundRadius * shrink).rounded())
         let maps = try gpu.maps(probability: skyProbability, valid: skyValid)
         let base = plan.base == anchor ? nil : alignments[plan.base]
         if plan.peakOverPhoto != nil || !plan.regions.isEmpty {
@@ -234,11 +241,16 @@ extension NightSkyAnalyzer {
             progress(L10n.tr("Developing \(metadata[c.index].filename) (\(done + 1) of \(fixed.count))"))
             c.peak = false; c.detail = false; c.gap = nil
             try autoreleasepool {
-                try gpu.accumulate(developedForGPU(c.index), into: sums, maps: maps, context: mergeContext,
+                try gpu.accumulate(developedForGPU(c.index, longEdge: work), into: sums, maps: maps, context: mergeContext,
                                    contribution: c, base: base, analysis: (analysisWidth, analysisHeight))
             }
         }
-        let ground = Data(bytes: sums.ground.contents(), count: sums.ground.length)
+        // The ground as stacked, put back before each frame is composed over it: in a mapped file, as the sums are, so a
+        // full-size copy (0.7 GB at 42 MP) doesn't count against the app.
+        guard let ground = MappedBuffer.large(device, length: sums.ground.length) else {
+            throw PanoramaError.message(L10n.tr("Not enough memory to stack \(w) × \(h) photos."))
+        }
+        memcpy(ground.contents(), sums.ground.contents(), sums.ground.length)
         let finish = AnimationFrameFinish(self, longEdge: longEdge, glow: glow)
         // The last frame can be larger, for a still that ends the movie; glow is measured in proportion, so it looks the same.
         let lastFinish = lastLongEdge.map { AnimationFrameFinish(self, longEdge: $0, glow: glow) } ?? finish
@@ -259,14 +271,14 @@ extension NightSkyAnalyzer {
             var c = original
             c.ground = false; c.isSkyPhoto = false; c.gap = nil
             try autoreleasepool {
-                try gpu.accumulate(developedForGPU(c.index), into: sums, maps: maps, context: mergeContext,
+                try gpu.accumulate(developedForGPU(c.index, longEdge: work), into: sums, maps: maps, context: mergeContext,
                                    contribution: c, base: base, analysis: (analysisWidth, analysisHeight))
             }
             // Composing lets the texture go; keep it for the gap after this photo.
             previous = (original, sums.texture)
             if let fading {
                 for line in fading.lines where line.frame == c.index {
-                    if let light = try meteorLight(line, plan: plan, gain: c.gain) { meteors.append((index, light)) }
+                    if let light = try meteorLight(line, plan: plan, gain: c.gain) { meteors.append((index, shrink < 1 ? light.shrunk(by: shrink) : light)) }
                 }
                 meteors.removeAll { index - $0.start >= fading.fade.length }
             }
@@ -275,18 +287,21 @@ extension NightSkyAnalyzer {
             // drains the Metal and Core Image objects each frame autoreleases, and a few hundred frames of them
             // reached an iPad's memory limit.
             let raster = try autoreleasepool { () -> PanoramaRaster in
-                ground.withUnsafeBytes { bytes in _ = memcpy(sums.ground.contents(), bytes.baseAddress!, bytes.count) }
+                memcpy(sums.ground.contents(), ground.contents(), sums.ground.length)
                 try gpu.compose(sums, maps: maps, analysis: (analysisWidth, analysisHeight), minimumSkyWeight: 0, keepClean: false)
                 if !plan.regions.isEmpty {
                     try gpu.applyRegions(sums, map: Self.regionMap(plan.regions, width: analysisWidth, height: analysisHeight), analysis: (analysisWidth, analysisHeight))
                 }
-                var raster = try gpu.output(sums)
-                repairHotPixels(&raster)
+                // Finished where it was composed, the ground's buffer, which the next frame overwrites: hot pixels repaired
+                // and fading meteors added at full size, then shrunk and glowed from there, with no full-size copy.
+                let count = w * h * 4
+                let pixels = UnsafeMutableBufferPointer(start: sums.ground.contents().bindMemory(to: Float.self, capacity: count), count: count)
+                repairHotPixels(pixels, width: w, height: h)
                 if let fading {
-                    for meteor in meteors { meteor.light.add(to: &raster, strength: fading.fade.strength(age: index - meteor.start)) }
+                    for meteor in meteors { meteor.light.add(to: pixels, width: w, height: h, strength: fading.fade.strength(age: index - meteor.start)) }
                 }
-                try (index == peaks.count - 1 ? lastFinish : finish)?.apply(to: &raster)
-                return raster
+                if let finish = index == peaks.count - 1 ? lastFinish : finish { return try finish.finished(UnsafeBufferPointer(pixels), width: w, height: h) }
+                return try gpu.output(sums)
             }
             try await frame(index, raster)
         }
@@ -297,12 +312,29 @@ extension NightSkyAnalyzer {
     struct MeteorLight {
         let x0: Int, y0: Int, width: Int, height: Int
         let rgb: [Float]
+        /// The same light at `scale` of its size, each pixel the mean of what falls in it: for a stack smaller than the
+        /// photo.
+        func shrunk(by scale: Double) -> MeteorLight {
+            let nx0 = Int((Double(x0) * scale).rounded(.down)), ny0 = Int((Double(y0) * scale).rounded(.down))
+            let nw = max(1, Int((Double(x0 + width) * scale).rounded(.up)) - nx0), nh = max(1, Int((Double(y0 + height) * scale).rounded(.up)) - ny0)
+            var out = [Float](repeating: 0, count: nw * nh * 3)
+            let area = Float(scale * scale)
+            for y in 0..<height { for x in 0..<width {
+                let tx = min(nw - 1, Int((Double(x0 + x) * scale).rounded(.down)) - nx0), ty = min(nh - 1, Int((Double(y0 + y) * scale).rounded(.down)) - ny0)
+                for c in 0..<3 { out[(ty * nw + tx) * 3 + c] += rgb[(y * width + x) * 3 + c] * area }
+            }}
+            return MeteorLight(x0: nx0, y0: ny0, width: nw, height: nh, rgb: out)
+        }
         func add(to raster: inout PanoramaRaster, strength: Float) {
+            let w = raster.width, h = raster.height
+            raster.rgba.withUnsafeMutableBufferPointer { add(to: $0, width: w, height: h, strength: strength) }
+        }
+        /// The same on RGBA pixels held elsewhere, `w` × `h`, top row first.
+        func add(to rgba: UnsafeMutableBufferPointer<Float>, width w: Int, height h: Int, strength: Float) {
             guard strength > 0 else { return }
-            let w = raster.width
-            for y in 0..<height where y0 + y < raster.height { for x in 0..<width where x0 + x < w {
+            for y in 0..<height where y0 + y < h { for x in 0..<width where x0 + x < w {
                 let p = ((y0 + y) * w + x0 + x) * 4, q = (y * width + x) * 3
-                for c in 0..<3 { raster.rgba[p + c] += rgb[q + c] * strength }
+                for c in 0..<3 { rgba[p + c] += rgb[q + c] * strength }
             }}
         }
     }
@@ -341,9 +373,9 @@ extension NightSkyAnalyzer {
     /// texture. Processed photos are developed into memory first: rendered straight into a Metal texture, Core Image gets
     /// the lower tiles of a large float TIFF wrong (rows past the middle of a 22-megapixel one came out darker), while
     /// rendering the same image to memory is right.
-    func developedForGPU(_ i: Int) throws -> CIImage {
-        if metadata[i].base.isRAW { return try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: nil, whiteBalance: whiteBalance) }
-        let frame = try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: nil, whiteBalance: whiteBalance, context: context)
+    func developedForGPU(_ i: Int, longEdge: Int? = nil) throws -> CIImage {
+        if metadata[i].base.isRAW { return try HDRMergeDecoder.developedImage(urls[i], metadata: metadata[i].base, longEdge: longEdge, whiteBalance: whiteBalance) }
+        let frame = try HDRMergeDecoder.decode(urls[i], metadata: metadata[i].base, longEdge: longEdge, whiteBalance: whiteBalance, context: context)
         let data = frame.pixels.withUnsafeBytes { Data($0) }
         return CIImage(bitmapData: data, bytesPerRow: frame.width * 16, size: CGSize(width: frame.width, height: frame.height), format: .RGBAf, colorSpace: PanoramaDecoder.space)
     }
@@ -363,7 +395,7 @@ extension NightSkyAnalyzer {
     /// Full-size pixels around a line where the plan restores it: x0, y0, x1, y1 inclusive.
     func restoreRegion(_ line: NightSkyLine, plan: Plan) -> (Int, Int, Int, Int) {
         let s = scale
-        let ends = [line.start, line.end].map { ((plan.restoreAsCaptured ? $0 : pointOnBase($0, base: plan.base)) + 0.5) * s - 0.5 }
+        let ends = [line.start, line.end].map { (pointOnBase($0, base: plan.base) + 0.5) * s - 0.5 }
         let margin = (line.radius + 3) * s
         return (max(0, Int(min(ends[0].x, ends[1].x) - margin)), max(0, Int(min(ends[0].y, ends[1].y) - margin)),
                 min(width - 1, Int(max(ends[0].x, ends[1].x) + margin)), min(height - 1, Int(max(ends[0].y, ends[1].y) + margin)))
@@ -516,6 +548,23 @@ struct AnimationFrameFinish {
 
     func apply(to raster: inout PanoramaRaster) throws {
         if raster.width != width || raster.height != height { raster = try resized(raster) }
+        try glow(&raster)
+    }
+
+    /// A frame finished from full-size RGBA pixels read in place (a GPU buffer), `w` × `h`, top row first: shrunk to the
+    /// frame's size, then glowed. Only the frame's own size is copied.
+    func finished(_ rgba: UnsafeBufferPointer<Float>, width w: Int, height h: Int) throws -> PanoramaRaster {
+        var raster: PanoramaRaster
+        if w != width || h != height {
+            raster = PanoramaRaster(width: width, height: height, rgba: try resized(UnsafeRawBufferPointer(rgba), w, h))
+        } else {
+            raster = PanoramaRaster(width: w, height: h, rgba: Array(rgba))
+        }
+        try glow(&raster)
+        return raster
+    }
+
+    private func glow(_ raster: inout PanoramaRaster) throws {
         guard !sky.isEmpty else { return }
         let w = raster.width, h = raster.height, count = w * h
         // The local sky, then what stands well above it in the sky alone, then that blurred into a halo.
@@ -544,24 +593,31 @@ struct AnimationFrameFinish {
     }
 
     private func resized(_ raster: PanoramaRaster) throws -> PanoramaRaster {
-        let scale = Double(height) / Double(raster.height), aspect = Double(width) / Double(raster.width) / scale
-        let rgba = try render(raster.rgba, raster.width, raster.height, to: (width, height)) {
+        let rgba = try raster.rgba.withUnsafeBytes { try resized($0, raster.width, raster.height) }
+        return PanoramaRaster(width: width, height: height, rgba: rgba)
+    }
+
+    /// RGBA pixels `w` × `h`, read in place, shrunk to the frame's size.
+    private func resized(_ bytes: UnsafeRawBufferPointer, _ w: Int, _ h: Int) throws -> [Float] {
+        let scale = Double(height) / Double(h), aspect = Double(width) / Double(w) / scale
+        return try render(bytes, w, h, to: (width, height)) {
             $0.clampedToExtent().applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: scale, kCIInputAspectRatioKey: aspect])
         }
-        return PanoramaRaster(width: width, height: height, rgba: rgba)
     }
 
     /// `rgba` (`w` × `h`, top row first) through `filter`, rendered at `size`. The pixels are read in place.
     private func render(_ rgba: [Float], _ w: Int, _ h: Int, to size: (Int, Int), filter: (CIImage) -> CIImage) throws -> [Float] {
+        try rgba.withUnsafeBytes { try render($0, w, h, to: size, filter: filter) }
+    }
+
+    private func render(_ bytes: UnsafeRawBufferPointer, _ w: Int, _ h: Int, to size: (Int, Int), filter: (CIImage) -> CIImage) throws -> [Float] {
         let bounds = CGRect(x: 0, y: 0, width: size.0, height: size.1)
         var out = [Float](repeating: 0, count: size.0 * size.1 * 4)
-        try rgba.withUnsafeBytes { bytes in
-            let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes.baseAddress!), count: bytes.count, deallocator: .none)
-            let image = filter(CIImage(bitmapData: data, bytesPerRow: w * 16, size: CGSize(width: w, height: h), format: .RGBAf, colorSpace: nil))
-            try out.withUnsafeMutableBytes { target in
-                context.render(image.cropped(to: bounds), toBitmap: target.baseAddress!, rowBytes: size.0 * 16, bounds: bounds, format: .RGBAf, colorSpace: nil)
-                if Task.isCancelled { throw CancellationError() }
-            }
+        let data = Data(bytesNoCopy: UnsafeMutableRawPointer(mutating: bytes.baseAddress!), count: bytes.count, deallocator: .none)
+        let image = filter(CIImage(bitmapData: data, bytesPerRow: w * 16, size: CGSize(width: w, height: h), format: .RGBAf, colorSpace: nil))
+        try out.withUnsafeMutableBytes { target in
+            context.render(image.cropped(to: bounds), toBitmap: target.baseAddress!, rowBytes: size.0 * 16, bounds: bounds, format: .RGBAf, colorSpace: nil)
+            if Task.isCancelled { throw CancellationError() }
         }
         return out
     }
