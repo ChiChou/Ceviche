@@ -1,4 +1,41 @@
 {
+  "int8": {
+    "BlemishDetector": {
+      "bytes": 18084217,
+      "file": "BlemishDetector-INT8.aar",
+      "sha256": "1f29a78c7ecc3e6a26b0e05b9228301570805f238aaa1e496038e36a772cfc00"
+    },
+    "DepthAnythingV2SmallF16": {
+      "bytes": 25318847,
+      "file": "DepthAnythingV2SmallF16-INT8.aar",
+      "sha256": "6e72cda9015e3b660b03a7af940a1dbbe2b8eb475633095d8e6dd22e383b33b3"
+    },
+    "FaceMesh": {
+      "bytes": 1515148,
+      "file": "FaceMesh-INT8.aar",
+      "sha256": "26eac9ca517004101912c882680ad3877ad0934da23e729f3b9562791f9d9b28"
+    },
+    "NAFNetSIDD32": {
+      "bytes": 30162649,
+      "file": "NAFNetSIDD32-INT8.aar",
+      "sha256": "6d07ce7f401dc35b3d2f843a582dccd109bd0d1228bb48106a400a0c14fbf474"
+    },
+    "PeopleParts": {
+      "bytes": 4330101,
+      "file": "PeopleParts-INT8.aar",
+      "sha256": "f2348554f06db4df80d2a5a81fc4e2a056dbb13118c59838a8baea4ddee80f14"
+    },
+    "SkinTone": {
+      "bytes": 13455504,
+      "file": "SkinTone-INT8.aar",
+      "sha256": "3032648f3c83381d86ec75132a96a7912e26870aac26074df959765479268f60"
+    },
+    "SkySegmentation": {
+      "bytes": 44121293,
+      "file": "SkySegmentation-INT8.aar",
+      "sha256": "d0e5d43ed1e0bbde1d8899de4c8606eee20a1e43eaf1ea248ec03977e0e7fa03"
+    }
+  },
   "models": {
     "BigLaMa": {
       "bytes": 104557652,
@@ -36,9 +73,9 @@
       "sha256": "c6c8eb99952211ade4e35e6b7bce9ec34976e8a1799b89d28def4025df9fdcf5"
     },
     "SFace": {
-      "bytes": 19356621,
+      "bytes": 10396630,
       "file": "SFace.aar",
-      "sha256": "56cd1dbcbb8866e359b7eae87f73c1ddaf14280cb8f4d6d2948a42b50b9cb1db"
+      "sha256": "59e876a18bd1112d831fa305267fdb0388550c788367ae004aa708acc3799459"
     },
     "SkinTone": {
       "bytes": 26825970,
@@ -52,5 +89,5 @@
     }
   },
   "repository": "ChiChou/Ceviche",
-  "tag": "models-v1"
+  "tag": "models-v2"
 }
