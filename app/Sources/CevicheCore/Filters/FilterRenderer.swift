@@ -35,7 +35,7 @@ enum FilterRenderer {
             case .polarizer: image = try polarizer(image, filter: filter, photo: photo, context: context)
             case .denoise: image = try rendered(NAFNetDenoiseKernel.denoised(image, amount: filter.amount, run: denoise), context: context)
             case .bokeh: image = bokeh(image, filter: filter)
-            case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .fadedPrint, .border, .outputSharpen, .dust: break
+            case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .fadedPrint, .disposable, .worn, .border, .outputSharpen, .dust: break
             }
         }
         return image
@@ -70,6 +70,8 @@ enum FilterRenderer {
             case .bleachBypass: image = bleachBypass(image, filter: filter)
             case .crossProcess: image = crossProcess(image, filter: filter)
             case .fadedPrint: image = fadedPrint(image, filter: filter)
+            case .disposable: image = disposable(image, filter: filter)
+            case .worn: image = worn(image, filter: filter)
             case .fog: image = fog(image, filter: filter)
             case .reflector: image = reflector(image, filter: filter)
             case .lightLeak: image = lightLeak(image, filter: filter)

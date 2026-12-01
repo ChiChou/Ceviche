@@ -358,6 +358,33 @@ final class CreativeFilterTests: XCTestCase {
         XCTAssertNotEqual(greens(printed), greens(plain), "the edge print is on the film")
     }
 
+    /// Disposable Flash: what is near keeps its light and the background falls away, the corners darker than the
+    /// middle; Worn Print takes the folds and corners to the paper and leaves the middle of each quarter alone.
+    func testSnapshotFiltersFlashAndWear() throws {
+        // A bright subject in the middle of a dim scene.
+        let scene = picture(300, 200) { x, y in abs(x - 150) < 40 && abs(y - 100) < 40 ? 0.5 : 0.05 }
+        let flashed = greens(FilterRenderer.disposable(scene, filter: CreativeFilter(.disposable, ["grain": 0])))
+        let before = greens(scene)
+        let at = { (x: Int, y: Int) in y * 300 + x }
+        XCTAssertLessThan(flashed[at(20, 20)], before[at(20, 20)] * 0.5, "the background falls away")
+        XCTAssertGreaterThan(flashed[at(150, 100)], before[at(150, 100)] * 0.6, "what the flash reached keeps its light")
+        XCTAssertTrue(flashed.allSatisfy(\.isFinite))
+        let grainy = greens(FilterRenderer.disposable(picture(300, 200) { _, _ in 0.18 }, filter: CreativeFilter(.disposable, ["flash": 0])))
+        XCTAssertGreaterThan(Set(grainy.map { Int($0 * 1000) }).count, 20, "grain")
+
+        let grey = picture(300, 200) { _, _ in 0.1 }
+        var worn = CreativeFilter(.worn, amount: 100, ["folds": 2, "wear": 100])
+        let marked = greens(FilterRenderer.worn(grey, filter: worn))
+        XCTAssertGreaterThan(marked[at(0, 0)], 0.5, "the corner worn to paper")
+        XCTAssertGreaterThan(marked.max()!, 0.3); XCTAssertEqual(marked[at(75, 50)], 0.1, accuracy: 0.01, "the middle of a quarter untouched")
+        worn["variation"] = 1
+        XCTAssertNotEqual(marked, greens(FilterRenderer.worn(grey, filter: worn)), "a variation moves the folds")
+
+        let nostalgia = try XCTUnwrap(CreativeFilterRecipe.builtIn.first { $0.name == L10n.tr("Nostalgia") })
+        XCTAssertNoThrow(try nostalgia.stack.validated())
+        XCTAssertEqual(nostalgia.stack.applied.map(\.kind), [.timestamp, .dust, .fadedPrint, .worn])
+    }
+
     /// The contrast filters stay finite on a hard picture: pure black, colours outside the gamut (a negative
     /// channel), and highlights far above white, one after another as a chain runs them.
     func testContrastFiltersStayFiniteOnAHardPicture() throws {

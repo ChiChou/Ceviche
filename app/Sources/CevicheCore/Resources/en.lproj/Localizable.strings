@@ -658,6 +658,7 @@
 "Capture metadata could not be encoded." = "Capture metadata could not be encoded.";
 "Captured" = "Captured";
 "Carrier Print" = "Carrier Print";
+"Cast" = "Cast";
 "Catalog" = "Catalog";
 "Catalog Deleted on Another Mac" = "Catalog Deleted on Another Mac";
 "Catalog Info" = "Catalog Info";
@@ -1046,6 +1047,7 @@
 "Dismiss" = "Dismiss";
 "Display P3" = "Display P3";
 "Display P3 + HDR gain map" = "Display P3 + HDR gain map";
+"Disposable Flash" = "Disposable Flash";
 "Distance from the edges, as a share of the photo's short edge" = "Distance from the edges, as a share of the photo's short edge";
 "Distortion" = "Distortion";
 "Distortion and vignetting correction from the RAW decoder" = "Distortion and vignetting correction from the RAW decoder";
@@ -1358,6 +1360,7 @@
 "Folders" = "Folders";
 "Folders can only be created inside the library." = "Folders can only be created inside the library.";
 "Folder…" = "Folder…";
+"Folds" = "Folds";
 "Follow Capture Time" = "Follow Capture Time";
 "Follow Capture Time places each photo by when it was taken, so bursts keep the series’ pace and pauses are filled; the video can then have more or fewer frames than photos" = "Follow Capture Time places each photo by when it was taken, so bursts keep the series’ pace and pauses are filled; the video can then have more or fewer frames than photos";
 "Font" = "Font";
@@ -1449,6 +1452,7 @@
 "Hair over eyes" = "Hair over eyes";
 "Hairs" = "Hairs";
 "Halation" = "Halation";
+"Half" = "Half";
 "Half frame" = "Half frame";
 "Halo" = "Halo";
 "Hand" = "Hand";
@@ -2113,6 +2117,7 @@
 "None found" = "None found";
 "Normal" = "Normal";
 "Nose width" = "Nose width";
+"Nostalgia" = "Nostalgia";
 "Not a .cube lookup table." = "Not a .cube lookup table.";
 "Not a DNG camera profile." = "Not a DNG camera profile.";
 "Not allowed" = "Not allowed";
@@ -2383,6 +2388,7 @@
 "Put the other faces into this photo" = "Put the other faces into this photo";
 "Put the photo back in the library (⌘⌫)" = "Put the photo back in the library (⌘⌫)";
 "Quality" = "Quality";
+"Quarters" = "Quarters";
 "Queued for analysis" = "Queued for analysis";
 "QuickTime (.mov)" = "QuickTime (.mov)";
 "RAW" = "RAW";
@@ -3299,6 +3305,7 @@
 "Watermark text" = "Watermark text";
 "Watermarks" = "Watermarks";
 "Waveform" = "Waveform";
+"Wear" = "Wear";
 "WebP stores 8-bit SDR pixels, with optional transparency. Lossless preserves those rendered pixels, not the original RAW precision." = "WebP stores 8-bit SDR pixels, with optional transparency. Lossless preserves those rendered pixels, not the original RAW precision.";
 "WebP supports at most 16,383 pixels on either edge. Choose a smaller export size." = "WebP supports at most 16,383 pixels on either edge. Choose a smaller export size.";
 "Website" = "Website";
@@ -3327,6 +3334,7 @@
 "Working" = "Working";
 "Working precision" = "Working precision";
 "Worn Film" = "Worn Film";
+"Worn Print" = "Worn Print";
 "Would show: %1$@" = "Would show: %1$@";
 "Writing %1$@" = "Writing %1$@";
 "Writing %1$@ %2$@" = "Writing %1$@ %2$@";

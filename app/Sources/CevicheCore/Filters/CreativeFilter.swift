@@ -3,13 +3,13 @@ import Foundation
 /// The photographic filters the Filters dialog applies on the way out. Scene filters work on the developed photo's
 /// light, as a filter on the lens would; print filters work on the picture at its output size.
 public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identifiable {
-    case glow, diffusion, bloom, polarizer, denoise, bokeh, proContrast, tonalContrast, detailExtractor, bleachBypass, crossProcess, center, fog, reflector, lightLeak, dust, border, outputSharpen, timestamp, fadedPrint
+    case glow, diffusion, bloom, polarizer, denoise, bokeh, proContrast, tonalContrast, detailExtractor, bleachBypass, crossProcess, center, fog, reflector, lightLeak, dust, border, outputSharpen, timestamp, fadedPrint, disposable, worn
     public var id: String { rawValue }
     public enum Slot: Sendable { case scene, print }
     public var slot: Slot {
         switch self {
         case .glow, .diffusion, .bloom, .polarizer, .denoise, .bokeh: .scene
-        case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .fadedPrint, .border, .outputSharpen, .dust: .print
+        case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .fadedPrint, .disposable, .worn, .border, .outputSharpen, .dust: .print
         }
     }
     /// Where a filter goes when it is switched on: noise before anything spreads it, the sky before the veils over
@@ -17,14 +17,15 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
     /// the years over everything printed, sharpening last.
     public static let renderOrder: [CreativeFilterKind] = [.denoise, .polarizer, .bokeh, .diffusion, .bloom, .glow,
                                                            .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess,
-                                                           .fog, .reflector, .center, .lightLeak, .timestamp, .dust, .fadedPrint, .border, .outputSharpen]
+                                                           .disposable, .fog, .reflector, .center, .lightLeak, .timestamp, .dust, .fadedPrint, .worn,
+                                                           .border, .outputSharpen]
     /// The library's groups, by what a filter is for.
     public static var groups: [(title: String, kinds: [CreativeFilterKind])] {
         [(L10n.tr("Lens"), [.glow, .diffusion, .bloom, .bokeh, .polarizer, .denoise]),
          (L10n.tr("Contrast"), [.proContrast, .tonalContrast, .detailExtractor]),
          (L10n.tr("Color"), [.bleachBypass, .crossProcess, .fadedPrint]),
-         (L10n.tr("Light"), [.center, .fog, .reflector, .lightLeak]),
-         (L10n.tr("Finish"), [.timestamp, .dust, .border, .outputSharpen])]
+         (L10n.tr("Light"), [.center, .fog, .reflector, .lightLeak, .disposable]),
+         (L10n.tr("Finish"), [.timestamp, .dust, .worn, .border, .outputSharpen])]
     }
 
     public var title: String {
@@ -49,6 +50,8 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .outputSharpen: L10n.tr("Output Sharpening")
         case .timestamp: L10n.tr("Analog Timestamp")
         case .fadedPrint: L10n.tr("Faded Print")
+        case .disposable: L10n.tr("Disposable Flash")
+        case .worn: L10n.tr("Worn Print")
         }
     }
     public var symbol: String {
@@ -73,6 +76,8 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .outputSharpen: "triangle"
         case .timestamp: "calendar"
         case .fadedPrint: "hourglass"
+        case .disposable: "bolt"
+        case .worn: "wallet.pass"
         }
     }
     /// What Amount runs to, in percent, and where it starts.
@@ -98,7 +103,8 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         // Percent of the long side.
         case .border: 4
         case .detailExtractor: 25
-        case .polarizer, .proContrast, .tonalContrast, .center, .outputSharpen, .timestamp: 100
+        case .polarizer, .proContrast, .tonalContrast, .center, .outputSharpen, .timestamp, .disposable: 100
+        case .worn: 70
         }
     }
     /// What Amount is called on the row; a border's is its width.
@@ -175,6 +181,13 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
              .init("edge", L10n.tr("Edge Print"), 0...2, 1, choices: [L10n.tr("Frame", context: "film"), L10n.tr("Frame + Text", context: "film"), L10n.tr("Off")])]
         case .outputSharpen:
             [.init("medium", L10n.tr("For"), 0...2, 0, choices: [L10n.tr("Screen"), L10n.tr("Glossy"), L10n.tr("Matte")])]
+        case .disposable:
+            [.init("flash", L10n.tr("Flash"), 0...100, 60), .init("grain", L10n.tr("Grain"), 0...100, 50),
+             .init("tone", L10n.tr("Cast"), 0...2, 0, choices: [L10n.tr("Green"), L10n.tr("Neutral"), L10n.tr("Warm")])]
+        case .worn:
+            [.init("folds", L10n.tr("Folds"), 0...2, 1, choices: [L10n.tr("None"), L10n.tr("Half"), L10n.tr("Quarters")]),
+             .init("wear", L10n.tr("Wear"), 0...100, 40),
+             .init("variation", L10n.tr("Variation"), 0...3, 0, choices: ["1", "2", "3", "4"])]
         case .fadedPrint:
             [.init("storage", L10n.tr("Kept"), 0...1, 0, choices: [L10n.tr("In an Album"), L10n.tr("On Display")])]
         case .timestamp:
@@ -354,6 +367,10 @@ public struct CreativeFilterRecipe: Codable, Equatable, Sendable, Identifiable {
         .init(name: L10n.tr("Halation"), stack: .init([CreativeFilter(.glow, amount: 40, ["style": Double(Glow.Style.halation.rawValue), "size": 30, "threshold": 50])])),
         .init(name: L10n.tr("Clear Sky"), stack: .init([CreativeFilter(.polarizer)])),
         .init(name: L10n.tr("Detail"), stack: .init([CreativeFilter(.tonalContrast, amount: 100, ["highs": 20, "mids": 45, "shadows": 35, "radius": 30])])),
+        // A print from the family's old photos: the camera's date in its corner, twenty years of fading in
+        // the dark, the dust it was printed with and the wear of being looked at.
+        .init(name: L10n.tr("Nostalgia"), stack: .init([CreativeFilter(.timestamp), CreativeFilter(.dust, amount: 25, ["texture": 0]),
+                                                      CreativeFilter(.fadedPrint, amount: 20), CreativeFilter(.worn, amount: 60, ["folds": 0, "wear": 30])])),
         .init(name: L10n.tr("Dramatic"), stack: .init([CreativeFilter(.polarizer), CreativeFilter(.tonalContrast, amount: 100, ["highs": 40, "mids": 60, "shadows": 50, "radius": 60])])),
     ]
 }

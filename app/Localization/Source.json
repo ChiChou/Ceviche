@@ -2198,7 +2198,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:269",
       "Sources/CevicheMac/Tools/DenoiseDialog.swift:125",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:36"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:37"
     ]
   },
   {
@@ -2617,7 +2617,7 @@
       "Sources/CevicheMac/Culling/TidyPairsView.swift:277",
       "Sources/CevicheMac/Editor/EditClipboard.swift:127",
       "Sources/CevicheMac/Tools/NightSkyObjects.swift:91",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:157"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:163"
     ]
   },
   {
@@ -2711,7 +2711,7 @@
       "Sources/CevicheMac/Editor/GeometrySection.swift:200",
       "Sources/CevicheMac/Editor/LooksPanel.swift:359",
       "Sources/CevicheMac/Editor/MaskPanel.swift:130",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:109"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:115"
     ]
   },
   {
@@ -2737,7 +2737,7 @@
   {
     "key": "Analog Timestamp",
     "source": "\"Analog Timestamp\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:50"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:51"
   },
   {
     "key": "Analyze the photo again, for example after rotating it or changing lens correction",
@@ -2820,9 +2820,9 @@
       "Sources/CevicheMac/Export/WatermarkEditor.swift:72",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:406",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:464",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:121",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:131",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:150"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:127",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:137",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:156"
     ]
   },
   {
@@ -3089,7 +3089,7 @@
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:472",
       "Sources/CevicheCore/Adjustments/FilmSimulation.swift:143",
       "Sources/CevicheCore/Adjustments/Geometry.swift:62",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:130",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:136",
       "Sources/CevicheCore/IDPhoto/IDPhotoIssues.swift:12",
       "Sources/CevicheCore/Metadata/PhotoMetadata.swift:73"
     ]
@@ -3475,10 +3475,10 @@
   {
     "key": "Black",
     "source": "\"Black\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:169",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:169",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:174"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:180"
     ]
   },
   {
@@ -3528,7 +3528,7 @@
   {
     "key": "Bleach Bypass",
     "source": "\"Bleach Bypass\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:42"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:43"
   },
   {
     "key": "Bleach bypass",
@@ -3576,7 +3576,7 @@
   {
     "key": "Bloom",
     "source": "\"Bloom\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:34"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:35"
   },
   {
     "key": "Blue",
@@ -3644,7 +3644,7 @@
   {
     "key": "Bokeh",
     "source": "\"Bokeh\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:41"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:42"
   },
   {
     "key": "Bold",
@@ -3654,7 +3654,7 @@
   {
     "key": "Border",
     "source": "\"Border\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:143"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:149"
   },
   {
     "key": "Both",
@@ -3667,19 +3667,19 @@
     "context": "Sources/CevicheCore/Export/Watermark.swift:83",
     "uses": [
       "Sources/CevicheCore/Export/Watermark.swift:83",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:157",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:165"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:163",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:171"
     ]
   },
   {
     "key": "Bottom Left",
     "source": "\"Bottom Left\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:184"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:197"
   },
   {
     "key": "Bottom Right",
     "source": "\"Bottom Right\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:184"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:197"
   },
   {
     "key": "Bottom left",
@@ -3898,7 +3898,7 @@
   {
     "key": "Camera Tilt",
     "source": "\"Camera Tilt\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:129"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:135"
   },
   {
     "key": "Camera default",
@@ -4209,6 +4209,11 @@
     "context": "Sources/CevicheCore/Filters/BorderAsset.swift:29"
   },
   {
+    "key": "Cast",
+    "source": "\"Cast\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:186"
+  },
+  {
     "key": "Catalog",
     "source": "\"Catalog\"",
     "context": "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:40"
@@ -4282,7 +4287,7 @@
     "context": "Sources/CevicheCore/Export/Watermark.swift:81",
     "uses": [
       "Sources/CevicheCore/Export/Watermark.swift:81",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:143"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:149"
     ]
   },
   {
@@ -4769,7 +4774,7 @@
   {
     "key": "Clear Sky",
     "source": "\"Clear Sky\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:355"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:368"
   },
   {
     "key": "Clear the date",
@@ -5027,14 +5032,14 @@
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:7",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:18",
       "Sources/CevicheCore/Analysis/NegativeConverter.swift:11",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:25",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:183"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:26",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:196"
     ]
   },
   {
     "key": "Color Cast",
     "source": "\"Color Cast\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:137"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:143"
   },
   {
     "key": "Color Mixer",
@@ -5270,10 +5275,10 @@
     "uses": [
       "Sources/CevicheMac/Editor/EditorInspector.swift:72",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:76",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:24",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:137",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:140",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:153"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:25",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:143",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:146",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:159"
     ]
   },
   {
@@ -5333,9 +5338,9 @@
   {
     "key": "Cool",
     "source": "\"Cool\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:164",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:170",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:164",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:170",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:90"
     ]
   },
@@ -5538,7 +5543,7 @@
     "uses": [
       "Sources/CevicheMac/Export/WatermarkEditor.swift:81",
       "Sources/CevicheCore/Export/Watermark.swift:64",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:184"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:197"
     ]
   },
   {
@@ -5938,7 +5943,7 @@
   {
     "key": "Cover",
     "source": "\"Cover\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:157"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:163"
   },
   {
     "key": "Create",
@@ -6144,7 +6149,7 @@
   {
     "key": "Cross Processing",
     "source": "\"Cross Processing\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:43"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:44"
   },
   {
     "key": "Crown",
@@ -6216,7 +6221,7 @@
       "Sources/CevicheCore/Adjustments/Geometry.swift:19",
       "Sources/CevicheCore/Adjustments/PerspectiveCrop.swift:25",
       "Sources/CevicheCore/Export/ExportSizing.swift:7",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:123",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:129",
       "Sources/CevicheCore/IDPhoto/IDPhotoSpec.swift:92",
       "Sources/CevicheCore/IDPhoto/IDPhotoTemplates.swift:47"
     ]
@@ -6284,7 +6289,7 @@
   {
     "key": "Darken / Lighten Center",
     "source": "\"Darken / Lighten Center\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:40"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:41"
   },
   {
     "key": "Darks",
@@ -6308,7 +6313,7 @@
       "Sources/CevicheMac/Tools/FiltersDialog.swift:650",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:766",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:767",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:186"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:199"
     ]
   },
   {
@@ -6594,7 +6599,7 @@
       "Sources/CevicheMac/Editor/EditorInspector.swift:137",
       "Sources/CevicheMac/Editor/EditorModel.swift:12",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:7",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:356"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:369"
     ]
   },
   {
@@ -6610,7 +6615,7 @@
   {
     "key": "Detail Extractor",
     "source": "\"Detail Extractor\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:39"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:40"
   },
   {
     "key": "Develop",
@@ -6717,18 +6722,18 @@
     "context": "Sources/CevicheCore/Adjustments/FilmSimulation.swift:150",
     "uses": [
       "Sources/CevicheCore/Adjustments/FilmSimulation.swift:150",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:332"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:345"
     ]
   },
   {
     "key": "Diffusion",
     "source": "\"Diffusion\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:33"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:34"
   },
   {
     "key": "Direction",
     "source": "\"Direction\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:161"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:167"
   },
   {
     "key": "Disable %1$@",
@@ -6772,6 +6777,11 @@
       "Sources/CevicheMac/Export/ExportOptions.swift:68",
       "Sources/CevicheMac/Export/ExportOptions.swift:70"
     ]
+  },
+  {
+    "key": "Disposable Flash",
+    "source": "\"Disposable Flash\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:53"
   },
   {
     "key": "Distance from the edges, as a share of the photo's short edge",
@@ -7012,7 +7022,7 @@
   {
     "key": "Dramatic",
     "source": "\"Dramatic\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:357"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:374"
   },
   {
     "key": "Draw",
@@ -7140,7 +7150,7 @@
   {
     "key": "Dust & Scratches",
     "source": "\"Dust & Scratches\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:47"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:48"
   },
   {
     "key": "Dust Spots",
@@ -7160,7 +7170,7 @@
   {
     "key": "Dynamic",
     "source": "\"Dynamic\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:138"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:144"
   },
   {
     "key": "Dynamic range",
@@ -7212,12 +7222,12 @@
   {
     "key": "Edge",
     "source": "\"Edge\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:165"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:171"
   },
   {
     "key": "Edge Print",
     "source": "\"Edge Print\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:175"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:181"
   },
   {
     "key": "Edge masking",
@@ -8158,7 +8168,7 @@
   {
     "key": "Faded Print",
     "source": "\"Faded Print\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:51"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:52"
   },
   {
     "key": "Failures",
@@ -8173,8 +8183,8 @@
       "Sources/CevicheMac/Tools/FiltersDialog.swift:360",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:463",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:473",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:149",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:162"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:155",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:168"
     ]
   },
   {
@@ -8274,7 +8284,7 @@
       "Sources/CevicheMac/Tools/NegativeDialog.swift:775",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:42",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:155"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:161"
     ]
   },
   {
@@ -8474,7 +8484,7 @@
   {
     "key": "Fine",
     "source": "\"Fine\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:141"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:147"
   },
   {
     "key": "Fine Dust",
@@ -8484,7 +8494,7 @@
   {
     "key": "Finish",
     "source": "\"Finish\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:27"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:28"
   },
   {
     "key": "Finishing %1$@",
@@ -8597,7 +8607,8 @@
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:352",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:353",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:354",
-      "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:165"
+      "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:165",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:185"
     ]
   },
   {
@@ -8716,7 +8727,7 @@
   {
     "key": "Fog",
     "source": "\"Fog\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:44"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:45"
   },
   {
     "key": "Fold every burst under its key photo",
@@ -8760,6 +8771,11 @@
     "context": "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:260"
   },
   {
+    "key": "Folds",
+    "source": "\"Folds\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:188"
+  },
+  {
     "key": "Follow Capture Time",
     "source": "\"Follow Capture Time\"",
     "context": "Sources/CevicheCore/Export/TimelapseSettings.swift:124"
@@ -8781,7 +8797,7 @@
   {
     "key": "For",
     "source": "\"For\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:177"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:183"
   },
   {
     "key": "For a tripod: moves each photo back by the drift measured on the land, cropping slightly to cover it. Frames that moved more than a tripod drifts are left as they are.",
@@ -8815,7 +8831,7 @@
       "Sources/CevicheMac/Export/ExportOptions.swift:18",
       "Sources/CevicheMac/Tools/WideAngleDialog.swift:458",
       "Sources/CevicheMac/Tools/WideAngleDialog.swift:459",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:182"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:195"
     ]
   },
   {
@@ -9035,7 +9051,7 @@
   {
     "key": "Glossy",
     "source": "\"Glossy\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:177"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:183"
   },
   {
     "key": "Glow",
@@ -9044,7 +9060,7 @@
     "uses": [
       "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:105",
       "Sources/CevicheMac/Tools/StarTrailVideoPanel.swift:106",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:32"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:33"
     ]
   },
   {
@@ -9082,7 +9098,7 @@
     "context": "Sources/CevicheMac/Components/Theme.swift:110",
     "uses": [
       "Sources/CevicheMac/Components/Theme.swift:110",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:160"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:166"
     ]
   },
   {
@@ -9116,7 +9132,8 @@
     "context": "Sources/CevicheMac/Editor/FilmPanel.swift:100",
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:100",
-      "Sources/CevicheCore/Adjustments/EditSummary.swift:67"
+      "Sources/CevicheCore/Adjustments/EditSummary.swift:67",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:185"
     ]
   },
   {
@@ -9125,7 +9142,8 @@
     "context": "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:10",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:10",
-      "Sources/CevicheCore/Adjustments/FilmAdjustments.swift:7"
+      "Sources/CevicheCore/Adjustments/FilmAdjustments.swift:7",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:186"
     ]
   },
   {
@@ -9362,8 +9380,13 @@
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:101",
       "Sources/CevicheCore/Adjustments/Glow.swift:25",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:354"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:367"
     ]
+  },
+  {
+    "key": "Half",
+    "source": "\"Half\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:188"
   },
   {
     "key": "Half frame",
@@ -9585,7 +9608,7 @@
   {
     "key": "Highlight Glow",
     "source": "\"Highlight Glow\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:353"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:366"
   },
   {
     "key": "Highlight split",
@@ -9613,8 +9636,8 @@
       "Sources/CevicheMac/Editor/EditorInspector.swift:178",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:77",
       "Sources/CevicheCore/Analysis/PairTriage.swift:31",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:134",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:150"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:140",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:156"
     ]
   },
   {
@@ -9664,7 +9687,7 @@
   {
     "key": "Horizon",
     "source": "\"Horizon\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:158"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:164"
   },
   {
     "key": "Horizontal",
@@ -9674,8 +9697,8 @@
       "Sources/CevicheMac/Editor/GeometrySection.swift:82",
       "Sources/CevicheCore/Adjustments/Geometry.swift:49",
       "Sources/CevicheCore/Adjustments/Volume.swift:15",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:146",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:151"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:152",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:157"
     ]
   },
   {
@@ -9978,7 +10001,7 @@
   {
     "key": "In an Album",
     "source": "\"In an Album\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:179"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:192"
   },
   {
     "key": "In catalog folder",
@@ -10425,11 +10448,11 @@
   {
     "key": "Invalid filter settings.",
     "source": "\"Invalid filter settings.\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:247",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:260",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:247",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:248",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:251"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:260",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:261",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:264"
     ]
   },
   {
@@ -10701,7 +10724,7 @@
   {
     "key": "Kept",
     "source": "\"Kept\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:179"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:192"
   },
   {
     "key": "Kept in real time",
@@ -10869,7 +10892,7 @@
     "context": "Sources/CevicheCore/Export/ExportSizing.swift:7",
     "uses": [
       "Sources/CevicheCore/Export/ExportSizing.swift:7",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:141"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:147"
     ]
   },
   {
@@ -11014,7 +11037,7 @@
     "context": "Sources/CevicheCore/Export/Watermark.swift:80",
     "uses": [
       "Sources/CevicheCore/Export/Watermark.swift:80",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:165"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:171"
     ]
   },
   {
@@ -11065,7 +11088,7 @@
       "Sources/CevicheMac/Tools/FiltersDialog.swift:531",
       "Sources/CevicheMac/Tools/WideAngleDialog.swift:438",
       "Sources/CevicheCore/Catalog/CatalogTagSearch.swift:286",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:23"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:24"
     ]
   },
   {
@@ -11187,7 +11210,7 @@
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:224",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:7",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:17",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:26"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:27"
     ]
   },
   {
@@ -11213,7 +11236,7 @@
   {
     "key": "Light Leak",
     "source": "\"Light Leak\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:46"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:47"
   },
   {
     "key": "Light Trails",
@@ -11429,7 +11452,7 @@
   {
     "key": "Long Tail",
     "source": "\"Long Tail\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:331"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:344"
   },
   {
     "key": "Long edge",
@@ -11759,9 +11782,9 @@
   {
     "key": "Manual",
     "source": "\"Manual\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:130",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:136",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:130",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:136",
       "Sources/CevicheCore/Metadata/PhotoMetadata.swift:67",
       "Sources/CevicheCore/Metadata/PhotoMetadata.swift:73"
     ]
@@ -11933,7 +11956,7 @@
   {
     "key": "Matte",
     "source": "\"Matte\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:177"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:183"
   },
   {
     "key": "Max buffer",
@@ -12046,7 +12069,7 @@
     "context": "Sources/CevicheCore/Export/ExportSizing.swift:7",
     "uses": [
       "Sources/CevicheCore/Export/ExportSizing.swift:7",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:329",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:342",
       "Sources/CevicheCore/HDRMerge/HDRMergeTypes.swift:12"
     ]
   },
@@ -12335,7 +12358,7 @@
     "context": "Sources/CevicheMac/Editor/ColorGradingPanel.swift:19",
     "uses": [
       "Sources/CevicheMac/Editor/ColorGradingPanel.swift:19",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:134"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:140"
     ]
   },
   {
@@ -12369,7 +12392,7 @@
     "context": "Sources/CevicheCore/Adjustments/Glow.swift:24",
     "uses": [
       "Sources/CevicheCore/Adjustments/Glow.swift:24",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:352"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:365"
     ]
   },
   {
@@ -12689,7 +12712,7 @@
     "context": "Sources/CevicheMac/Editor/FilmPanel.swift:47",
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:47",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:155"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:161"
     ]
   },
   {
@@ -12705,6 +12728,7 @@
       "Sources/CevicheMac/Components/Theme.swift:113",
       "Sources/CevicheMac/Editor/ColorGradingPanel.swift:154",
       "Sources/CevicheMac/Editor/FilmPanel.swift:82",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:186",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:90"
     ]
   },
@@ -13388,7 +13412,7 @@
     "context": "Sources/CevicheMac/Editor/EditorInspector.swift:140",
     "uses": [
       "Sources/CevicheMac/Editor/EditorInspector.swift:140",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:265"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:278"
     ]
   },
   {
@@ -13425,6 +13449,7 @@
       "Sources/CevicheMac/Export/WatermarkControls.swift:62",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:482",
       "Sources/CevicheMac/Tools/NegativeDialog.swift:945",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:188",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:72",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:77"
     ]
@@ -13437,12 +13462,17 @@
   {
     "key": "Normal",
     "source": "\"Normal\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:141"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:147"
   },
   {
     "key": "Nose width",
     "source": "\"Nose width\"",
     "context": "Sources/CevicheMac/Editor/FacePanel.swift:201"
+  },
+  {
+    "key": "Nostalgia",
+    "source": "\"Nostalgia\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:372"
   },
   {
     "key": "Not a .cube lookup table.",
@@ -13706,7 +13736,7 @@
       "Sources/CevicheMac/Editor/LooksPanel.swift:357",
       "Sources/CevicheMac/Export/ExportOptions.swift:115",
       "Sources/CevicheCore/Adjustments/Geometry.swift:62",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:181",
       "Sources/CevicheCore/HDRMerge/HDRMergeTypes.swift:10"
     ]
   },
@@ -13778,7 +13808,7 @@
   {
     "key": "On Display",
     "source": "\"On Display\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:179"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:192"
   },
   {
     "key": "One",
@@ -14089,12 +14119,12 @@
   {
     "key": "Output Sharpening",
     "source": "\"Output Sharpening\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:49"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:50"
   },
   {
     "key": "Oval",
     "source": "\"Oval\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:145"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:151"
   },
   {
     "key": "Overexposed",
@@ -14776,7 +14806,7 @@
   {
     "key": "Polarizer",
     "source": "\"Polarizer\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:35"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:36"
   },
   {
     "key": "Popular",
@@ -14815,8 +14845,8 @@
     "uses": [
       "Sources/CevicheMac/Tools/FiltersDialog.swift:359",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:444",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:161",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:166"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:167",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:172"
     ]
   },
   {
@@ -15056,7 +15086,7 @@
   {
     "key": "Pro Contrast",
     "source": "\"Pro Contrast\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:37"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:38"
   },
   {
     "key": "ProRes is written as a QuickTime movie",
@@ -15184,6 +15214,11 @@
     ]
   },
   {
+    "key": "Quarters",
+    "source": "\"Quarters\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:188"
+  },
+  {
     "key": "Queued for analysis",
     "source": "\"Queued for analysis\"",
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Maintenance.swift:27"
@@ -15253,7 +15288,7 @@
   {
     "key": "Radial",
     "source": "\"Radial\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:148"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:154"
   },
   {
     "key": "Radial Gradient",
@@ -15271,8 +15306,8 @@
     "context": "Sources/CevicheMac/Editor/EditorInspector.swift:136",
     "uses": [
       "Sources/CevicheMac/Editor/EditorInspector.swift:136",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:135",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:141"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:141",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:147"
     ]
   },
   {
@@ -15526,7 +15561,7 @@
       "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:8",
       "Sources/CevicheCore/Adjustments/FilmAdjustments.swift:7",
       "Sources/CevicheCore/Filters/AnalogTimestamp.swift:160",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:164"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:170"
     ]
   },
   {
@@ -15686,7 +15721,7 @@
   {
     "key": "Reflector",
     "source": "\"Reflector\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:45"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:46"
   },
   {
     "key": "Reframe",
@@ -16514,7 +16549,7 @@
     "context": "Sources/CevicheCore/Export/Watermark.swift:82",
     "uses": [
       "Sources/CevicheCore/Export/Watermark.swift:82",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:165"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:171"
     ]
   },
   {
@@ -16581,7 +16616,7 @@
     "context": "Sources/CevicheCore/Adjustments/EditSummary.swift:94",
     "uses": [
       "Sources/CevicheCore/Adjustments/EditSummary.swift:94",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:130"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:136"
     ]
   },
   {
@@ -16592,7 +16627,7 @@
   {
     "key": "Round",
     "source": "\"Round\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:145"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:151"
   },
   {
     "key": "Roundness",
@@ -16689,8 +16724,8 @@
       "Sources/CevicheMac/Editor/PointColorPanel.swift:19",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:84",
       "Sources/CevicheCore/Adjustments/SelectiveColor.swift:70",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:140",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:153"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:146",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:159"
     ]
   },
   {
@@ -16912,7 +16947,7 @@
   {
     "key": "Screen",
     "source": "\"Screen\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:177"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:183"
   },
   {
     "key": "Search",
@@ -17222,16 +17257,16 @@
       "Sources/CevicheMac/Editor/EditorInspector.swift:181",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:78",
       "Sources/CevicheCore/Analysis/PairTriage.swift:32",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:135"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:141"
     ]
   },
   {
     "key": "Shape",
     "source": "\"Shape\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:145",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:151",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:145",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:148"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:151",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:154"
     ]
   },
   {
@@ -17265,7 +17300,7 @@
     "uses": [
       "Sources/CevicheMac/Editor/EditorInspector.swift:134",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:21",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:265"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:278"
     ]
   },
   {
@@ -17673,7 +17708,7 @@
   {
     "key": "Silver",
     "source": "\"Silver\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:160"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:166"
   },
   {
     "key": "Similar Photos",
@@ -17737,14 +17772,14 @@
       "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:77",
       "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:87",
       "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:88",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:120",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:124",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:126",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:144",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:149",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:166",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:170",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:185"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:130",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:132",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:150",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:155",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:172",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:176",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:198"
     ]
   },
   {
@@ -17824,7 +17859,7 @@
     "context": "Sources/CevicheMac/Editor/FilmPanel.swift:48",
     "uses": [
       "Sources/CevicheMac/Editor/FilmPanel.swift:48",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:155"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:161"
     ]
   },
   {
@@ -17943,12 +17978,12 @@
   {
     "key": "Soft Focus",
     "source": "\"Soft Focus\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:351"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:364"
   },
   {
     "key": "Soft Gold",
     "source": "\"Soft Gold\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:160"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:166"
   },
   {
     "key": "Softer than in other photos",
@@ -18391,7 +18426,7 @@
   {
     "key": "Strong",
     "source": "\"Strong\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:330"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:343"
   },
   {
     "key": "Strongest",
@@ -18406,10 +18441,10 @@
   {
     "key": "Style",
     "source": "\"Style\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:119",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:125",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:119",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:173"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:125",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:179"
     ]
   },
   {
@@ -18444,7 +18479,7 @@
   {
     "key": "Sun Direction",
     "source": "\"Sun Direction\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:128"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:134"
   },
   {
     "key": "Sun Direction is from straight ahead: 90° is to the right, −90° to the left, 180° behind.",
@@ -18454,7 +18489,7 @@
   {
     "key": "Sun Height",
     "source": "\"Sun Height\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:128"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:134"
   },
   {
     "key": "Sunglasses",
@@ -18713,7 +18748,7 @@
     "uses": [
       "Sources/CevicheMac/Editor/EditorInspector.swift:146",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:86",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:168"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:174"
     ]
   },
   {
@@ -19709,7 +19744,7 @@
   {
     "key": "Threshold",
     "source": "\"Threshold\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:120"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:126"
   },
   {
     "key": "Thumbnail (16:9)",
@@ -19784,7 +19819,7 @@
   {
     "key": "Tilt-Shift",
     "source": "\"Tilt-Shift\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:148"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:154"
   },
   {
     "key": "Timelapse",
@@ -19912,17 +19947,17 @@
   {
     "key": "Tonal Contrast",
     "source": "\"Tonal Contrast\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:38"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:39"
   },
   {
     "key": "Tone",
     "source": "\"Tone\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:160",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:166",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:160",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:164",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:169",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:174"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:166",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:170",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:180"
     ]
   },
   {
@@ -19981,7 +20016,7 @@
   {
     "key": "Too many filters.",
     "source": "\"Too many filters.\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:290"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:303"
   },
   {
     "key": "Too many imported masks.",
@@ -20023,19 +20058,19 @@
     "context": "Sources/CevicheCore/Export/Watermark.swift:79",
     "uses": [
       "Sources/CevicheCore/Export/Watermark.swift:79",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:157",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:165"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:163",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:171"
     ]
   },
   {
     "key": "Top Left",
     "source": "\"Top Left\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:184"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:197"
   },
   {
     "key": "Top Right",
     "source": "\"Top Right\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:184"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:197"
   },
   {
     "key": "Top and Bottom",
@@ -20215,7 +20250,7 @@
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:42",
       "Sources/CevicheMac/Editor/RetouchPanel.swift:302",
       "Sources/CevicheMac/Editor/RetouchPanel.swift:304",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:123"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:129"
     ]
   },
   {
@@ -20662,7 +20697,11 @@
   {
     "key": "Variation",
     "source": "\"Variation\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:171"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:177",
+    "uses": [
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:177",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:190"
+    ]
   },
   {
     "key": "Vectorscope",
@@ -20693,8 +20732,8 @@
       "Sources/CevicheCore/Adjustments/Geometry.swift:49",
       "Sources/CevicheCore/Adjustments/Geometry.swift:62",
       "Sources/CevicheCore/Adjustments/Volume.swift:16",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:146",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:151"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:152",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:157"
     ]
   },
   {
@@ -20857,9 +20896,10 @@
   {
     "key": "Warm",
     "source": "\"Warm\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:164",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:170",
     "uses": [
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:164",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:170",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:186",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:90"
     ]
   },
@@ -20946,6 +20986,11 @@
     "context": "Sources/CevicheMac/Editor/EditorModel+Scopes.swift:9"
   },
   {
+    "key": "Wear",
+    "source": "\"Wear\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:189"
+  },
+  {
     "key": "WebP stores 8-bit SDR pixels, with optional transparency. Lossless preserves those rendered pixels, not the original RAW precision.",
     "source": "\"WebP stores 8-bit SDR pixels, with optional transparency. Lossless preserves those rendered pixels, not the original RAW precision.\"",
     "context": "Sources/CevicheMac/Export/ExportOptions.swift:33"
@@ -21011,8 +21056,8 @@
     "uses": [
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:296",
       "Sources/CevicheCore/Filters/AnalogTimestamp.swift:160",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:169",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:174"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:180"
     ]
   },
   {
@@ -21098,7 +21143,7 @@
       "Sources/CevicheMac/Editor/GeometrySection.swift:154",
       "Sources/CevicheMac/Export/ExportOptions.swift:187",
       "Sources/CevicheMac/Tools/VideoEncodingOptions.swift:79",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:107"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:113"
     ]
   },
   {
@@ -21134,6 +21179,11 @@
     "key": "Worn Film",
     "source": "\"Worn Film\"",
     "context": "Sources/CevicheCore/Filters/FilmTexture.swift:16"
+  },
+  {
+    "key": "Worn Print",
+    "source": "\"Worn Print\"",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:54"
   },
   {
     "key": "Would show: %1$@",
@@ -21282,7 +21332,7 @@
   {
     "key": "Years",
     "source": "\"Years\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:108"
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:114"
   },
   {
     "key": "Yellow",
@@ -21555,13 +21605,13 @@
   {
     "key": "film|Frame",
     "source": "\"Frame\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:181",
     "meaning": "film"
   },
   {
     "key": "film|Frame + Text",
     "source": "\"Frame + Text\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:181",
     "meaning": "film"
   },
   {
@@ -21577,7 +21627,7 @@
     "meaning": "frame",
     "uses": [
       "Sources/CevicheMac/Tools/FiltersDialog.swift:533",
-      "Sources/CevicheCore/Filters/CreativeFilter.swift:48"
+      "Sources/CevicheCore/Filters/CreativeFilter.swift:49"
     ]
   },
   {
@@ -21902,7 +21952,7 @@
   {
     "key": "strength|Light",
     "source": "\"Light\"",
-    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:328",
+    "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:341",
     "meaning": "strength"
   },
   {
