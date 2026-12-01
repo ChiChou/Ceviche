@@ -11,6 +11,13 @@ enum FilterRenderer {
         var focalLength35mm: Double = 28
     }
 
+    /// What the print filters read from the photo's file.
+    struct PrintPhoto: Sendable {
+        var captureTime: String?, filename: String?, iso: Int?
+        init(captureTime: String? = nil, filename: String? = nil, iso: Int? = nil) { self.captureTime = captureTime; self.filename = filename; self.iso = iso }
+        init(_ info: ImageInfo) { self.init(captureTime: info.captureTime, filename: info.filename, iso: info.iso) }
+    }
+
     /// The scene filters, in the stack's order.
     static func scene(_ image: CIImage, stack: CreativeFilterStack, photo: Photo, context: CIContext, denoise: DenoiseRun? = nil) throws -> CIImage {
         var image = image
@@ -49,8 +56,9 @@ enum FilterRenderer {
 
     /// The print filters, in the stack's order. `sharpens` false leaves Output Sharpening out, for a preview that is
     /// not at the output's own size: its radius is 0.7 of an output pixel and means nothing at another scale.
-    /// `captureTime` is the photo's, for Analog Timestamp (`ImageInfo.captureTime`).
-    static func print(_ image: CIImage, stack: CreativeFilterStack, sharpens: Bool = true, captureTime: String? = nil, context: CIContext) throws -> CIImage {
+    /// `photo` is what Analog Timestamp and a film border's edge print read from the file.
+    static func print(_ image: CIImage, stack: CreativeFilterStack, sharpens: Bool = true, photo: PrintPhoto = PrintPhoto(), context: CIContext) throws -> CIImage {
+        let captureTime = photo.captureTime
         var image = image
         for filter in stack.active where filter.kind.slot == .print {
             try Task.checkCancellation()
@@ -74,7 +82,9 @@ enum FilterRenderer {
         // The border goes round the finished picture, wherever its row is.
         guard let border = stack.active.last(where: { $0.kind == .border }) else { return image }
         switch border.borderChoice {
-        case .drawn(let style): return BorderRenderer.apply(image, style: style, width: border.amount / 100, black: border["tone"] >= 0.5)
+        case .drawn(let style):
+            return BorderRenderer.apply(image, style: style, width: border.amount / 100, black: border["tone"] >= 0.5,
+                                        edge: EdgePrint(border, photo: photo, upright: image.extent.height > image.extent.width))
         case .asset(let asset): return BorderRenderer.apply(image, asset: asset)
         }
     }

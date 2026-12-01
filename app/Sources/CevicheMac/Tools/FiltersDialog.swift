@@ -700,13 +700,17 @@ private struct FilterSettings: View {
     @Binding var filter: CreativeFilter
     @ObservedObject var model: FiltersModel
     private var pictured: Bool { if filter.kind == .border, case .asset = filter.borderChoice { true } else { false } }
+    /// A border drawn as film, which carries the film's edge print.
+    private var filmEdge: Bool {
+        if filter.kind == .border, case .drawn(let style) = filter.borderChoice { style == .film35 || style == .mediumFormat } else { false }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Group {
                 // A pictured border has its own width and paper.
                 if !pictured { slider(filter.kind.amountTitle, value: $filter.amount, range: filter.kind.amountRange, unit: filter.kind.amountUnit) }
-                ForEach(filter.kind.parameters.filter { !$0.hidden }.map(shown)) { parameter in
+                ForEach(filter.kind.parameters.filter { !$0.hidden && ($0.key != "edge" || filmEdge) }.map(shown)) { parameter in
                     if filter.kind == .timestamp, let choices = parameter.choices, parameter.key == "color" || parameter.key == "corner" {
                         HStack(spacing: 8) {
                             Text(parameter.title).foregroundStyle(.secondary).frame(width: 84, alignment: .leading)
@@ -743,6 +747,17 @@ private struct FilterSettings: View {
                               !(filter.kind == .diffusion && parameter.key == "size" && DiffusionShape.of(filter) != nil) {
                         // A placed filter's point is dragged on the picture; a round zone has no angle.
                         slider(parameter.title, value: Binding(get: { filter[parameter.key] }, set: { filter[parameter.key] = $0 }), range: parameter.range, unit: parameter.unit)
+                    }
+                }
+                if filmEdge, Int(filter["edge"].rounded()) == 1 {
+                    HStack(spacing: 8) {
+                        Text(L10n.tr("Text")).foregroundStyle(.secondary).frame(width: 84, alignment: .leading)
+                        // Empty prints the film speed nearest the photo's ISO, shown as the placeholder.
+                        TextField(L10n.tr("Text"), text: Binding(get: { filter.text ?? "" }, set: {
+                            let typed = String($0.prefix(EdgePrint.maxText))
+                            filter.text = typed.isEmpty ? nil : typed
+                        }), prompt: Text(EdgePrint.words(nil, iso: model.iso) ?? ""))
+                        .labelsHidden().textFieldStyle(.roundedBorder).controlSize(.small)
                     }
                 }
                 if filter.kind == .timestamp, let date = model.stampDate {

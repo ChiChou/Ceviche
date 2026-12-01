@@ -28,7 +28,7 @@ public enum FilterThumbnails {
             let card = CIImage(color: CIColor(red: 0.42, green: 0.43, blue: 0.45)).cropped(to: CGRect(x: 0, y: 0, width: 600, height: 400))
             switch BorderChoice(index: index) {
             case .asset(let asset): return picture(BorderRenderer.apply(card, asset: asset), width: width)
-            case .drawn(let style): return picture(BorderRenderer.apply(card, style: style, width: 0.07, black: false), width: width)
+            case .drawn(let style): return picture(BorderRenderer.apply(card, style: style, width: 0.07, black: false, edge: .sample), width: width)
             }
         }
     }

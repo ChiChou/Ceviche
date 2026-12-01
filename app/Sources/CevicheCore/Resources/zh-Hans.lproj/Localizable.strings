@@ -3487,3 +3487,6 @@
 "Kept" = "存放";
 "On Display" = "摆放展示";
 "Years" = "年份";
+"Edge Print" = "片边字码";
+"film|Frame" = "片号";
+"film|Frame + Text" = "片号 + 文字";

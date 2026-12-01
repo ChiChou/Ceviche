@@ -374,6 +374,8 @@ final class FiltersModel: ObservableObject, ExportTarget {
     var hasImage: Bool { renderer != nil }
     /// When the photo shown was taken, for Analog Timestamp.
     var captureTime: String? { renderer?.info.captureTime }
+    /// The ISO the photo shown was taken at, for a film border's edge print.
+    var iso: Int? { renderer?.info.iso }
     /// Analog Timestamp's date on the photo shown, in this Mac's time zone for a date picker; nil without a date.
     /// Setting it moves the stamp's shift, which every photo shares, so each keeps its own date moved as far.
     var stampDate: Date? {

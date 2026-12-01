@@ -291,7 +291,7 @@ final class CreativeFilterTests: XCTestCase {
             pixels.withUnsafeMutableBytes { self.context.render(image, toBitmap: $0.baseAddress!, rowBytes: width * 16, bounds: image.extent, format: .RGBAf, colorSpace: self.space) }
             return stride(from: 0, to: pixels.count, by: 4).map { pixels[$0] }
         }
-        let stamped = try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), captureTime: taken, context: context)
+        let stamped = try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), photo: .init(captureTime: taken), context: context)
         XCTAssertEqual(stamped.extent, dark.extent)
         let r = reds(stamped), g = greens(stamped)
         let lit = r.indices.max { r[$0] < r[$1] }!
@@ -299,9 +299,9 @@ final class CreativeFilterTests: XCTestCase {
         // Rows run top down in the rendered pixels, as in the frame.
         XCTAssertTrue(frame.insetBy(dx: -4, dy: -4).contains(CGPoint(x: lit % 300, y: lit / 300)), "where the frame says")
         XCTAssertEqual(r[0], 0.02, accuracy: 0.001, "the far corner is untouched")
-        let bright = try FilterRenderer.print(picture(300, 200) { _, _ in 0.9 }, stack: CreativeFilterStack([stamp]), captureTime: taken, context: context)
+        let bright = try FilterRenderer.print(picture(300, 200) { _, _ in 0.9 }, stack: CreativeFilterStack([stamp]), photo: .init(captureTime: taken), context: context)
         XCTAssertLessThan(reds(bright).max()! - 0.9, r[lit] - 0.02, "light added to film hardly shows on a bright sky")
-        XCTAssertEqual(try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), captureTime: nil, context: context).extent, dark.extent, "no date, no stamp")
+        XCTAssertEqual(try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), photo: .init(), context: context).extent, dark.extent, "no date, no stamp")
     }
 
     /// Faded Print: an album print drifts warm and red, one on display yellow-green; blacks lift, white stays near
@@ -325,6 +325,37 @@ final class CreativeFilterTests: XCTestCase {
         XCTAssertGreaterThan(render(FilterRenderer.fadedPrint(grey, filter: faded))[0], album[0], "more years, more fade")
         XCTAssertGreaterThan(render(FilterRenderer.fadedPrint(CIImage(color: CIColor(red: 1, green: 1, blue: 1, colorSpace: space)!).cropped(to: CGRect(x: 0, y: 0, width: 4, height: 4)), filter: faded)).min()!, 0.75, "white paper, a little stained")
         XCTAssertEqual(CreativeFilterKind.fadedPrint.amountUnit, "")
+    }
+
+    /// Film Edge Printing: the frame follows the file counter round the roll, the words default to the film speed
+    /// nearest the ISO, typed words win, and Off prints nothing on the film border.
+    func testFilmEdgePrintFollowsTheFile() throws {
+        XCTAssertEqual(EdgePrint.counter("DSC03720.ARW"), 3720)
+        XCTAssertEqual(EdgePrint.counter("IMG_0001.HEIC"), 1)
+        XCTAssertNil(EdgePrint.counter("sunset.jpg"))
+        XCTAssertEqual(EdgePrint(counter: 3720, text: nil).frame(of: 36), 12)
+        XCTAssertEqual(EdgePrint(counter: 36, text: nil).frame(of: 36), 36)
+        XCTAssertEqual(EdgePrint(counter: 37, text: nil).frame(of: 36), 1)
+        XCTAssertEqual(EdgePrint(counter: nil, text: nil).frame(of: 12), 1)
+        XCTAssertEqual(EdgePrint.filmSpeed(6400), "3200"); XCTAssertEqual(EdgePrint.filmSpeed(320), "400"); XCTAssertEqual(EdgePrint.filmSpeed(100), "100")
+        XCTAssertEqual(EdgePrint.words(nil, iso: 450), "400"); XCTAssertEqual(EdgePrint.words("  ", iso: 450), "400")
+        XCTAssertEqual(EdgePrint.words("SAFETY FILM", iso: 450), "SAFETY FILM"); XCTAssertNil(EdgePrint.words(nil, iso: nil))
+        XCTAssertEqual(EdgePrint.mediumFormatFrames(CGSize(width: 100, height: 100)), 12)
+        XCTAssertEqual(EdgePrint.mediumFormatFrames(CGSize(width: 150, height: 100)), 8)
+
+        var border = CreativeFilter(.border, amount: 6, ["style": Double(BorderStyle.film35.rawValue)])
+        let photo = FilterRenderer.PrintPhoto(filename: "DSC03720.ARW", iso: 400)
+        XCTAssertEqual(EdgePrint(border, photo: photo, upright: false), EdgePrint(counter: 3720, text: "400"))
+        border.text = String(repeating: "x", count: EdgePrint.maxText + 1)
+        XCTAssertThrowsError(try CreativeFilterStack([border]).validated())
+        border.text = nil
+        let grey = picture(300, 200) { _, _ in 0.2 }
+        let printed = try FilterRenderer.print(grey, stack: CreativeFilterStack([border]), photo: photo, context: context)
+        border["edge"] = 2
+        XCTAssertNil(EdgePrint(border, photo: photo, upright: false))
+        let plain = try FilterRenderer.print(grey, stack: CreativeFilterStack([border]), photo: photo, context: context)
+        XCTAssertEqual(printed.extent, plain.extent)
+        XCTAssertNotEqual(greens(printed), greens(plain), "the edge print is on the film")
     }
 
     /// The contrast filters stay finite on a hard picture: pure black, colours outside the gamut (a negative

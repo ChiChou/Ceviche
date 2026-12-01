@@ -1120,6 +1120,7 @@
 "Each photo as a JPEG at the document's size, within its upload limits, to print or send" = "Each photo as a JPEG at the document's size, within its upload limits, to print or send";
 "Earlier version restored" = "Earlier version restored";
 "Edge" = "Edge";
+"Edge Print" = "Edge Print";
 "Edge masking" = "Edge masking";
 "Edge to Edge" = "Edge to Edge";
 "Edge-Aware" = "Edge-Aware";
@@ -3391,6 +3392,8 @@
 "film medium|Negative" = "Negative";
 "film medium|View" = "View";
 "film|Develop" = "Develop";
+"film|Frame" = "Frame";
+"film|Frame + Text" = "Frame + Text";
 "film|Texture" = "Texture";
 "frame|Border" = "Border";
 "glasses|Allowed" = "Allowed";

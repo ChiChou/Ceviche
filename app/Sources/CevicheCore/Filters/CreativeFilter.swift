@@ -171,7 +171,8 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
              .init("variation", L10n.tr("Variation"), 0...3, 0, choices: ["1", "2", "3", "4"])]
         case .border:
             [.init("style", L10n.tr("Style"), 0...Double(BorderChoice.titles.count - 1), 0, choices: BorderChoice.titles),
-             .init("tone", L10n.tr("Tone"), 0...1, 0, choices: [L10n.tr("White"), L10n.tr("Black")])]
+             .init("tone", L10n.tr("Tone"), 0...1, 0, choices: [L10n.tr("White"), L10n.tr("Black")]),
+             .init("edge", L10n.tr("Edge Print"), 0...2, 1, choices: [L10n.tr("Frame", context: "film"), L10n.tr("Frame + Text", context: "film"), L10n.tr("Off")])]
         case .outputSharpen:
             [.init("medium", L10n.tr("For"), 0...2, 0, choices: [L10n.tr("Screen"), L10n.tr("Glossy"), L10n.tr("Matte")])]
         case .fadedPrint:
@@ -224,6 +225,8 @@ public struct CreativeFilter: Codable, Equatable, Sendable, Identifiable {
     /// In percent, within the kind's `amountRange`.
     public var amount: Double
     public var values: [String: Double] = [:]
+    /// Words the photographer typed, for a filter that prints some: a film border's edge print. Nil for the default.
+    public var text: String?
 
     public init(_ kind: CreativeFilterKind, amount: Double? = nil, _ values: [String: Double] = [:]) {
         self.kind = kind; self.amount = amount ?? kind.defaultAmount; self.values = values
@@ -237,10 +240,11 @@ public struct CreativeFilter: Codable, Equatable, Sendable, Identifiable {
     public var glowStyle: Glow.Style { Glow.Style(rawValue: Int(self["style"].rounded())) ?? .halo }
     /// A Border filter's style.
     public var borderChoice: BorderChoice { BorderChoice(index: Int(self["style"].rounded())) }
-    public var isDefault: Bool { amount == kind.defaultAmount && kind.parameters.allSatisfy { self[$0.key] == $0.defaultValue } }
-    public mutating func reset() { amount = kind.defaultAmount; values = [:] }
+    public var isDefault: Bool { amount == kind.defaultAmount && text == nil && kind.parameters.allSatisfy { self[$0.key] == $0.defaultValue } }
+    public mutating func reset() { amount = kind.defaultAmount; values = [:]; text = nil }
 
     func validate() throws {
+        if let text, text.count > EdgePrint.maxText { throw EditorError.invalidDocument(L10n.tr("Invalid filter settings.")) }
         guard amount.isFinite, kind.amountRange.contains(amount) else { throw EditorError.invalidDocument(L10n.tr("Invalid filter settings.")) }
         for (key, value) in values {
             guard let parameter = kind.parameters.first(where: { $0.key == key }), value.isFinite, parameter.range.contains(value) else {

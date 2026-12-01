@@ -279,7 +279,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   Timestamp** prints the date in a corner as a film camera's data back did, in LED segment digits and colours, with
   numeric, month-name and 12- or 24-hour formats; it takes each photo's EXIF date, changed in its Date field or by clicking
   the stamp on the picture. **Faded Print** ages a colour print by Years, kept in an album (warm, magenta-red) or on display (washed,
-  yellow-green), with lifted blacks and a yellowed paper. **Export…** opens the Export dialog for the filtered photos.
+  yellow-green), with lifted blacks and a yellowed paper. The drawn 35 mm and Medium Format borders carry the film's **Edge
+  Print**: frame numbers that follow the camera's file counter round the roll, and on 35 mm a line of text (the film speed
+  nearest the photo's ISO, or your own) with DX ticks. **Export…** opens the Export dialog for the filtered photos.
 - **Chart Profile.** Builds a camera profile from a photo of a color chart, for the light it was shot in.
 - **Match Series.** Matches exposure and color across a series to a reference photo.
 - **ID Photo.** Crops and checks portraits against passport, visa and ID photo rules, then exports single
