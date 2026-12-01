@@ -728,6 +728,30 @@
           "path": "credits/nunito/SOURCE.txt"
         }
       ]
+    },
+    {
+      "id": "dseg",
+      "name": "DSEG",
+      "license": "OFL-1.1",
+      "projectURL": "https://github.com/keshikan/DSEG",
+      "licenseURL": "https://github.com/keshikan/DSEG/blob/master/DSEG-LICENSE.txt",
+      "distribution": "bundled",
+      "usage": "DSEG7 Classic and DSEG14 Classic Bold Italic, the segment digits and letters of the Analog Timestamp filter",
+      "version": "0.46",
+      "revision": null,
+      "evidence": [
+        "app/Sources/CevicheCore/Resources/Fonts/DSEG7Classic-BoldItalic.ttf",
+        "app/Sources/CevicheCore/Resources/Fonts/DSEG14Classic-BoldItalic.ttf",
+        "app/Sources/CevicheCore/Filters/AnalogTimestamp.swift"
+      ],
+      "notices": [
+        {
+          "path": "credits/dseg/LICENSE"
+        },
+        {
+          "path": "credits/dseg/SOURCE.txt"
+        }
+      ]
     }
   ]
 }

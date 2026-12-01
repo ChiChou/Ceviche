@@ -44,6 +44,54 @@ public struct BorderInsets: Equatable, Sendable {
     }
 }
 
+/// What the film itself prints on its edge, on a drawn film border: the frame's number, and on 35 mm a line of words
+/// and DX ticks. The number follows the camera's file counter round a roll, so a series reads on from frame to frame
+/// as a strip of negatives does; the words are the film speed nearest the photo's ISO unless the photographer types
+/// some. No maker's name: what a real film printed there is a trademark.
+public struct EdgePrint: Equatable, Sendable {
+    public static let maxText = 32
+    /// The number the camera gave the file, nil when its name has none.
+    var counter: Int?
+    /// The words, nil for numbers alone.
+    var text: String?
+
+    init(counter: Int?, text: String?) { self.counter = counter; self.text = text }
+    /// The Border filter's edge print on `photo`; nil when it is off.
+    init?(_ border: CreativeFilter, photo: FilterRenderer.PrintPhoto, upright: Bool) {
+        let mode = Int(border["edge"].rounded())
+        guard mode < 2 else { return nil }
+        counter = photo.filename.flatMap(Self.counter)
+        text = mode == 1 ? Self.words(border.text, iso: photo.iso) : nil
+    }
+    /// The picker's pictures show the style as it was always drawn.
+    static let sample = EdgePrint(counter: 22, text: nil)
+
+    /// The last run of digits in a file's name, without its extension: 3720 for DSC03720.ARW.
+    static func counter(_ filename: String) -> Int? {
+        let stem = (filename as NSString).deletingPathExtension
+        guard let digits = stem.split(whereSeparator: { !$0.isNumber }).last, let value = Int(digits.suffix(9)) else { return nil }
+        return value
+    }
+    /// The frame on a roll of `frames`, counting from 1.
+    func frame(of frames: Int) -> Int { ((((counter ?? 1) - 1) % frames) + frames) % frames + 1 }
+    /// The typed words, or the film speed nearest `iso`.
+    public static func words(_ typed: String?, iso: Int?) -> String? {
+        if let typed = typed?.trimmingCharacters(in: .whitespacesAndNewlines), !typed.isEmpty { return String(typed.prefix(maxText)) }
+        return iso.map(filmSpeed)
+    }
+    /// The box speed nearest `iso` on a log scale, as films were sold.
+    public static func filmSpeed(_ iso: Int) -> String {
+        let speeds = [25, 50, 64, 100, 125, 160, 200, 400, 800, 1600, 3200]
+        let target = log(Double(max(1, iso)))
+        return String(speeds.min { abs(log(Double($0)) - target) < abs(log(Double($1)) - target) }!)
+    }
+    /// Frames on a roll of 120 for a picture of this shape: 6 × 6, 6 × 7, 6 × 4.5 or 6 × 9.
+    static func mediumFormatFrames(_ size: CGSize) -> Int {
+        let ratio = max(size.width, size.height) / max(1, min(size.width, size.height))
+        return ratio < 1.1 ? 12 : ratio < 1.25 ? 10 : ratio < 1.42 ? 15 : 8
+    }
+}
+
 /// Where the photo sits inside its border.
 public enum BorderLayout: Equatable, Sendable {
     case none
@@ -119,7 +167,7 @@ enum BorderRenderer {
         """)[0] as! CIColorKernel
 
     /// The picture inside its border: the file grows by the border on every side.
-    static func apply(_ image: CIImage, style: BorderStyle, width: Double, black: Bool) -> CIImage {
+    static func apply(_ image: CIImage, style: BorderStyle, width: Double, black: Bool, edge: EdgePrint? = nil) -> CIImage {
         let extent = image.extent, long = max(extent.width, extent.height)
         let insets = style.insets(width: width)
         let left = (long * insets.left).rounded(), right = (long * insets.right).rounded(), top = (long * insets.top).rounded(), bottom = (long * insets.bottom).rounded()
@@ -127,7 +175,7 @@ enum BorderRenderer {
         let frame = CGRect(x: extent.minX, y: extent.minY, width: extent.width + left + right, height: extent.height + top + bottom)
         let offset = CGPoint(x: left, y: bottom)
         // A plain mat needs no drawing.
-        guard style != .plain, let art = art(style, size: frame.size, window: CGRect(x: left, y: bottom, width: extent.width, height: extent.height), unit: long * width, black: black) else {
+        guard style != .plain, let art = art(style, size: frame.size, window: CGRect(x: left, y: bottom, width: extent.width, height: extent.height), unit: long * width, black: black, edge: edge) else {
             return framed(image, by: offset, over: CIImage(color: black ? .black : .white).cropped(to: frame))
         }
         return framed(image, by: offset, over: CIImage(cgImage: art).transformed(by: CGAffineTransform(translationX: frame.minX, y: frame.minY)))
@@ -135,7 +183,7 @@ enum BorderRenderer {
 
     /// The border drawn round `window`, rows counted upward as Core Image has them. `unit` is the width asked for in
     /// pixels: every detail is sized from it.
-    static func art(_ style: BorderStyle, size: CGSize, window: CGRect, unit: Double, black: Bool) -> CGImage? {
+    static func art(_ style: BorderStyle, size: CGSize, window: CGRect, unit: Double, black: Bool, edge: EdgePrint? = nil) -> CGImage? {
         let width = Int(size.width), height = Int(size.height)
         guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
@@ -171,15 +219,34 @@ enum BorderRenderer {
                 }
             }
             context.fillPath()
-            // Frame numbers along the lower edge, as the film's own edge print has them.
-            let letters = band * 0.17
-            text("22", size: letters, at: CGPoint(x: window.minX + window.width * 0.12, y: band * 0.76))
-            text("▸ 22A", size: letters, at: CGPoint(x: window.minX + window.width * 0.6, y: band * 0.76))
+            // The film's edge print along the lower edge: the frame, the words, the half frame after it, DX ticks.
+            if let edge {
+                let letters = band * 0.17, row = band * 0.76, frame = edge.frame(of: 36)
+                text("\(frame)", size: letters, at: CGPoint(x: window.minX + window.width * (edge.text == nil ? 0.12 : 0.05), y: row))
+                if let words = edge.text { text(words, size: letters, at: CGPoint(x: window.minX + window.width * 0.18, y: row)) }
+                text("▸ \(frame)A", size: letters, at: CGPoint(x: window.minX + window.width * 0.6, y: row))
+                if edge.text != nil {
+                    // Two tracks of ticks: a clock on every column, and the code under it.
+                    let cell = letters * 0.34, start = window.minX + window.width * 0.78
+                    var code = UInt32(truncatingIfNeeded: (edge.text ?? "").unicodeScalars.reduce(5381) { ($0 &* 33) &+ Int($1.value) })
+                    context.setFillColor(amber)
+                    for column in 0..<14 {
+                        let x = start + Double(column) * cell * 2
+                        guard x + cell < window.maxX else { break }
+                        context.fill(CGRect(x: x, y: row + letters * 0.4, width: cell, height: letters * 0.35))
+                        if code & 1 == 1 { context.fill(CGRect(x: x, y: row, width: cell, height: letters * 0.35)) }
+                        code >>= 1
+                    }
+                }
+            }
         case .mediumFormat:
             fill(film, all)
-            let letters = unit * 0.3
-            text("▸ 7", size: letters, at: CGPoint(x: window.minX + window.width * 0.08, y: window.maxY + unit * 0.38))
-            text("7", size: letters, at: CGPoint(x: window.minX + window.width * 0.7, y: window.maxY + unit * 0.38))
+            if let edge {
+                let letters = unit * 0.3, row = window.maxY + unit * 0.38, frame = edge.frame(of: EdgePrint.mediumFormatFrames(window.size))
+                text("▸ \(frame)", size: letters, at: CGPoint(x: window.minX + window.width * 0.08, y: row))
+                if let words = edge.text { text(words, size: letters, at: CGPoint(x: window.minX + window.width * 0.32, y: row)) }
+                text("\(frame)", size: letters, at: CGPoint(x: window.minX + window.width * 0.7, y: row))
+            }
             // The camera's notches in the frame edge, where light reaches the rebate.
             context.setFillColor(grey(0.93))
             for place in [0.68, 0.76] {

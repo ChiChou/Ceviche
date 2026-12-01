@@ -271,12 +271,20 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   for colour film. **Keep Editable** saves the session before converting, so a roll can be reopened to fix one frame
   and convert again into new positives.
 - **Creative Filters.** A stack of output filters applied in order: glow, diffusion, bloom, bokeh, polarizer, AI noise
-  reduction, pro contrast, tonal contrast, detail extractor, bleach bypass, cross processing, darken and lighten
-  center, fog, reflector, light leak, dust and scratches, border and output sharpening. Diffusion's Type picks a
+  reduction, pro contrast, tonal contrast, detail extractor, bleach bypass, cross processing, faded print, disposable flash, darken and lighten
+  center, fog, reflector, light leak, analog timestamp, dust and scratches, worn print, border and output sharpening. Diffusion's Type picks a
   spread measured from real soft-focus and diffuser filters, or Custom. Glow's Style is Halo (a soft ring round each
   light), Mist (highlights soften and veil), Halation (a red film fringe), Motion (shutter drag along an angle) or
-  Streak (thin lines from point lights along an angle); Motion and Streak are turned on the picture. **Export…** opens the Export dialog for the
-  filtered photos.
+  Streak (thin lines from point lights along an angle); Motion and Streak are turned on the picture. **Analog
+  Timestamp** prints the date in a corner as a film camera's data back did, in LED segment digits and colours, with
+  numeric, month-name and 12- or 24-hour formats; it takes each photo's EXIF date, changed in its Date field or by clicking
+  the stamp on the picture. **Faded Print** ages a colour print by Years, kept in an album (warm, magenta-red) or on display (washed,
+  yellow-green), with lifted blacks and a yellowed paper. The drawn 35 mm and Medium Format borders carry the film's **Edge
+  Print**: frame numbers that follow the camera's file counter round the roll, and on 35 mm a line of text (the film speed
+  nearest the photo's ISO, or your own) with DX ticks. **Disposable Flash** gives a single-use camera's flash: the near subject lit, the
+  background falling into darkness, soft dark corners, a lab cast and coarse grain. **Worn Print** folds the print in half
+  or quarters and wears its corners and edges to the paper. The **Nostalgia** recipe puts the timestamp, dust, fading and
+  wear together. **Export…** opens the Export dialog for the filtered photos.
 - **Chart Profile.** Builds a camera profile from a photo of a color chart, for the light it was shot in.
 - **Match Series.** Matches exposure and color across a series to a reference photo.
 - **ID Photo.** Crops and checks portraits against passport, visa and ID photo rules, then exports single

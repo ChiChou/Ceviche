@@ -165,7 +165,7 @@ extension RawRenderer {
             }
         }
         // Output Sharpening only at the output's own size: a preview is another size.
-        if let filters { image = try FilterRenderer.print(image, stack: filters, sharpens: maxDimension == nil, context: context) }
+        if let filters { image = try FilterRenderer.print(image, stack: filters, sharpens: maxDimension == nil, photo: FilterRenderer.PrintPhoto(info), context: context) }
         if !settings.preserveAlpha || !settings.format.supportsAlpha {
             image = image.composited(over: CIImage(color: .white).cropped(to: image.extent))
         }

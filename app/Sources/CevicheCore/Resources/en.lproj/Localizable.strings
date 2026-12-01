@@ -446,6 +446,7 @@
 "An indexing request is already running." = "An indexing request is already running.";
 "An inpainting model redraws what is painted over from its surroundings, instead of copying a patch" = "An inpainting model redraws what is painted over from its surroundings, instead of copying a patch";
 "An item named “%1$@” already exists." = "An item named “%1$@” already exists.";
+"Analog Timestamp" = "Analog Timestamp";
 "Analyze the photo again, for example after rotating it or changing lens correction" = "Analyze the photo again, for example after rotating it or changing lens correction";
 "Analyze the photos first." = "Analyze the photos first.";
 "Analyzing %1$@ (%2$@ of %3$@)" = "Analyzing %1$@ (%2$@ of %3$@)";
@@ -580,6 +581,8 @@
 "Border" = "Border";
 "Both" = "Both";
 "Bottom" = "Bottom";
+"Bottom Left" = "Bottom Left";
+"Bottom Right" = "Bottom Right";
 "Bottom left" = "Bottom left";
 "Bottom right" = "Bottom right";
 "Bounce" = "Bounce";
@@ -655,6 +658,7 @@
 "Capture metadata could not be encoded." = "Capture metadata could not be encoded.";
 "Captured" = "Captured";
 "Carrier Print" = "Carrier Print";
+"Cast" = "Cast";
 "Catalog" = "Catalog";
 "Catalog Deleted on Another Mac" = "Catalog Deleted on Another Mac";
 "Catalog Info" = "Catalog Info";
@@ -1043,6 +1047,7 @@
 "Dismiss" = "Dismiss";
 "Display P3" = "Display P3";
 "Display P3 + HDR gain map" = "Display P3 + HDR gain map";
+"Disposable Flash" = "Disposable Flash";
 "Distance from the edges, as a share of the photo's short edge" = "Distance from the edges, as a share of the photo's short edge";
 "Distortion" = "Distortion";
 "Distortion and vignetting correction from the RAW decoder" = "Distortion and vignetting correction from the RAW decoder";
@@ -1117,6 +1122,7 @@
 "Each photo as a JPEG at the document's size, within its upload limits, to print or send" = "Each photo as a JPEG at the document's size, within its upload limits, to print or send";
 "Earlier version restored" = "Earlier version restored";
 "Edge" = "Edge";
+"Edge Print" = "Edge Print";
 "Edge masking" = "Edge masking";
 "Edge to Edge" = "Edge to Edge";
 "Edge-Aware" = "Edge-Aware";
@@ -1262,6 +1268,7 @@
 "Faces appear here as photos are analyzed." = "Faces appear here as photos are analyzed.";
 "Facial Skin" = "Facial Skin";
 "Facing camera" = "Facing camera";
+"Faded Print" = "Faded Print";
 "Failures" = "Failures";
 "Falloff" = "Falloff";
 "Far limit" = "Far limit";
@@ -1353,6 +1360,7 @@
 "Folders" = "Folders";
 "Folders can only be created inside the library." = "Folders can only be created inside the library.";
 "Folder…" = "Folder…";
+"Folds" = "Folds";
 "Follow Capture Time" = "Follow Capture Time";
 "Follow Capture Time places each photo by when it was taken, so bursts keep the series’ pace and pauses are filled; the video can then have more or fewer frames than photos" = "Follow Capture Time places each photo by when it was taken, so bursts keep the series’ pace and pauses are filled; the video can then have more or fewer frames than photos";
 "Font" = "Font";
@@ -1444,6 +1452,7 @@
 "Hair over eyes" = "Hair over eyes";
 "Hairs" = "Hairs";
 "Halation" = "Halation";
+"Half" = "Half";
 "Half frame" = "Half frame";
 "Halo" = "Halo";
 "Hand" = "Hand";
@@ -1542,6 +1551,7 @@
 "In Trash" = "In Trash";
 "In Trash since %1$@" = "In Trash since %1$@";
 "In Use" = "In Use";
+"In an Album" = "In an Album";
 "In catalog folder" = "In catalog folder";
 "In iCloud" = "In iCloud";
 "In the result. Click to leave it out." = "In the result. Click to leave it out.";
@@ -1664,6 +1674,7 @@
 "Keep thumbnails up to" = "Keep thumbnails up to";
 "Keeps the brightest value: light and star trails" = "Keeps the brightest value: light and star trails";
 "Keeps the darkest value" = "Keeps the darkest value";
+"Kept" = "Kept";
 "Kept in real time" = "Kept in real time";
 "Kept on this Mac and shared by every catalog." = "Kept on this Mac and shared by every catalog.";
 "Kept on this Mac and shared by every catalog; they are not synced to iCloud. Choose one under Watermark in the export dialog." = "Kept on this Mac and shared by every catalog; they are not synced to iCloud. Choose one under Watermark in the export dialog.";
@@ -2106,6 +2117,7 @@
 "None found" = "None found";
 "Normal" = "Normal";
 "Nose width" = "Nose width";
+"Nostalgia" = "Nostalgia";
 "Not a .cube lookup table." = "Not a .cube lookup table.";
 "Not a DNG camera profile." = "Not a DNG camera profile.";
 "Not allowed" = "Not allowed";
@@ -2156,6 +2168,7 @@
 "Oldest First" = "Oldest First";
 "On" = "On";
 "On %1$@; downloads when opened" = "On %1$@; downloads when opened";
+"On Display" = "On Display";
 "One" = "One";
 "One Frame per Photo" = "One Frame per Photo";
 "One Photo" = "One Photo";
@@ -2259,6 +2272,7 @@
 "Photo" = "Photo";
 "Photo (9:16)" = "Photo (9:16)";
 "Photo Corners" = "Photo Corners";
+"Photo Date" = "Photo Date";
 "Photo couldn’t be aligned" = "Photo couldn’t be aligned";
 "Photo is in Trash." = "Photo is in Trash.";
 "Photo is no longer in this catalog." = "Photo is no longer in this catalog.";
@@ -2374,6 +2388,7 @@
 "Put the other faces into this photo" = "Put the other faces into this photo";
 "Put the photo back in the library (⌘⌫)" = "Put the photo back in the library (⌘⌫)";
 "Quality" = "Quality";
+"Quarters" = "Quarters";
 "Queued for analysis" = "Queued for analysis";
 "QuickTime (.mov)" = "QuickTime (.mov)";
 "RAW" = "RAW";
@@ -3142,6 +3157,8 @@
 "Too many retouch areas." = "Too many retouch areas.";
 "Tools" = "Tools";
 "Top" = "Top";
+"Top Left" = "Top Left";
+"Top Right" = "Top Right";
 "Top and Bottom" = "Top and Bottom";
 "Top left" = "Top left";
 "Top level" = "Top level";
@@ -3288,6 +3305,7 @@
 "Watermark text" = "Watermark text";
 "Watermarks" = "Watermarks";
 "Waveform" = "Waveform";
+"Wear" = "Wear";
 "WebP stores 8-bit SDR pixels, with optional transparency. Lossless preserves those rendered pixels, not the original RAW precision." = "WebP stores 8-bit SDR pixels, with optional transparency. Lossless preserves those rendered pixels, not the original RAW precision.";
 "WebP supports at most 16,383 pixels on either edge. Choose a smaller export size." = "WebP supports at most 16,383 pixels on either edge. Choose a smaller export size.";
 "Website" = "Website";
@@ -3316,6 +3334,7 @@
 "Working" = "Working";
 "Working precision" = "Working precision";
 "Worn Film" = "Worn Film";
+"Worn Print" = "Worn Print";
 "Would show: %1$@" = "Would show: %1$@";
 "Writing %1$@" = "Writing %1$@";
 "Writing %1$@ %2$@" = "Writing %1$@ %2$@";
@@ -3338,6 +3357,7 @@
 "XMP structures are too deeply nested." = "XMP structures are too deeply nested.";
 "Y" = "Y";
 "YYYY-MM-DD" = "YYYY-MM-DD";
+"Years" = "Years";
 "Yellow" = "Yellow";
 "You can recover photos from the Trash until it is emptied. Originals are not changed." = "You can recover photos from the Trash until it is emptied. Originals are not changed.";
 "YouTube" = "YouTube";
@@ -3380,6 +3400,8 @@
 "film medium|Negative" = "Negative";
 "film medium|View" = "View";
 "film|Develop" = "Develop";
+"film|Frame" = "Frame";
+"film|Frame + Text" = "Frame + Text";
 "film|Texture" = "Texture";
 "frame|Border" = "Border";
 "glasses|Allowed" = "Allowed";

@@ -1,0 +1,16 @@
+DSEG — segment fonts for Analog Timestamp
+
+Upstream: https://github.com/keshikan/DSEG
+Release: v0.46, fonts-DSEG_v046.zip
+Retrieved: 2026-12-01
+Bundled in CevicheCore resources, Fonts/:
+  DSEG7-Classic/DSEG7Classic-BoldItalic.ttf
+    SHA-256: 92a2031f3645b9b02adf5457adddefde47cadd05190514b24ab7a1a7fff20456
+  DSEG14-Classic/DSEG14Classic-BoldItalic.ttf
+    SHA-256: a769ad2ef3e981749c85af363751ea0c008cdbfe8771aa74ba9ade7d43b81ca5
+
+The font bytes are unmodified. Creative Filters › Analog Timestamp draws the date with them
+into a mask: DSEG7 for numbers, DSEG14 for month names and AM/PM. DSEG7 has no apostrophe;
+the app draws the year's apostrophe from part of its "1".
+The accompanying LICENSE is the unmodified upstream DSEG-LICENSE.txt. No separate NOTICE
+is supplied upstream.
