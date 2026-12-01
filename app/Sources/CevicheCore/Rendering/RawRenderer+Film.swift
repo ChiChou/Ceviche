@@ -2,7 +2,7 @@ import CoreImage
 import Foundation
 import simd
 
-/// Darkroom tools for the Film section: a test strip of print exposures, a ring-around of color balance and the
+/// Tools for the Film section: a test strip of print exposures, a ring-around of color balance and the
 /// balance that prints a picked spot neutral.
 extension RawRenderer {
     /// The photo as a test strip: side-by-side bands printed at `steps` stops from the current print exposure, at the
@@ -62,7 +62,7 @@ extension RawRenderer {
         }
     }
 
-    /// The photo through each of `films`, `size` pixels on the long side, for the Darkroom's stock previews. The
+    /// The photo through each of `films`, `size` pixels on the long side, for Film's stock previews. The
     /// scene is developed once and kept for the next batch; each film exposes, develops and prints it without the
     /// spatial effects, which are finer than a preview's pixels.
     public func filmPreviews(_ adjustments: Adjustments, films: [FilmSimulation], size: Double) throws -> [CGImage?] {

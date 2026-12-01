@@ -27,12 +27,14 @@ public enum DevelopPreset {
     }
 
     /// Applies preset fields to the current development. Native Ceviche recipes contribute
-    /// only development and white balance, never geometry, masks or retouching.
+    /// only development and white balance, never geometry, masks or retouching. A native reset puts what it names
+    /// back to `defaults`, the photo's own, rather than to the values it was written with.
     public static func apply(_ url: URL, to base: Adjustments, defaults: Adjustments, profiles: CameraProfileResolver? = nil) throws -> (Adjustments, [String]) {
         let packet = try packet(url)
         let imported = try XMPCodec.apply(packet, to: base, defaults: defaults, profiles: profiles)
         if packet.value("Recipe", namespace: XMPPacket.native) != nil, imported.warnings.isEmpty {
-            var transfer = EditTransfer(sourceName: url.lastPathComponent, adjustments: imported.adjustments)
+            let resets = packet.nativeValue("PresetResets") == "True"
+            var transfer = EditTransfer(sourceName: url.lastPathComponent, adjustments: resets ? defaults : imported.adjustments)
             // A saved preset names what it carries; the photo keeps the rest.
             if let saved = packet.nativeValue("PresetItems") {
                 transfer.items = Set(saved.split(separator: ",").compactMap { EditTransferItem(rawValue: String($0)) }).intersection(EditTransferItem.defaults)

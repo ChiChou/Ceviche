@@ -118,9 +118,10 @@ Closing a tool stops measuring the photos it asked for. Their large preview show
 - **Defringe.** Reduces purple and green fringes along edges. The eyedropper sets the hue range from a fringe in the photo, and both the amount and hue range are adjustable.
 - **Looks.** Presets, camera profiles, DCP looks, `.cube` and Hald LUTs, and XMP develop presets from other raw editors. The Looks panel has two
   tabs: Built-in lists the included presets by category, one open at a time, and Mine the presets and LUTs you saved
-  or imported, in their folders. Whatever is on the photo (preset, camera profile, imported look or LUT) shows above
+  or imported, in their folders. Tools holds the resets (Reset, Reset Light, Color, Profile, Detail, Effects and Optics),
+  each putting its part of the development back to how the photo opened. Whatever is on the photo (preset, camera profile, imported look or LUT) shows above
   the library with its Amount and switch.
-- **Darkroom.** Prints the photo through a film stock and paper with a spectral model: exposure, push and pull, grain,
+- **Film.** Prints the photo through a film stock and paper with a spectral model: exposure, push and pull, grain,
   halation, paper grade, dodge and burn. Stocks and print media are picked from small prints of the photo on each;
   None leads the stocks and switches the film off, keeping its settings.
 - **Crop.** Crop with aspect presets, or a ratio of your own from Aspect › Custom… (the last six stay in the menu), rotate and flip. Upright straightens automatically, by level or vertical lines,

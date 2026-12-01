@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A bar floating over the photo (Darkroom's views, Portrait's tools, the targeted adjustment): a dark plate with the
+/// A bar floating over the photo (Film's views, Portrait's tools, the targeted adjustment): a dark plate with the
 /// app's control radius, whatever the appearance, so it reads on any picture.
 struct PhotoBar<Content: View>: View {
     @ViewBuilder let content: () -> Content

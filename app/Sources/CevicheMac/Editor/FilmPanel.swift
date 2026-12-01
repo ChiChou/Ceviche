@@ -1,7 +1,7 @@
 import SwiftUI
 import CevicheCore
 
-/// The Darkroom tab: the camera's own rendering, or the photo on film after every other edit. The Film section's
+/// The Film tab: the camera's own rendering, or the photo on film after every other edit. The Film section's
 /// stocks are small prints of the photo, made in the background as it opens, led by None, the camera's own rendering;
 /// resting on one previews it full size, clicking puts it on the photo, on the medium it is made for. The steps a
 /// picture on film goes through follow while a film is on: its exposure and development, the print or scan it is

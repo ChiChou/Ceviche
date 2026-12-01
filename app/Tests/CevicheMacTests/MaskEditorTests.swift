@@ -183,14 +183,14 @@ final class MaskEditorTests: XCTestCase {
         model.toggleTool(.crop); XCTAssertFalse(model.showInspector)
         model.toggleTool(.crop); XCTAssertTrue(model.showInspector)
     }
-    /// Darkroom is a panel like Light & Color: it reopens at launch, shows Strip and Ring only for a negative to print, and
+    /// Film is a panel like Light & Color: it reopens at launch, shows Strip and Ring only for a negative to print, and
     /// Escape returns a proof to the photo without leaving the tab.
-    @MainActor func testDarkroomShowsProofsOnlyWhereThereIsAPrintToTime() throws {
-        let suite = "DarkroomTests.\(UUID())", preferences = try XCTUnwrap(UserDefaults(suiteName: suite))
+    @MainActor func testFilmShowsProofsOnlyWhereThereIsAPrintToTime() throws {
+        let suite = "FilmTabTests.\(UUID())", preferences = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { preferences.removePersistentDomain(forName: suite) }
         let model = EditorModel(preferences: preferences)
-        model.showInspector = true; model.toolTab = .darkroom
-        XCTAssertEqual(preferences.string(forKey: "developToolTab"), ToolTab.darkroom.rawValue)
+        model.showInspector = true; model.toolTab = .film
+        XCTAssertEqual(preferences.string(forKey: "developToolTab"), ToolTab.film.rawValue)
         XCTAssertFalse(model.printing)
         model.edit { $0.film = FilmSimulation() }
         // Without the film engine the photo keeps the camera's rendering, and there is nothing to proof.
@@ -198,7 +198,7 @@ final class MaskEditorTests: XCTestCase {
         model.edit { $0.film?.medium = "negative" }
         XCTAssertFalse(model.printing, "a viewed negative is not printed")
         model.printView = .ring
-        XCTAssertTrue(model.dismissTool()); XCTAssertEqual(model.printView, .photo); XCTAssertEqual(model.toolTab, .darkroom)
+        XCTAssertTrue(model.dismissTool()); XCTAssertEqual(model.printView, .photo); XCTAssertEqual(model.toolTab, .film)
         XCTAssertFalse(model.dismissTool())
     }
     @MainActor func testCanvasPickingAccountsForFitZoomPanAndRotation() throws {

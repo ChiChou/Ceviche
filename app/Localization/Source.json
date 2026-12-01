@@ -6270,11 +6270,6 @@
     "context": "Sources/CevicheCore/Filters/CreativeFilter.swift:39"
   },
   {
-    "key": "Darkroom",
-    "source": "\"Darkroom\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:12"
-  },
-  {
     "key": "Darks",
     "source": "\"Darks\"",
     "context": "Sources/CevicheMac/Editor/EditorInspector.swift:180"
@@ -8239,8 +8234,9 @@
   {
     "key": "Film",
     "source": "\"Film\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:42",
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:12",
     "uses": [
+      "Sources/CevicheMac/Editor/EditorModel.swift:12",
       "Sources/CevicheMac/Editor/FilmPanel.swift:42",
       "Sources/CevicheMac/Tools/NegativeDialog.swift:775",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
@@ -10480,12 +10476,12 @@
   {
     "key": "Invalid template near character %1$@.",
     "source": "\"Invalid template near character \\(index).\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:165"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:167"
   },
   {
     "key": "Invalid template tone curve.",
     "source": "\"Invalid template tone curve.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:112"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:114"
   },
   {
     "key": "Invalid upright analysis.",
@@ -13983,7 +13979,7 @@
   {
     "key": "Other editors read the portable settings only; camera profiles, masks, retouch, HDR, defringing and transformed crops stay in Ceviche's recipe.",
     "source": "\"Other editors read the portable settings only; camera profiles, masks, retouch, HDR, defringing and transformed crops stay in Ceviche's recipe.\"",
-    "context": "Sources/CevicheCore/XMP/XMPExport.swift:22"
+    "context": "Sources/CevicheCore/XMP/XMPExport.swift:24"
   },
   {
     "key": "Other edits",
@@ -14859,7 +14855,7 @@
     "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:21",
     "uses": [
       "Sources/CevicheCore/Looks/DevelopPreset.swift:21",
-      "Sources/CevicheCore/Looks/DevelopPreset.swift:62"
+      "Sources/CevicheCore/Looks/DevelopPreset.swift:64"
     ]
   },
   {
@@ -18613,12 +18609,12 @@
   {
     "key": "Template has no develop settings.",
     "source": "\"Template has no develop settings.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:83"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:85"
   },
   {
     "key": "Template is too deeply nested.",
     "source": "\"Template is too deeply nested.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:208"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:210"
   },
   {
     "key": "Template must be UTF-8.",
@@ -19589,7 +19585,7 @@
   {
     "key": "This is a local adjustment brush preset; only develop presets can be applied.",
     "source": "\"This is a local adjustment brush preset; only develop presets can be applied.\"",
-    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:79"
+    "context": "Sources/CevicheCore/Looks/DevelopPreset.swift:81"
   },
   {
     "key": "This mask is created directly on the photograph.",
@@ -19607,7 +19603,7 @@
     "context": "Sources/CevicheMac/Editor/LookFiles.swift:125",
     "uses": [
       "Sources/CevicheMac/Editor/LookFiles.swift:125",
-      "Sources/CevicheCore/Looks/DevelopPreset.swift:57"
+      "Sources/CevicheCore/Looks/DevelopPreset.swift:59"
     ]
   },
   {
@@ -21147,12 +21143,12 @@
   {
     "key": "XMP exceeds 32 MB; save a Ceviche document instead.",
     "source": "\"XMP exceeds 32 MB; save a Ceviche document instead.\"",
-    "context": "Sources/CevicheCore/XMP/XMPExport.swift:123"
+    "context": "Sources/CevicheCore/XMP/XMPExport.swift:126"
   },
   {
     "key": "XMP export cannot overwrite the original image.",
     "source": "\"XMP export cannot overwrite the original image.\"",
-    "context": "Sources/CevicheCore/XMP/XMPExport.swift:128"
+    "context": "Sources/CevicheCore/XMP/XMPExport.swift:131"
   },
   {
     "key": "XMP must be UTF-8/UTF-16, at most 32 MB, and contain no DTD or entity declarations.",

@@ -3,19 +3,19 @@ import AppKit
 import UniformTypeIdentifiers
 import CevicheCore
 
-/// Rail order, correction first: Light & Color (where Develop opens), Crop, Detail and Masks, then Retouch and Portrait,
-/// which share face spots, and Looks and Darkroom, the creative renderings, together at the end.
+/// Rail order, by how often each is reached for: Light & Color (where Develop opens), Crop and Looks, then Detail and
+/// Masks, Retouch and Portrait, which share face spots, and Film, a rendering of its own, last.
 enum ToolTab: String, CaseIterable {
     var localizedTitle: String { L10n.key(rawValue) }
 
     /// `remove` is the Retouch tab, holding the Remove, Heal and Clone brushes.
-    case light = "Light & Color", crop = "Crop", detail = "Detail", masks = "Masks", remove = "Retouch", face = "Portrait", looks = "Looks", darkroom = "Darkroom", history = "History", info = "Info"
+    case light = "Light & Color", crop = "Crop", looks = "Looks", detail = "Detail", masks = "Masks", remove = "Retouch", face = "Portrait", film = "Film", history = "History", info = "Info"
     var icon: String {
-        switch self { case .face: return "face.dashed"; case .looks: return "camera.filters"; case .crop: return "crop.rotate"; case .remove: return "bandage"; case .light: return "slider.horizontal.3"; case .detail: return "triangle"; case .masks: return "circle.dashed"; case .darkroom: return "film"; case .history: return "clock.arrow.circlepath"; case .info: return "info.circle" }
+        switch self { case .face: return "face.dashed"; case .looks: return "camera.filters"; case .crop: return "crop.rotate"; case .remove: return "bandage"; case .light: return "slider.horizontal.3"; case .detail: return "triangle"; case .masks: return "circle.dashed"; case .film: return "film"; case .history: return "clock.arrow.circlepath"; case .info: return "info.circle" }
     }
     /// Single-key shortcut in Develop; the conventional letters where they exist (C crop, H heal, M masks, I info).
     var key: Character {
-        switch self { case .face: return "j"; case .looks: return "k"; case .light: return "l"; case .detail: return "t"; case .masks: return "m"; case .darkroom: return "f"; case .crop: return "c"; case .remove: return "h"; case .history: return "y"; case .info: return "i" }
+        switch self { case .face: return "j"; case .looks: return "k"; case .light: return "l"; case .detail: return "t"; case .masks: return "m"; case .film: return "f"; case .crop: return "c"; case .remove: return "h"; case .history: return "y"; case .info: return "i" }
     }
     var shortcutLabel: String { String(key).uppercased() }
     /// History and Info describe the photo rather than edit it; the rail keeps them at its foot.
@@ -102,8 +102,8 @@ final class EditorModel: ObservableObject {
     /// The brush or spot tool put down in Retouch and Portrait: the photo takes the plain pointer, to zoom and pan,
     /// and nothing is painted or added. Picking a tool, or a stroke in the list, takes it up again.
     @Published var retouchPointer = false
-    /// Darkroom is showing a film on a medium that takes an exposure, so the canvas carries the Strip and Ring proofs.
-    var printing: Bool { showInspector && toolTab == .darkroom && adjustments.rendering == .film && adjustments.film.map { $0.output?.hasExposure == true && !$0.off.contains(.print) } == true }
+    /// Film is showing a stock on a medium that takes an exposure, so the canvas carries the Strip and Ring proofs.
+    var printing: Bool { showInspector && toolTab == .film && adjustments.rendering == .film && adjustments.film.map { $0.output?.hasExposure == true && !$0.off.contains(.print) } == true }
     /// Opens a tool panel, or hides the inspector when its panel is already showing (rail click or shortcut key).
     func toggleTool(_ tab: ToolTab) {
         if showInspector && toolTab == tab { showInspector = false; return }
@@ -144,7 +144,7 @@ final class EditorModel: ObservableObject {
             cancelCrop(); return true
         case .remove, .face:
             toolTab = lastAdjustmentTab; return true
-        case .darkroom where printView != .photo:
+        case .film where printView != .photo:
             printView = .photo; return true
         default:
             return false
@@ -182,7 +182,7 @@ final class EditorModel: ObservableObject {
         toolTab = lastAdjustmentTab
         return true
     }
-    /// What the canvas shows in Darkroom: the photo, a test strip of print exposures or a ring-around of color balance.
+    /// What the canvas shows in Film: the photo, a test strip of print exposures or a ring-around of color balance.
     enum PrintView: String, CaseIterable { case photo = "Photo", strip = "Strip", ring = "Ring" }
     @Published var printView: PrintView = .photo
     /// Stops between a test strip's bands, and CC between a ring-around's prints.
@@ -610,8 +610,8 @@ final class EditorModel: ObservableObject {
     @Published var xmpReport: String?
     /// A look shown while the pointer rests on it in the Looks tab, rendered in place of `adjustments`.
     @Published var lookPreview: Adjustments?
-    /// The photo through each film stock, by stock id, for the Darkroom's list; made in the background as a photo
-    /// opens, and again when the edit they share changes while the Darkroom is shown.
+    /// The photo through each film stock, by stock id, for Film's list; made in the background as a photo
+    /// opens, and again when the edit they share changes while Film is shown.
     @Published var filmPreviews: [String: CGImage] = [:]
     /// The photo on its film through each medium the film reaches, by medium id, for the Darkroom's Print section.
     @Published var paperPreviews: [String: CGImage] = [:]

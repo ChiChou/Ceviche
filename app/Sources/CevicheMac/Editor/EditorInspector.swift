@@ -40,7 +40,7 @@ struct EditorInspector: View {
                     case .face: FacePanel(model: model)
                     case .history: HistoryPanel(model: model)
                     case .masks: MaskPanel(model: model)
-                    case .darkroom: FilmPanel(model: model)
+                    case .film: FilmPanel(model: model)
                     default: controls.disabled(!model.hasImage || model.busy).opacity(model.hasImage ? 1 : 0.4)
                     } }.id(model.documentID)
                 } }

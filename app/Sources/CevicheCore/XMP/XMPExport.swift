@@ -4,7 +4,9 @@ import Foundation
 public struct XMPPreset: Sendable {
     public let name: String
     public let items: Set<EditTransferItem>
-    public init(name: String, items: Set<EditTransferItem>) { self.name = name; self.items = items }
+    /// A reset: applied, it puts `items` back to the photo's own defaults instead of the values written.
+    public let resets: Bool
+    public init(name: String, items: Set<EditTransferItem>, resets: Bool = false) { self.name = name; self.items = items; self.resets = resets }
 }
 
 extension XMPCodec {
@@ -86,6 +88,7 @@ extension XMPCodec {
             attribute("crs:PresetType", "Normal"); attribute("crs:UUID", UUID().uuidString.replacingOccurrences(of: "-", with: ""))
             array("crs:Name", [preset.name], type: "Alt"); array("crs:Group", [DevelopPreset.userFolder], type: "Alt")
             attribute("ceviche:PresetItems", preset.items.map(\.rawValue).sorted().joined(separator: ","))
+            if preset.resets { attribute("ceviche:PresetResets", "True") }
         } else if a.quarterTurns == 0 && a.geometry.straighten == 0 && !a.geometry.flipHorizontal && !a.geometry.flipVertical && !a.geometry.uprightActive && a.geometry.transform.isIdentity {
             attribute("crs:HasCrop", a.geometry.crop == .full ? "False" : "True")
             scalar("CropTop", 1 - a.geometry.crop.y - a.geometry.crop.height); scalar("CropBottom", 1 - a.geometry.crop.y)
