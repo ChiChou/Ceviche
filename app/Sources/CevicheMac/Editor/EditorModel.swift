@@ -613,6 +613,8 @@ final class EditorModel: ObservableObject {
     /// The photo through each film stock, by stock id, for the Darkroom's list; made in the background as a photo
     /// opens, and again when the edit they share changes while the Darkroom is shown.
     @Published var filmPreviews: [String: CGImage] = [:]
+    /// The photo on its film through each medium the film reaches, by medium id, for the Darkroom's Print section.
+    @Published var paperPreviews: [String: CGImage] = [:]
     /// Looks' thumbnails by file, with the edit each was made on: the one on show until it is made again on the
     /// current edit. Made only for the tiles in view (`requestLookThumbnail`), top to bottom.
     @Published var lookThumbnails: [URL: (base: Adjustments, image: CGImage)] = [:]
@@ -628,6 +630,9 @@ final class EditorModel: ObservableObject {
     /// The edit the previews show (without the stock), once they are all made.
     var filmPreviewsKey: Adjustments?
     var filmPreviewTask: Task<Void, Never>?
+    /// The film settings the paper previews show (without the medium), once they are all made.
+    var paperPreviewsKey: Adjustments?
+    var paperPreviewTask: Task<Void, Never>?
     var lookPreviewTask: Task<Void, Never>?
     @Published var lookNotes: LookNotes?
     /// The preset last applied from the Looks tab, for its Amount; it shows while the photo is still that preset.

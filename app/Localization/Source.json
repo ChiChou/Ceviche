@@ -2707,7 +2707,7 @@
       "Sources/CevicheMac/Editor/EditorInspector.swift:135",
       "Sources/CevicheMac/Editor/EditorInspector.swift:161",
       "Sources/CevicheMac/Editor/EditorInspector.swift:265",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:59",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:44",
       "Sources/CevicheMac/Editor/GeometrySection.swift:200",
       "Sources/CevicheMac/Editor/LooksPanel.swift:359",
       "Sources/CevicheMac/Editor/MaskPanel.swift:130",
@@ -2805,7 +2805,7 @@
   {
     "key": "Analyzing tones locally…",
     "source": "\"Analyzing tones locally…\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:890"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:895"
   },
   {
     "key": "Angle",
@@ -3182,7 +3182,7 @@
     "context": "Sources/CevicheMac/Editor/EditHeaderPanel.swift:12",
     "uses": [
       "Sources/CevicheMac/Editor/EditHeaderPanel.swift:12",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:63",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:49",
       "Sources/CevicheCore/Analysis/NegativeConverter.swift:11"
     ]
   },
@@ -3528,7 +3528,7 @@
   {
     "key": "Bleach bypass",
     "source": "\"Bleach bypass\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:79"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:66"
   },
   {
     "key": "Blemishes",
@@ -3800,7 +3800,7 @@
   {
     "key": "Burn",
     "source": "\"Burn\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:103"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:90"
   },
   {
     "key": "Busy",
@@ -4688,7 +4688,7 @@
   {
     "key": "Cine",
     "source": "\"Cine\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:64"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:50"
   },
   {
     "key": "Clarity",
@@ -5916,7 +5916,7 @@
   {
     "key": "Couplers",
     "source": "\"Couplers\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:114"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:102"
   },
   {
     "key": "Cover",
@@ -6023,9 +6023,9 @@
   {
     "key": "Creative",
     "source": "\"Creative\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:65",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:51",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:65",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:51",
       "Sources/CevicheCore/Metadata/PhotoMetadata.swift:67"
     ]
   },
@@ -6788,7 +6788,7 @@
   {
     "key": "Dodge",
     "source": "\"Dodge\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:102"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:89"
   },
   {
     "key": "Dodge/Burn",
@@ -7664,7 +7664,7 @@
   {
     "key": "Expired",
     "source": "\"Expired\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:80"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:67"
   },
   {
     "key": "Export",
@@ -7911,7 +7911,7 @@
       "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:161",
       "Sources/CevicheMac/Editor/EditingControls.swift:8",
       "Sources/CevicheMac/Editor/EditorInspector.swift:71",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:91",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:78",
       "Sources/CevicheMac/Editor/RetouchPanel.swift:327",
       "Sources/CevicheMac/Editor/RetouchPanel.swift:328",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:225",
@@ -8239,9 +8239,9 @@
   {
     "key": "Film",
     "source": "\"Film\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:57",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:42",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:57",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:42",
       "Sources/CevicheMac/Tools/NegativeDialog.swift:775",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:42",
@@ -8272,23 +8272,14 @@
     "context": "Sources/CevicheCore/Adjustments/EditTransfer.swift:20"
   },
   {
-    "key": "Film rendering",
-    "source": "\"Film rendering\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:40",
-    "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:40",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:42"
-    ]
-  },
-  {
     "key": "Film rendering is not in this build",
     "source": "\"Film rendering is not in this build\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:40"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:23"
   },
   {
     "key": "Film “%1$@” not available",
     "source": "\"Film “\\(film.stock)” not available\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:23"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:24"
   },
   {
     "key": "Filmstrip",
@@ -8786,10 +8777,10 @@
   {
     "key": "Format",
     "source": "\"Format\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:74",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:61",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:74",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:74",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:61",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:61",
       "Sources/CevicheMac/Export/EditIn.swift:141",
       "Sources/CevicheMac/Export/ExportOptions.swift:17",
       "Sources/CevicheMac/Export/ExportOptions.swift:18",
@@ -9082,7 +9073,7 @@
   {
     "key": "Grade",
     "source": "\"Grade\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:90"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:77"
   },
   {
     "key": "Graded",
@@ -9092,9 +9083,9 @@
   {
     "key": "Grain",
     "source": "\"Grain\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:112",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:100",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:112",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:100",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:67"
     ]
   },
@@ -9337,9 +9328,9 @@
   {
     "key": "Halation",
     "source": "\"Halation\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:113",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:101",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:113",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:101",
       "Sources/CevicheCore/Adjustments/Glow.swift:25",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:319"
     ]
@@ -9377,10 +9368,10 @@
   {
     "key": "Head",
     "source": "\"Head\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:98",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:85",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:98",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:98",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:85",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:85",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:437",
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:205"
     ]
@@ -9716,7 +9707,7 @@
   {
     "key": "ICC profiles must be smaller than 4 MB.",
     "source": "\"ICC profiles must be smaller than 4 MB.\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:906"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:911"
   },
   {
     "key": "ID Card",
@@ -10193,9 +10184,9 @@
   {
     "key": "Instant",
     "source": "\"Instant\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:66",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:52",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:66",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:52",
       "Sources/CevicheCore/Filters/BorderRenderer.swift:17"
     ]
   },
@@ -11114,10 +11105,10 @@
   {
     "key": "Levels",
     "source": "\"Levels\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:89",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:76",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:89",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:89"
+      "Sources/CevicheMac/Editor/FilmPanel.swift:76",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:76"
     ]
   },
   {
@@ -11150,8 +11141,8 @@
     "uses": [
       "Sources/CevicheMac/Editor/EditorInspector.swift:70",
       "Sources/CevicheMac/Editor/FacePanel.swift:18",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:75",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:75",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:62",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:62",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:224",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:7",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:17",
@@ -11584,7 +11575,7 @@
   {
     "key": "M",
     "source": "\"M\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:94"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:81"
   },
   {
     "key": "MCP",
@@ -12654,9 +12645,9 @@
   {
     "key": "Negative",
     "source": "\"Negative\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:61",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:47",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:61",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:47",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:139"
     ]
   },
@@ -12672,7 +12663,7 @@
     "uses": [
       "Sources/CevicheMac/Components/Theme.swift:113",
       "Sources/CevicheMac/Editor/ColorGradingPanel.swift:154",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:95",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:82",
       "Sources/CevicheCore/IDPhoto/IDPhotoChecks.swift:90"
     ]
   },
@@ -13388,6 +13379,7 @@
       "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:89",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:35",
       "Sources/CevicheMac/Editor/EditClipboard.swift:130",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:119",
       "Sources/CevicheMac/Export/WatermarkControls.swift:61",
       "Sources/CevicheMac/Export/WatermarkControls.swift:62",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:482",
@@ -14040,9 +14032,8 @@
   {
     "key": "Output",
     "source": "\"Output\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:88",
+    "context": "Sources/CevicheMac/Tools/NightSkyToolViews.swift:70",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:88",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:70",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:263",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:264"
@@ -14169,9 +14160,9 @@
   {
     "key": "Paper",
     "source": "\"Paper\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:217",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:133",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:217",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:133",
       "Sources/CevicheMac/Editor/PrintProof.swift:225",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:140",
       "Sources/CevicheMac/Tools/NegativeDialog.swift:954"
@@ -14827,7 +14818,7 @@
   {
     "key": "Preflash",
     "source": "\"Preflash\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:99"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:86"
   },
   {
     "key": "Preparing %1$@ to print",
@@ -14936,10 +14927,9 @@
   {
     "key": "Print",
     "source": "\"Print\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:83",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:70",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:83",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:237",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:70",
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:203"
     ]
   },
@@ -14966,7 +14956,7 @@
   {
     "key": "Print film",
     "source": "\"Print film\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:217"
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:133"
   },
   {
     "key": "Printer",
@@ -15092,10 +15082,10 @@
   {
     "key": "Push",
     "source": "\"Push\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:77",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:64",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:77",
-      "Sources/CevicheMac/Editor/FilmPanel.swift:77"
+      "Sources/CevicheMac/Editor/FilmPanel.swift:64",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:64"
     ]
   },
   {
@@ -15201,7 +15191,7 @@
   {
     "key": "RGB ICC profile",
     "source": "\"RGB ICC profile\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:902"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:907"
   },
   {
     "key": "Radial",
@@ -16821,9 +16811,9 @@
   {
     "key": "Scan",
     "source": "\"Scan\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:217",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:133",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:217",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:133",
       "Sources/CevicheCore/Film/FilmCatalog.swift:18"
     ]
   },
@@ -17772,9 +17762,9 @@
   {
     "key": "Slide",
     "source": "\"Slide\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:62",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:48",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:62",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:48",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:139"
     ]
   },
@@ -21206,9 +21196,9 @@
   {
     "key": "Y",
     "source": "\"Y\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:93",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:80",
     "uses": [
-      "Sources/CevicheMac/Editor/FilmPanel.swift:93",
+      "Sources/CevicheMac/Editor/FilmPanel.swift:80",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:197"
     ]
   },
@@ -21472,19 +21462,19 @@
   {
     "key": "film medium|View",
     "source": "\"View\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:217",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:133",
     "meaning": "film medium"
   },
   {
     "key": "film|Develop",
     "source": "\"Develop\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:70",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:57",
     "meaning": "film"
   },
   {
     "key": "film|Texture",
     "source": "\"Texture\"",
-    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:108",
+    "context": "Sources/CevicheMac/Editor/FilmPanel.swift:96",
     "meaning": "film"
   },
   {

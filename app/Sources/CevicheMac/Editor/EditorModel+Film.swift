@@ -34,6 +34,55 @@ extension EditorModel {
     func invalidateFilmPreviews() {
         filmPreviewTask?.cancel(); filmPreviewTask = nil
         filmPreviews = [:]; filmPreviewsKey = nil
+        invalidatePaperPreviews()
+    }
+    func invalidatePaperPreviews() {
+        paperPreviewTask?.cancel(); paperPreviewTask = nil
+        paperPreviews = [:]; paperPreviewsKey = nil
+    }
+    /// The tile for no film among the stocks: the camera's own rendering.
+    static let noFilmPreviewID = ""
+    /// `adjustments` with the film switched off; its settings stay for when a stock is chosen again.
+    static func withoutFilm(_ adjustments: Adjustments) -> Adjustments {
+        var settings = adjustments
+        settings.film?.enabled = false; settings.aces = false
+        return settings
+    }
+    /// The paper previews show the photo on its film as set, so every film setting but the medium makes new ones.
+    static func paperPreviewsKey(_ adjustments: Adjustments) -> Adjustments {
+        var key = adjustments
+        key.film?.medium = nil
+        return key
+    }
+    /// Renders the photo on each medium its film reaches, the chosen one first. While the film's settings change,
+    /// the previews made before stay up until each is replaced; another photo edit, or another stock, starts them
+    /// blank.
+    func preparePaperPreviews(after delay: Duration = .milliseconds(300)) {
+        guard let renderer, !isLoading, adjustments.rendering == .film, let film = adjustments.film, let stock = film.film else { return }
+        let snapshot = adjustments, key = Self.paperPreviewsKey(snapshot)
+        guard key != paperPreviewsKey else { return }
+        let stale = paperPreviewsKey.map { Self.filmPreviewsKey($0) != Self.filmPreviewsKey(snapshot) || $0.film?.stock != film.stock } ?? true
+        paperPreviewTask?.cancel()
+        if stale { paperPreviews = [:] }
+        paperPreviewsKey = key
+        let current = film.output?.id
+        let media = stock.media.filter { $0.id == current } + stock.media.filter { $0.id != current }
+        let films = media.map { medium in var settings = film; settings.medium = medium.id; return settings }
+        paperPreviewTask = Task { [weak self] in
+            var completed = false
+            defer {
+                if !completed, !Task.isCancelled, self?.renderer === renderer, self?.paperPreviewsKey == key { self?.paperPreviewsKey = nil }
+            }
+            try? await Task.sleep(for: delay)
+            for batch in stride(from: 0, to: films.count, by: 2).map({ Array(films[$0..<min($0 + 2, films.count)]) }) {
+                guard !Task.isCancelled else { return }
+                guard let images = try? await renderer.filmPreviews(snapshot, films: batch, size: Self.filmPreviewSize),
+                      let self, !Task.isCancelled, self.renderer === renderer,
+                      self.paperPreviewsKey == key, Self.paperPreviewsKey(self.adjustments) == key else { return }
+                for (film, image) in zip(batch, images) { if let image, let id = film.medium { self.paperPreviews[id] = image } }
+            }
+            completed = true
+        }
     }
     /// Invalid previews stay blank while the current photo's stock previews render in batches.
     func prewarmFilmPreviews(after delay: Duration = .milliseconds(300)) {
@@ -54,6 +103,10 @@ extension EditorModel {
                 }
             }
             try? await Task.sleep(for: delay)
+            // No film first: the tile it leads the stocks with.
+            guard let camera = try? await renderer.thumbnail(Self.withoutFilm(snapshot), size: Self.filmPreviewSize),
+                  !Task.isCancelled, self?.renderer === renderer, self?.filmPreviewsKey == key else { return }
+            self?.filmPreviews[Self.noFilmPreviewID] = camera
             // Two at a time: a film under the pointer waits for no more than that before it is previewed.
             for batch in stride(from: 0, to: films.count, by: 2).map({ Array(films[$0..<min($0 + 2, films.count)]) }) {
                 guard !Task.isCancelled else { return }

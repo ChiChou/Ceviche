@@ -955,23 +955,9 @@ struct NegativePrintPanel: View {
                 Text(L10n.tr("Stock")).tag(true)
             }
             .pickerStyle(.segmented).labelsHidden().fixedSize().frame(maxWidth: .infinity).disabled(model.print == nil && !showsStocks)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 12) {
+            PreviewGroup {
                 ForEach(Array(choices.enumerated()), id: \.element.id) { index, choice in
-                    let chosen = isChosen(choice.print)
-                    Button { model.print = choice.print } label: {
-                        VStack(spacing: 4) {
-                            Color.black.opacity(0.25).aspectRatio(3 / 2, contentMode: .fit)
-                                .overlay {
-                                    if let image = pictures[index] { Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: .fit) }
-                                    else { ProgressView().controlSize(.small) }
-                                }
-                                .clipped()
-                                .overlay { Rectangle().strokeBorder(chosen ? Theme.accent : .clear, lineWidth: 2) }
-                            Text(choice.name).font(.system(size: 10)).foregroundStyle(chosen ? .primary : .secondary)
-                                .lineLimit(2, reservesSpace: true).multilineTextAlignment(.center).frame(maxWidth: .infinity)
-                        }.contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).help(choice.name).accessibilityLabel(choice.name).accessibilityAddTraits(chosen ? .isSelected : [])
+                    PreviewTile(name: choice.name, image: pictures[index], chosen: isChosen(choice.print), choose: { model.print = choice.print })
                 }
             }
         }
