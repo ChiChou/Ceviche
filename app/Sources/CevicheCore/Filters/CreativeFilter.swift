@@ -3,26 +3,26 @@ import Foundation
 /// The photographic filters the Filters dialog applies on the way out. Scene filters work on the developed photo's
 /// light, as a filter on the lens would; print filters work on the picture at its output size.
 public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identifiable {
-    case glow, diffusion, bloom, polarizer, denoise, bokeh, proContrast, tonalContrast, detailExtractor, bleachBypass, crossProcess, center, fog, reflector, lightLeak, dust, border, outputSharpen, timestamp
+    case glow, diffusion, bloom, polarizer, denoise, bokeh, proContrast, tonalContrast, detailExtractor, bleachBypass, crossProcess, center, fog, reflector, lightLeak, dust, border, outputSharpen, timestamp, fadedPrint
     public var id: String { rawValue }
     public enum Slot: Sendable { case scene, print }
     public var slot: Slot {
         switch self {
         case .glow, .diffusion, .bloom, .polarizer, .denoise, .bokeh: .scene
-        case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .border, .outputSharpen, .dust: .print
+        case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .fadedPrint, .border, .outputSharpen, .dust: .print
         }
     }
     /// Where a filter goes when it is switched on: noise before anything spreads it, the sky before the veils over
     /// it, tone before colour, light on the picture after both, the date the camera printed under the dust on the film,
-    /// sharpening last.
+    /// the years over everything printed, sharpening last.
     public static let renderOrder: [CreativeFilterKind] = [.denoise, .polarizer, .bokeh, .diffusion, .bloom, .glow,
                                                            .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess,
-                                                           .fog, .reflector, .center, .lightLeak, .timestamp, .dust, .border, .outputSharpen]
+                                                           .fog, .reflector, .center, .lightLeak, .timestamp, .dust, .fadedPrint, .border, .outputSharpen]
     /// The library's groups, by what a filter is for.
     public static var groups: [(title: String, kinds: [CreativeFilterKind])] {
         [(L10n.tr("Lens"), [.glow, .diffusion, .bloom, .bokeh, .polarizer, .denoise]),
          (L10n.tr("Contrast"), [.proContrast, .tonalContrast, .detailExtractor]),
-         (L10n.tr("Color"), [.bleachBypass, .crossProcess]),
+         (L10n.tr("Color"), [.bleachBypass, .crossProcess, .fadedPrint]),
          (L10n.tr("Light"), [.center, .fog, .reflector, .lightLeak]),
          (L10n.tr("Finish"), [.timestamp, .dust, .border, .outputSharpen])]
     }
@@ -48,6 +48,7 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .border: L10n.tr("Border", context: "frame")
         case .outputSharpen: L10n.tr("Output Sharpening")
         case .timestamp: L10n.tr("Analog Timestamp")
+        case .fadedPrint: L10n.tr("Faded Print")
         }
     }
     public var symbol: String {
@@ -71,6 +72,7 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .border: "square.dashed"
         case .outputSharpen: "triangle"
         case .timestamp: "calendar"
+        case .fadedPrint: "hourglass"
         }
     }
     /// What Amount runs to, in percent, and where it starts.
@@ -78,6 +80,8 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         switch self {
         case .bloom: 0...30
         case .border: 0...20
+        // Years.
+        case .fadedPrint: 0...50
         case .outputSharpen: 0...200
         default: 0...100
         }
@@ -89,6 +93,7 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .bloom: 5
         case .diffusion, .denoise, .reflector, .lightLeak, .bokeh, .dust: 50
         case .fog: 40
+        case .fadedPrint: 20
         case .bleachBypass, .crossProcess: 70
         // Percent of the long side.
         case .border: 4
@@ -97,7 +102,15 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         }
     }
     /// What Amount is called on the row; a border's is its width.
-    public var amountTitle: String { self == .border ? L10n.tr("Width") : L10n.tr("Amount") }
+    public var amountTitle: String {
+        switch self {
+        case .border: L10n.tr("Width")
+        case .fadedPrint: L10n.tr("Years")
+        default: L10n.tr("Amount")
+        }
+    }
+    /// The unit Amount is shown in.
+    public var amountUnit: String { self == .fadedPrint ? "" : "%" }
     /// True for a filter placed on the picture: its "x" and "y" are a point in percent from the top left.
     public var isPlaced: Bool { self == .center || self == .bokeh }
     public var parameters: [CreativeFilterParameter] {
@@ -161,6 +174,8 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
              .init("tone", L10n.tr("Tone"), 0...1, 0, choices: [L10n.tr("White"), L10n.tr("Black")])]
         case .outputSharpen:
             [.init("medium", L10n.tr("For"), 0...2, 0, choices: [L10n.tr("Screen"), L10n.tr("Glossy"), L10n.tr("Matte")])]
+        case .fadedPrint:
+            [.init("storage", L10n.tr("Kept"), 0...1, 0, choices: [L10n.tr("In an Album"), L10n.tr("On Display")])]
         case .timestamp:
             // The date is picked on the picture; "shift" is how far from the photo's own, in minutes (±100 years).
             [.init("format", L10n.tr("Format"), 0...Double(AnalogTimestamp.formats.count - 1), 0, choices: AnalogTimestamp.formats),

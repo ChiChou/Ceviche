@@ -1265,6 +1265,7 @@
 "Faces appear here as photos are analyzed." = "Faces appear here as photos are analyzed.";
 "Facial Skin" = "Facial Skin";
 "Facing camera" = "Facing camera";
+"Faded Print" = "Faded Print";
 "Failures" = "Failures";
 "Falloff" = "Falloff";
 "Far limit" = "Far limit";
@@ -1545,6 +1546,7 @@
 "In Trash" = "In Trash";
 "In Trash since %1$@" = "In Trash since %1$@";
 "In Use" = "In Use";
+"In an Album" = "In an Album";
 "In catalog folder" = "In catalog folder";
 "In iCloud" = "In iCloud";
 "In the result. Click to leave it out." = "In the result. Click to leave it out.";
@@ -1667,6 +1669,7 @@
 "Keep thumbnails up to" = "Keep thumbnails up to";
 "Keeps the brightest value: light and star trails" = "Keeps the brightest value: light and star trails";
 "Keeps the darkest value" = "Keeps the darkest value";
+"Kept" = "Kept";
 "Kept in real time" = "Kept in real time";
 "Kept on this Mac and shared by every catalog." = "Kept on this Mac and shared by every catalog.";
 "Kept on this Mac and shared by every catalog; they are not synced to iCloud. Choose one under Watermark in the export dialog." = "Kept on this Mac and shared by every catalog; they are not synced to iCloud. Choose one under Watermark in the export dialog.";
@@ -2159,6 +2162,7 @@
 "Oldest First" = "Oldest First";
 "On" = "On";
 "On %1$@; downloads when opened" = "On %1$@; downloads when opened";
+"On Display" = "On Display";
 "One" = "One";
 "One Frame per Photo" = "One Frame per Photo";
 "One Photo" = "One Photo";
@@ -3344,6 +3348,7 @@
 "XMP structures are too deeply nested." = "XMP structures are too deeply nested.";
 "Y" = "Y";
 "YYYY-MM-DD" = "YYYY-MM-DD";
+"Years" = "Years";
 "Yellow" = "Yellow";
 "You can recover photos from the Trash until it is emptied. Originals are not changed." = "You can recover photos from the Trash until it is emptied. Originals are not changed.";
 "YouTube" = "YouTube";

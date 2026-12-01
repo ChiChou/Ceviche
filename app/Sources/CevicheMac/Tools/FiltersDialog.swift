@@ -705,7 +705,7 @@ private struct FilterSettings: View {
         VStack(alignment: .leading, spacing: 10) {
             Group {
                 // A pictured border has its own width and paper.
-                if !pictured { slider(filter.kind.amountTitle, value: $filter.amount, range: filter.kind.amountRange, unit: "%") }
+                if !pictured { slider(filter.kind.amountTitle, value: $filter.amount, range: filter.kind.amountRange, unit: filter.kind.amountUnit) }
                 ForEach(filter.kind.parameters.filter { !$0.hidden }.map(shown)) { parameter in
                     if filter.kind == .timestamp, let choices = parameter.choices, parameter.key == "color" || parameter.key == "corner" {
                         HStack(spacing: 8) {

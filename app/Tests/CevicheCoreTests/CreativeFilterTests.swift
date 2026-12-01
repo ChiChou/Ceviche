@@ -304,6 +304,29 @@ final class CreativeFilterTests: XCTestCase {
         XCTAssertEqual(try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), captureTime: nil, context: context).extent, dark.extent, "no date, no stamp")
     }
 
+    /// Faded Print: an album print drifts warm and red, one on display yellow-green; blacks lift, white stays near
+    /// white, and more years fade more.
+    func testFadedPrintDriftsByHowItWasKept() throws {
+        let render = { (image: CIImage) -> [Float] in
+            var pixels = [Float](repeating: 0, count: 4)
+            self.context.render(image, toBitmap: &pixels, rowBytes: 16, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBAf, colorSpace: self.space)
+            return Array(pixels[0..<3])
+        }
+        let grey = CIImage(color: CIColor(red: 0.18, green: 0.18, blue: 0.18, colorSpace: space)!).cropped(to: CGRect(x: 0, y: 0, width: 4, height: 4))
+        let black = CIImage(color: CIColor(red: 0.002, green: 0.002, blue: 0.002, colorSpace: space)!).cropped(to: CGRect(x: 0, y: 0, width: 4, height: 4))
+        var faded = CreativeFilter(.fadedPrint)
+        let album = render(FilterRenderer.fadedPrint(grey, filter: faded))
+        XCTAssertGreaterThan(album[0], album[1]); XCTAssertGreaterThan(album[0], album[2], "cyan gone first: red")
+        XCTAssertGreaterThan(render(FilterRenderer.fadedPrint(black, filter: faded))[1], 0.006, "the blacks lift")
+        faded["storage"] = 1
+        let shown = render(FilterRenderer.fadedPrint(grey, filter: faded))
+        XCTAssertGreaterThan(shown[1], shown[0], "magenta gone first: green")
+        faded["storage"] = 0; faded.amount = 40
+        XCTAssertGreaterThan(render(FilterRenderer.fadedPrint(grey, filter: faded))[0], album[0], "more years, more fade")
+        XCTAssertGreaterThan(render(FilterRenderer.fadedPrint(CIImage(color: CIColor(red: 1, green: 1, blue: 1, colorSpace: space)!).cropped(to: CGRect(x: 0, y: 0, width: 4, height: 4)), filter: faded)).min()!, 0.75, "white paper, a little stained")
+        XCTAssertEqual(CreativeFilterKind.fadedPrint.amountUnit, "")
+    }
+
     /// The contrast filters stay finite on a hard picture: pure black, colours outside the gamut (a negative
     /// channel), and highlights far above white, one after another as a chain runs them.
     func testContrastFiltersStayFiniteOnAHardPicture() throws {

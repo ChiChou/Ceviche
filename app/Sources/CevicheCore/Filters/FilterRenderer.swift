@@ -28,7 +28,7 @@ enum FilterRenderer {
             case .polarizer: image = try polarizer(image, filter: filter, photo: photo, context: context)
             case .denoise: image = try rendered(NAFNetDenoiseKernel.denoised(image, amount: filter.amount, run: denoise), context: context)
             case .bokeh: image = bokeh(image, filter: filter)
-            case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .border, .outputSharpen, .dust: break
+            case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .fadedPrint, .border, .outputSharpen, .dust: break
             }
         }
         return image
@@ -61,6 +61,7 @@ enum FilterRenderer {
             case .center: image = center(image, filter: filter)
             case .bleachBypass: image = bleachBypass(image, filter: filter)
             case .crossProcess: image = crossProcess(image, filter: filter)
+            case .fadedPrint: image = fadedPrint(image, filter: filter)
             case .fog: image = fog(image, filter: filter)
             case .reflector: image = reflector(image, filter: filter)
             case .lightLeak: image = lightLeak(image, filter: filter)
@@ -376,6 +377,21 @@ enum FilterRenderer {
         guard filter.amount > 0 else { return image }
         return bleach.apply(extent: image.extent, arguments: [image, CIVector(x: filter.amount / 100, y: filter["contrast"] / 100, z: filter["saturation"] / 100)])!
     }
+    /// A colour print after years: each dye loses density at its own rate, so the picture drifts in colour, its blacks
+    /// lift and its contrast falls; the paper yellows. In an album, in the dark, the cyan dye goes first and the print
+    /// turns warm and magenta-red; on display, light takes the magenta first and leaves it washed and yellow-green.
+    /// The fade is `1 − e^(−years / 25)` of each dye's share, so it slows as the years pass.
+    static func fadedPrint(_ image: CIImage, filter: CreativeFilter) -> CIImage {
+        guard filter.amount > 0 else { return image }
+        let t = 1 - exp(-filter.amount / 25)
+        // Share of each dye's density lost at full fade (cyan, magenta, yellow, on red, green, blue), and the stain.
+        let album = filter["storage"] < 0.5
+        let loss = album ? CIVector(x: 0.6, y: 0.25, z: 0.35) : CIVector(x: 0.35, y: 0.6, z: 0.45)
+        let stain = album ? CIVector(x: 0.01, y: 0.03, z: 0.09) : CIVector(x: 0.01, y: 0.02, z: 0.05)
+        // The deepest black a print holds falls from about 2.4 toward 1.4 as the dyes thin.
+        return fade.apply(extent: image.extent, arguments: [image, CIVector(x: loss.x * t, y: loss.y * t, z: loss.z * t),
+                                                            CIVector(x: stain.x * t, y: stain.y * t, z: stain.z * t), 2.4 - 1.0 * t])!
+    }
     /// Film in the other process's chemistry: slide film in C-41 comes out hard, with yellow-green highlights and
     /// blue shadows; negative film in E-6 soft and cool.
     static func crossProcess(_ image: CIImage, filter: CreativeFilter) -> CIImage {
@@ -442,6 +458,14 @@ enum FilterRenderer {
         extern "C" [[ stitchable ]] float4 \(name)(\(signature)) { \(body) }
         """)[0] as! CIColorKernel
     }
+    /// Print densities scaled down, held under the print's deepest black and stained, then back to light; what is above white stays above it.
+    private static let fade = kernel("filterFadedPrint", "coreimage::sample_t s, float3 loss, float3 stain, float dmax", """
+        float3 x = clamp(s.rgb, 1e-5, 1.0);
+        // A new print holds no more than about 2.4 of density: a channel near zero is that black, not deeper.
+        float3 printed = 2.4 * tanh(-log10(x) / 2.4);
+        float3 density = dmax * tanh(printed * (1.0 - loss) / dmax) + stain;
+        return float4(pow(float3(10.0), -density) + max(s.rgb - 1.0, 0.0), s.a);
+        """)
     /// Log2 luminance, for the guided filter. The luminance is held to what a half-float can carry: a highlight that
     /// overflowed (the sun, after a filter before this one raised it) would otherwise be infinite, and the blurs that
     /// follow would spread it across the picture as a dark patch.
