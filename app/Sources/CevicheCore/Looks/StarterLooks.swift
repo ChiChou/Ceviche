@@ -12,15 +12,24 @@ import Foundation
 public enum StarterLooks {
     public struct Look: Sendable {
         public let name: String
+        /// What this look carries where it isn't the pack's.
+        var items: Set<EditTransferItem>? = nil
         let make: @Sendable (inout Adjustments) -> Void
+        init(name: String, items: Set<EditTransferItem>? = nil, make: @escaping @Sendable (inout Adjustments) -> Void = { _ in }) {
+            self.name = name; self.items = items; self.make = make
+        }
     }
     public struct Pack: Sendable {
         /// The folder in Presets, and the pack's name.
         public let folder: String
         /// The groups of settings every look of the pack sets, and so what applying one replaces.
         public let items: Set<EditTransferItem>
+        /// Its looks are resets: each puts what it carries back to the photo's own defaults.
+        public var resets = false
         let prepare: @Sendable (inout Adjustments) -> Void
         public let looks: [Look]
+        /// What `look` sets, and so what applying it replaces.
+        public func items(_ look: Look) -> Set<EditTransferItem> { look.items ?? items }
         /// A look's settings on a fresh development.
         public func adjustments(_ look: Look) -> Adjustments {
             var settings = Adjustments()
@@ -29,7 +38,7 @@ public enum StarterLooks {
         }
     }
 
-    public static let packs = [color, blackWhite]
+    public static let packs = [color, blackWhite, tools]
 
     /// Writes every pack into `library`'s Presets, a folder each, leaving any file already there as it is: a look the
     /// photographer changed is theirs. Answers how many were written.
@@ -42,7 +51,7 @@ public enum StarterLooks {
             for look in pack.looks {
                 let url = folder.appendingPathComponent(look.name + ".xmp")
                 guard !FileManager.default.fileExists(atPath: url.path) else { continue }
-                let data = try XMPCodec.encode(adjustments: pack.adjustments(look).validated(), preset: XMPPreset(name: look.name, items: pack.items))
+                let data = try XMPCodec.encode(adjustments: pack.adjustments(look).validated(), preset: XMPPreset(name: look.name, items: pack.items(look), resets: pack.resets))
                 try data.write(to: url, options: .atomic)
                 written += 1
             }
@@ -100,5 +109,20 @@ public enum StarterLooks {
         Look(name: "Grade Hard") { $0.parametricCurve.shadows = -8; $0.parametricCurve.darks = -24; $0.parametricCurve.lights = 20; $0.parametricCurve.highlights = 6 },
         toner("Toned Sepia", shadows: (35, 20), highlights: (45, 12)),
         toner("Toned Selenium", shadows: (270, 14), highlights: (40, 5), balance: -20),
+    ])
+
+    // MARK: Tools
+
+    /// Not looks but tools, as the general presets every editor has: each puts one part of the development back to
+    /// how the photo opened (its camera's profile, lens and noise defaults, not a blank), leaving the rest of the edit.
+    /// Reset takes the whole development back; composition, masks and retouching stay, as they do for every preset.
+    public static let tools = Pack(folder: "Tools", items: EditTransferItem.defaults, resets: true, prepare: { _ in }, looks: [
+        Look(name: "Reset"),
+        Look(name: "Reset Light", items: Set(EditTransferItem.allCases.filter { $0.section == .light })),
+        Look(name: "Reset Color", items: Set(EditTransferItem.allCases.filter { $0.section == .color })),
+        Look(name: "Reset Profile", items: [.cameraProfile, .toneResponse]),
+        Look(name: "Reset Detail", items: Set(EditTransferItem.allCases.filter { $0.section == .detail })),
+        Look(name: "Reset Effects", items: Set(EditTransferItem.allCases.filter { $0.section == .effects })),
+        Look(name: "Reset Optics", items: Set(EditTransferItem.allCases.filter { $0.section == .optics })),
     ])
 }

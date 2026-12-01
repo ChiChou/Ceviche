@@ -12,7 +12,7 @@ final class StarterLooksTests: XCTestCase {
         XCTAssertEqual(try StarterLooks.install(in: library), count)
         XCTAssertEqual(try StarterLooks.install(in: library), 0)
         var base = Adjustments(); base.exposure = 0.7; base.highlights = -40; base.temperature = 4300; base.sharpness = 31
-        for pack in StarterLooks.packs {
+        for pack in StarterLooks.packs where !pack.resets {
             XCTAssertEqual(Set(pack.looks.map(\.name)).count, pack.looks.count)
             let folder = library.folder(.presets).appendingPathComponent(pack.folder)
             var previous = base
@@ -37,6 +37,32 @@ final class StarterLooksTests: XCTestCase {
                 previous = applied
             }
         }
+    }
+
+    /// A reset puts what it names back to the photo's own defaults, not to blank settings, and leaves the rest of the
+    /// edit: Reset Light keeps the white balance and the camera's sharpening, Reset takes the whole development back.
+    func testResetsReturnToThePhotosDefaults() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let library = LookLibrary(root: root)
+        try StarterLooks.install(in: library)
+        let folder = library.folder(.presets).appendingPathComponent(StarterLooks.tools.folder)
+        var defaults = Adjustments(); defaults.exposure = 0.3; defaults.sharpness = 40
+        var edited = defaults; edited.exposure = 1.2; edited.highlights = -60; edited.temperature = 4300; edited.sharpness = 90; edited.vignette = 20
+        func apply(_ name: String) throws -> Adjustments {
+            let (applied, warnings) = try DevelopPreset.apply(folder.appendingPathComponent(name + ".xmp"), to: edited, defaults: defaults)
+            XCTAssertTrue(warnings.isEmpty, "\(name): \(warnings)")
+            return applied
+        }
+        XCTAssertEqual(Set(StarterLooks.tools.looks.map(\.name)).count, StarterLooks.tools.looks.count)
+        let light = try apply("Reset Light")
+        XCTAssertEqual(light.exposure, 0.3); XCTAssertEqual(light.highlights, 0)
+        XCTAssertEqual(light.temperature, 4300); XCTAssertEqual(light.sharpness, 90)
+        let detail = try apply("Reset Detail")
+        XCTAssertEqual(detail.sharpness, 40); XCTAssertEqual(detail.exposure, 1.2)
+        let all = try apply("Reset")
+        XCTAssertEqual(all.exposure, 0.3); XCTAssertEqual(all.temperature, defaults.temperature); XCTAssertEqual(all.sharpness, 40)
+        XCTAssertEqual(all.highlights, 0)
     }
 
     /// The lens filters do what the glass does: red turns a blue sky darker and skin lighter than no filter, green
