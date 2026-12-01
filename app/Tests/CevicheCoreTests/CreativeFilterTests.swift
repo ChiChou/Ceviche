@@ -252,6 +252,58 @@ final class CreativeFilterTests: XCTestCase {
         XCTAssertEqual(FilterRenderer.dust(picture(200, 300) { _, _ in 0.2 }, filter: dust).extent, CGRect(x: 0, y: 0, width: 200, height: 300))
     }
 
+    /// Analog Timestamp: the photo's own date in each format, moved by the shift, and its light added in the chosen
+    /// corner of the picture only, brightest on a dark picture.
+    func testAnalogTimestampPrintsThePhotosDate() throws {
+        var stamp = CreativeFilter(.timestamp)
+        let taken = "1998-12-31T23:59:30"
+        let date = try XCTUnwrap(AnalogTimestamp.date(stamp, captureTime: taken))
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 0), "'98 12 31")
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 1), "12 31 '98")
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 2), "31 12 '98")
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 3), "31 23:59")
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 4), "11:59 PM")
+        XCTAssertEqual(AnalogTimestamp.text(date.addingTimeInterval(-23 * 3600), format: 4), "12:59 AM")
+        XCTAssertEqual(AnalogTimestamp.text(date.addingTimeInterval(-14 * 3600), format: 4), "!9:59 AM", "the tens of the hour left dark")
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 5), "DEC 31 '98")
+        XCTAssertEqual(AnalogTimestamp.text(date, format: 6), "31 DEC '98")
+        XCTAssertEqual(AnalogTimestamp.formats.count, 7)
+        stamp["shift"] = 2 * 24 * 60
+        XCTAssertEqual(AnalogTimestamp.text(try XCTUnwrap(AnalogTimestamp.date(stamp, captureTime: taken)), format: 0), "'99 01 02", "two days on, into the next year")
+        XCTAssertNil(AnalogTimestamp.date(stamp, captureTime: nil))
+        XCTAssertNoThrow(try CreativeFilterStack([stamp]).validated())
+        let picked = Date(timeIntervalSince1970: 915_148_800)
+        XCTAssertEqual(AnalogTimestamp.fromLocal(AnalogTimestamp.local(picked)), picked, "the date picker's time comes back as it was")
+
+        let size = CGSize(width: 300, height: 200)
+        let frame = try XCTUnwrap(AnalogTimestamp.frame(stamp, captureTime: taken, in: size))
+        XCTAssertTrue(CGRect(origin: .zero, size: size).contains(frame))
+        XCTAssertGreaterThan(frame.midX, 150); XCTAssertGreaterThan(frame.midY, 100, "bottom right by default")
+        stamp["corner"] = 3
+        let topLeft = try XCTUnwrap(AnalogTimestamp.frame(stamp, captureTime: taken, in: size))
+        XCTAssertLessThan(topLeft.midX, 150); XCTAssertLessThan(topLeft.midY, 100)
+        stamp["corner"] = 0
+
+        let dark = picture(300, 200) { _, _ in 0.02 }
+        let reds = { (image: CIImage) -> [Float] in
+            let width = Int(image.extent.width), height = Int(image.extent.height)
+            var pixels = [Float](repeating: 0, count: width * height * 4)
+            pixels.withUnsafeMutableBytes { self.context.render(image, toBitmap: $0.baseAddress!, rowBytes: width * 16, bounds: image.extent, format: .RGBAf, colorSpace: self.space) }
+            return stride(from: 0, to: pixels.count, by: 4).map { pixels[$0] }
+        }
+        let stamped = try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), captureTime: taken, context: context)
+        XCTAssertEqual(stamped.extent, dark.extent)
+        let r = reds(stamped), g = greens(stamped)
+        let lit = r.indices.max { r[$0] < r[$1] }!
+        XCTAssertGreaterThan(r[lit], 0.6, "the segments burn in"); XCTAssertGreaterThan(r[lit], g[lit] * 1.3, "orange, not white")
+        // Rows run top down in the rendered pixels, as in the frame.
+        XCTAssertTrue(frame.insetBy(dx: -4, dy: -4).contains(CGPoint(x: lit % 300, y: lit / 300)), "where the frame says")
+        XCTAssertEqual(r[0], 0.02, accuracy: 0.001, "the far corner is untouched")
+        let bright = try FilterRenderer.print(picture(300, 200) { _, _ in 0.9 }, stack: CreativeFilterStack([stamp]), captureTime: taken, context: context)
+        XCTAssertLessThan(reds(bright).max()! - 0.9, r[lit] - 0.02, "light added to film hardly shows on a bright sky")
+        XCTAssertEqual(try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), captureTime: nil, context: context).extent, dark.extent, "no date, no stamp")
+    }
+
     /// The contrast filters stay finite on a hard picture: pure black, colours outside the gamut (a negative
     /// channel), and highlights far above white, one after another as a chain runs them.
     func testContrastFiltersStayFiniteOnAHardPicture() throws {

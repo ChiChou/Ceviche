@@ -372,6 +372,19 @@ final class FiltersModel: ObservableObject, ExportTarget {
         return try? GeometryPlan(size: CGSize(width: renderer.info.width, height: renderer.info.height), settings: edits.geometry, quarterTurns: edits.quarterTurns).outputSize
     }
     var hasImage: Bool { renderer != nil }
+    /// When the photo shown was taken, for Analog Timestamp.
+    var captureTime: String? { renderer?.info.captureTime }
+    /// Analog Timestamp's date on the photo shown, in this Mac's time zone for a date picker; nil without a date.
+    /// Setting it moves the stamp's shift, which every photo shares, so each keeps its own date moved as far.
+    var stampDate: Date? {
+        guard let stamp = stack.filters.first(where: { $0.kind == .timestamp }) else { return nil }
+        return AnalogTimestamp.date(stamp, captureTime: captureTime).map(AnalogTimestamp.local)
+    }
+    func setStampDate(_ date: Date) {
+        guard let photo = AnalogTimestamp.photoDate(captureTime) else { return }
+        set(.timestamp, "shift", (AnalogTimestamp.fromLocal(date).timeIntervalSince(photo) / 60).rounded())
+    }
+    var stampMoved: Bool { (stack.filters.first { $0.kind == .timestamp }?["shift"] ?? 0) != 0 }
     var busy: Bool { stage != .ready }
     var exportTitle: String { request.assets.count == 1 ? request.assets[0].filename : L10n.tr("\(request.assets.count) photos") }
     var exportSubtitle: String? { nil }

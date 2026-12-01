@@ -304,6 +304,11 @@ private struct CenterHandle: View {
                     default: EmptyView()
                     }
                 }
+                // The date can be clicked whether or not its card is picked: it is on the photo for all to see.
+                if let stamp = model.stack.filters.first(where: { $0.kind == .timestamp && $0.enabled && $0.amount > 0 }),
+                   let frame = AnalogTimestamp.frame(stamp, captureTime: model.captureTime, in: picture.size) {
+                    StampHandle(model: model, filter: stamp, frame: frame.offsetBy(dx: picture.minX, dy: picture.minY))
+                }
             }
         }
         .frame(width: size.width, height: size.height).coordinateSpace(name: "filtersCenter")
@@ -616,6 +621,80 @@ private struct CardFrames: PreferenceKey {
     static func reduce(value: inout [CreativeFilterKind: CGRect], nextValue: () -> [CreativeFilterKind: CGRect]) { value.merge(nextValue()) { $1 } }
 }
 
+/// Analog Timestamp's date on the picture: clicked, it opens a date picker on the photo's own date, moved as the
+/// stamp's shift moves it. The shift applies to every photo, so each keeps its own date moved by as much.
+private struct StampHandle: View {
+    @ObservedObject var model: FiltersModel
+    let filter: CreativeFilter
+    let frame: CGRect
+    @State private var picking = false
+
+    var body: some View {
+        let outline = RoundedRectangle(cornerRadius: Theme.Radius.tag)
+        let picked = model.selection == .timestamp || picking
+        Button { model.selection = .timestamp; picking = true } label: {
+            outline.strokeBorder(.white.opacity(picked ? 0.9 : 0), style: StrokeStyle(lineWidth: 1.2, dash: [5, 4]))
+                .background(outline.strokeBorder(.black.opacity(picked ? 0.45 : 0), lineWidth: 3))
+                .frame(width: frame.width + 12, height: frame.height + 10)
+                .contentShape(outline)
+        }
+        .buttonStyle(.plain)
+        .popover(isPresented: $picking, arrowEdge: .top) { picker }
+        .position(x: frame.midX, y: frame.midY)
+        .help(L10n.tr("Date")).accessibilityLabel(L10n.tr("Date"))
+    }
+
+    @ViewBuilder private var picker: some View {
+        if let date = model.stampDate {
+            VStack(alignment: .trailing, spacing: 8) {
+                DatePicker(L10n.tr("Date"), selection: Binding(get: { model.stampDate ?? date }, set: { model.setStampDate($0) }),
+                           displayedComponents: AnalogTimestamp.showsTime(filter) ? [.date, .hourAndMinute] : [.date])
+                    .datePickerStyle(.graphical).labelsHidden()
+                Button(L10n.tr("Photo Date")) { model.set(.timestamp, "shift", 0) }.controlSize(.small).disabled(!model.stampMoved)
+            }.padding(12)
+        }
+    }
+}
+
+/// Analog Timestamp's colours as lit swatches and its corners as small frames with the stamp in each, in a row.
+private struct StampChoice: View {
+    let corner: Bool
+    let choices: [String]
+    @Binding var selection: Int
+    /// The LEDs as they print on a dark part of the picture.
+    private static let lit: [Color] = [Color(red: 1, green: 0.6, blue: 0.2), Color(red: 1, green: 0.3, blue: 0.15),
+                                       Color(red: 1, green: 0.85, blue: 0.3), Color(white: 0.92)]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(choices.indices, id: \.self) { index in
+                let chosen = index == selection
+                Button { selection = index } label: {
+                    Group { if corner { frame(index) } else { swatch(index) } }
+                        .padding(2)
+                        .overlay { RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(chosen ? Theme.accent : .clear, lineWidth: 1.5) }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).help(choices[index]).accessibilityLabel(choices[index]).accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+    }
+    private func swatch(_ index: Int) -> some View {
+        let color = Self.lit[min(Self.lit.count - 1, index)]
+        return Circle().fill(color).frame(width: 14, height: 14).shadow(color: color.opacity(0.8), radius: 2.5).frame(width: 22, height: 18)
+    }
+    /// A small dark frame with a bar where the stamp goes: 0 bottom right, 1 bottom left, 2 top right, 3 top left.
+    private func frame(_ index: Int) -> some View {
+        let right = index == 0 || index == 2, bottom = index < 2
+        return RoundedRectangle(cornerRadius: 2).fill(Color.black.opacity(0.55))
+            .overlay(alignment: Alignment(horizontal: right ? .trailing : .leading, vertical: bottom ? .bottom : .top)) {
+                Capsule().fill(Color(red: 1, green: 0.6, blue: 0.2)).frame(width: 9, height: 3).padding(3)
+            }
+            .overlay { RoundedRectangle(cornerRadius: 2).strokeBorder(Theme.ink.opacity(0.25), lineWidth: 0.5) }
+            .frame(width: 26, height: 18)
+    }
+}
+
 /// A filter's controls, inside its box in the chain.
 private struct FilterSettings: View {
     @Binding var filter: CreativeFilter
@@ -627,8 +706,15 @@ private struct FilterSettings: View {
             Group {
                 // A pictured border has its own width and paper.
                 if !pictured { slider(filter.kind.amountTitle, value: $filter.amount, range: filter.kind.amountRange, unit: "%") }
-                ForEach(filter.kind.parameters) { parameter in
-                    if let choices = parameter.choices, let picture = Self.picture(filter.kind, parameter.key) {
+                ForEach(filter.kind.parameters.filter { !$0.hidden }.map(shown)) { parameter in
+                    if filter.kind == .timestamp, let choices = parameter.choices, parameter.key == "color" || parameter.key == "corner" {
+                        HStack(spacing: 8) {
+                            Text(parameter.title).foregroundStyle(.secondary).frame(width: 84, alignment: .leading)
+                            StampChoice(corner: parameter.key == "corner", choices: choices,
+                                        selection: Binding(get: { Int(filter[parameter.key].rounded()) }, set: { filter[parameter.key] = Double($0) }))
+                            Spacer(minLength: 0)
+                        }
+                    } else if let choices = parameter.choices, let picture = Self.picture(filter.kind, parameter.key) {
                         HStack(spacing: 8) {
                             Text(parameter.title).foregroundStyle(.secondary).frame(width: 84, alignment: .leading)
                             PicturedChoice(title: parameter.title, choices: choices, picture: picture,
@@ -659,11 +745,30 @@ private struct FilterSettings: View {
                         slider(parameter.title, value: Binding(get: { filter[parameter.key] }, set: { filter[parameter.key] = $0 }), range: parameter.range, unit: parameter.unit)
                     }
                 }
+                if filter.kind == .timestamp, let date = model.stampDate {
+                    // The stamp's date, also picked on the picture.
+                    HStack(spacing: 8) {
+                        Text(L10n.tr("Date")).foregroundStyle(.secondary).frame(width: 84, alignment: .leading)
+                        DatePicker(L10n.tr("Date"), selection: Binding(get: { model.stampDate ?? date }, set: { model.setStampDate($0) }),
+                                   displayedComponents: AnalogTimestamp.showsTime(filter) ? [.date, .hourAndMinute] : [.date])
+                            .labelsHidden().datePickerStyle(.field).controlSize(.small)
+                        Spacer(minLength: 0)
+                        Button { model.set(.timestamp, "shift", 0) } label: { Image(systemName: "arrow.uturn.backward") }
+                            .buttonStyle(.borderless).controlSize(.small).disabled(!model.stampMoved)
+                            .help(L10n.tr("Photo Date")).accessibilityLabel(L10n.tr("Photo Date"))
+                    }
+                }
                 if let note { Text(note).font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             }
             .disabled(!filter.enabled).opacity(filter.enabled ? 1 : 0.5)
         }
         .font(.system(size: 11))
+    }
+
+    /// A parameter as the card shows it: Analog Timestamp's formats read as the photo's own date.
+    private func shown(_ parameter: CreativeFilterParameter) -> CreativeFilterParameter {
+        guard filter.kind == .timestamp, parameter.key == "format", let date = model.stampDate.map(AnalogTimestamp.fromLocal) else { return parameter }
+        return parameter.with(choices: AnalogTimestamp.formats.indices.map { AnalogTimestamp.label(date, format: $0) })
     }
 
     /// Choices that are pictures of something (a border, a texture) are picked from pictures.

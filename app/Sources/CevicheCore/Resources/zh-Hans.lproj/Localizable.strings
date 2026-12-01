@@ -3476,3 +3476,9 @@
 "Not enough memory to average %1$@ × %2$@ dark frames." = "内存不足，无法平均 %1$@ × %2$@ 的暗场。";
 "The dark frame %1$@ develops at a different size from the others." = "暗场 %1$@ 显影后的尺寸与其他暗场不同。";
 "The dark frame %1$@ isn’t from the same camera, kind and size as the photos." = "暗场 %1$@ 与照片的相机、类型或尺寸不同。";
+"Analog Timestamp" = "胶片日期印";
+"Bottom Left" = "左下";
+"Bottom Right" = "右下";
+"Photo Date" = "拍摄日期";
+"Top Left" = "左上";
+"Top Right" = "右上";

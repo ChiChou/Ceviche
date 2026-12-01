@@ -3,27 +3,28 @@ import Foundation
 /// The photographic filters the Filters dialog applies on the way out. Scene filters work on the developed photo's
 /// light, as a filter on the lens would; print filters work on the picture at its output size.
 public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identifiable {
-    case glow, diffusion, bloom, polarizer, denoise, bokeh, proContrast, tonalContrast, detailExtractor, bleachBypass, crossProcess, center, fog, reflector, lightLeak, dust, border, outputSharpen
+    case glow, diffusion, bloom, polarizer, denoise, bokeh, proContrast, tonalContrast, detailExtractor, bleachBypass, crossProcess, center, fog, reflector, lightLeak, dust, border, outputSharpen, timestamp
     public var id: String { rawValue }
     public enum Slot: Sendable { case scene, print }
     public var slot: Slot {
         switch self {
         case .glow, .diffusion, .bloom, .polarizer, .denoise, .bokeh: .scene
-        case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .border, .outputSharpen, .dust: .print
+        case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .border, .outputSharpen, .dust: .print
         }
     }
     /// Where a filter goes when it is switched on: noise before anything spreads it, the sky before the veils over
-    /// it, tone before colour, light on the picture after both, sharpening last.
+    /// it, tone before colour, light on the picture after both, the date the camera printed under the dust on the film,
+    /// sharpening last.
     public static let renderOrder: [CreativeFilterKind] = [.denoise, .polarizer, .bokeh, .diffusion, .bloom, .glow,
                                                            .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess,
-                                                           .fog, .reflector, .center, .lightLeak, .dust, .border, .outputSharpen]
+                                                           .fog, .reflector, .center, .lightLeak, .timestamp, .dust, .border, .outputSharpen]
     /// The library's groups, by what a filter is for.
     public static var groups: [(title: String, kinds: [CreativeFilterKind])] {
         [(L10n.tr("Lens"), [.glow, .diffusion, .bloom, .bokeh, .polarizer, .denoise]),
          (L10n.tr("Contrast"), [.proContrast, .tonalContrast, .detailExtractor]),
          (L10n.tr("Color"), [.bleachBypass, .crossProcess]),
          (L10n.tr("Light"), [.center, .fog, .reflector, .lightLeak]),
-         (L10n.tr("Finish"), [.dust, .border, .outputSharpen])]
+         (L10n.tr("Finish"), [.timestamp, .dust, .border, .outputSharpen])]
     }
 
     public var title: String {
@@ -46,6 +47,7 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .dust: L10n.tr("Dust & Scratches")
         case .border: L10n.tr("Border", context: "frame")
         case .outputSharpen: L10n.tr("Output Sharpening")
+        case .timestamp: L10n.tr("Analog Timestamp")
         }
     }
     public var symbol: String {
@@ -68,6 +70,7 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         case .dust: "circle.dotted"
         case .border: "square.dashed"
         case .outputSharpen: "triangle"
+        case .timestamp: "calendar"
         }
     }
     /// What Amount runs to, in percent, and where it starts.
@@ -90,7 +93,7 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
         // Percent of the long side.
         case .border: 4
         case .detailExtractor: 25
-        case .polarizer, .proContrast, .tonalContrast, .center, .outputSharpen: 100
+        case .polarizer, .proContrast, .tonalContrast, .center, .outputSharpen, .timestamp: 100
         }
     }
     /// What Amount is called on the row; a border's is its width.
@@ -158,6 +161,13 @@ public enum CreativeFilterKind: String, Codable, CaseIterable, Sendable, Identif
              .init("tone", L10n.tr("Tone"), 0...1, 0, choices: [L10n.tr("White"), L10n.tr("Black")])]
         case .outputSharpen:
             [.init("medium", L10n.tr("For"), 0...2, 0, choices: [L10n.tr("Screen"), L10n.tr("Glossy"), L10n.tr("Matte")])]
+        case .timestamp:
+            // The date is picked on the picture; "shift" is how far from the photo's own, in minutes (±100 years).
+            [.init("format", L10n.tr("Format"), 0...Double(AnalogTimestamp.formats.count - 1), 0, choices: AnalogTimestamp.formats),
+             .init("color", L10n.tr("Color"), 0...Double(AnalogTimestamp.colors.count - 1), 0, choices: AnalogTimestamp.colors),
+             .init("corner", L10n.tr("Corner"), 0...3, 0, choices: [L10n.tr("Bottom Right"), L10n.tr("Bottom Left"), L10n.tr("Top Right"), L10n.tr("Top Left")]),
+             .init("size", L10n.tr("Size"), 0...100, 40),
+             .init("shift", L10n.tr("Date"), -52_596_000...52_596_000, 0, hidden: true)]
         }
     }
     /// The develop settings this filter does the job of: with it in the stack the photo is developed without them.
@@ -178,9 +188,15 @@ public struct CreativeFilterParameter: Sendable, Identifiable {
     public let defaultValue: Double
     public let unit: String
     public let choices: [String]?
+    /// Set somewhere other than the filter's settings, as Analog Timestamp's date is on the picture.
+    public let hidden: Bool
     public var id: String { key }
-    init(_ key: String, _ title: String, _ range: ClosedRange<Double>, _ defaultValue: Double, unit: String = "", choices: [String]? = nil) {
-        self.key = key; self.title = title; self.range = range; self.defaultValue = defaultValue; self.unit = unit; self.choices = choices
+    init(_ key: String, _ title: String, _ range: ClosedRange<Double>, _ defaultValue: Double, unit: String = "", choices: [String]? = nil, hidden: Bool = false) {
+        self.key = key; self.title = title; self.range = range; self.defaultValue = defaultValue; self.unit = unit; self.choices = choices; self.hidden = hidden
+    }
+    /// The same control with other names for its choices.
+    public func with(choices: [String]) -> CreativeFilterParameter {
+        CreativeFilterParameter(key, title, range, defaultValue, unit: unit, choices: choices, hidden: hidden)
     }
 }
 

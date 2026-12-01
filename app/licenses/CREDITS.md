@@ -11,7 +11,7 @@ The [manifest](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits.json) 
 they are, in `Ceviche_CevicheMac.bundle`, and the window reads them there. It is the one file to edit:
 `scripts/credits.py --write` makes this page from it, and the build checks both.
 
-The manifest has 33 records and 53 notice files, collected on 2026-11-13.
+The manifest has 34 records and 55 notice files, collected on 2026-11-13.
 Scope: Ceviche app dependencies, vendored adaptations, native codec dependencies, optional models, direct model-conversion requirements, and proposed Hald assets. Not a complete inventory of the developer toolchain or transitive Python packages.
 
 ## Application
@@ -39,6 +39,7 @@ Scope: Ceviche app dependencies, vendored adaptations, native codec dependencies
 | [MediaPipe Selfie Multiclass segmentation](https://ai.google.dev/edge/mediapipe/solutions/vision/image_segmenter) | Apache-2.0 | [LICENSE](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/mediapipe-selfie-multiclass/LICENSE), [CHANGES.txt](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/mediapipe-selfie-multiclass/CHANGES.txt) |
 | [MediaPipe Face Landmarker face mesh](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) | Apache-2.0 | [LICENSE](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/mediapipe-face-landmarker/LICENSE), [CHANGES.txt](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/mediapipe-face-landmarker/CHANGES.txt) |
 | [OpenCV Zoo SFace](https://github.com/opencv/opencv_zoo/tree/main/models/face_recognition_sface) | Apache-2.0 | [LICENSE](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/opencv-sface/LICENSE), [CHANGES.txt](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/opencv-sface/CHANGES.txt) |
+| [DSEG](https://github.com/keshikan/DSEG) | OFL-1.1 | [LICENSE](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/dseg/LICENSE), [SOURCE.txt](../Sources/CevicheMac/Resources/OpenSourceLicenses/credits/dseg/SOURCE.txt) |
 
 ## Codec package wrappers
 

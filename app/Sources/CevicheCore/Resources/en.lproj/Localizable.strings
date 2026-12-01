@@ -446,6 +446,7 @@
 "An indexing request is already running." = "An indexing request is already running.";
 "An inpainting model redraws what is painted over from its surroundings, instead of copying a patch" = "An inpainting model redraws what is painted over from its surroundings, instead of copying a patch";
 "An item named “%1$@” already exists." = "An item named “%1$@” already exists.";
+"Analog Timestamp" = "Analog Timestamp";
 "Analyze the photo again, for example after rotating it or changing lens correction" = "Analyze the photo again, for example after rotating it or changing lens correction";
 "Analyze the photos first." = "Analyze the photos first.";
 "Analyzing %1$@ (%2$@ of %3$@)" = "Analyzing %1$@ (%2$@ of %3$@)";
@@ -580,6 +581,8 @@
 "Border" = "Border";
 "Both" = "Both";
 "Bottom" = "Bottom";
+"Bottom Left" = "Bottom Left";
+"Bottom Right" = "Bottom Right";
 "Bottom left" = "Bottom left";
 "Bottom right" = "Bottom right";
 "Bounce" = "Bounce";
@@ -2259,6 +2262,7 @@
 "Photo" = "Photo";
 "Photo (9:16)" = "Photo (9:16)";
 "Photo Corners" = "Photo Corners";
+"Photo Date" = "Photo Date";
 "Photo couldn’t be aligned" = "Photo couldn’t be aligned";
 "Photo is in Trash." = "Photo is in Trash.";
 "Photo is no longer in this catalog." = "Photo is no longer in this catalog.";
@@ -3142,6 +3146,8 @@
 "Too many retouch areas." = "Too many retouch areas.";
 "Tools" = "Tools";
 "Top" = "Top";
+"Top Left" = "Top Left";
+"Top Right" = "Top Right";
 "Top and Bottom" = "Top and Bottom";
 "Top left" = "Top left";
 "Top level" = "Top level";

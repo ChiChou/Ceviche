@@ -181,6 +181,8 @@ public actor RawRenderer {
         info.make = tiff[kCGImagePropertyTIFFMake as String] as? String
         info.focalLength = exif[kCGImagePropertyExifFocalLength as String] as? Double
         info.focalLength35mm = exif[kCGImagePropertyExifFocalLenIn35mmFilm as String] as? Double
+        info.captureTime = CatalogImporter.captureTime(exif: exif, tiff: tiff)
+            ?? (try? sourceURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate).map(AnalogTimestamp.wallClock)
         self.info = info
         self.source = source
         decodeIdentity = raw != nil ? DecodeCache.identity(of: sourceURL) : nil

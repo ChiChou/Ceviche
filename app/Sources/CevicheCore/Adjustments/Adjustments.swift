@@ -296,6 +296,9 @@ public struct ImageInfo: Codable, Sendable {
     /// Focal length and its 35 mm equivalent in millimetres, for Upright's analysis; nil when not recorded.
     public var focalLength: Double?
     public var focalLength35mm: Double?
+    /// When the photo was taken, as the camera's clock read it (`YYYY-MM-DDTHH:MM:SS`, no time zone); without one in
+    /// the file, when the file was last changed, on this Mac's clock.
+    public var captureTime: String?
     /// True when `defaults` hold what the catalog read from the original at import (`RawRenderer.cameraDefaults`, and
     /// whether it opens in HDR), so they are used without opening the file again; nil for older imports.
     public var defaultsFromImport: Bool?

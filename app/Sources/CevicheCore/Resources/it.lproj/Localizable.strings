@@ -3476,3 +3476,9 @@
 "Not enough memory to average %1$@ × %2$@ dark frames." = "Memoria insufficiente per la media di dark frame da %1$@ × %2$@.";
 "The dark frame %1$@ develops at a different size from the others." = "Il dark frame %1$@ si sviluppa a una dimensione diversa dagli altri.";
 "The dark frame %1$@ isn’t from the same camera, kind and size as the photos." = "Il dark frame %1$@ non ha la stessa fotocamera, lo stesso tipo e la stessa dimensione delle foto.";
+"Analog Timestamp" = "Data analogica";
+"Bottom Left" = "In basso a sinistra";
+"Bottom Right" = "In basso a destra";
+"Photo Date" = "Data della foto";
+"Top Left" = "In alto a sinistra";
+"Top Right" = "In alto a destra";

@@ -28,7 +28,7 @@ enum FilterRenderer {
             case .polarizer: image = try polarizer(image, filter: filter, photo: photo, context: context)
             case .denoise: image = try rendered(NAFNetDenoiseKernel.denoised(image, amount: filter.amount, run: denoise), context: context)
             case .bokeh: image = bokeh(image, filter: filter)
-            case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .border, .outputSharpen, .dust: break
+            case .proContrast, .tonalContrast, .detailExtractor, .bleachBypass, .crossProcess, .center, .fog, .reflector, .lightLeak, .timestamp, .border, .outputSharpen, .dust: break
             }
         }
         return image
@@ -49,7 +49,8 @@ enum FilterRenderer {
 
     /// The print filters, in the stack's order. `sharpens` false leaves Output Sharpening out, for a preview that is
     /// not at the output's own size: its radius is 0.7 of an output pixel and means nothing at another scale.
-    static func print(_ image: CIImage, stack: CreativeFilterStack, sharpens: Bool = true, context: CIContext) throws -> CIImage {
+    /// `captureTime` is the photo's, for Analog Timestamp (`ImageInfo.captureTime`).
+    static func print(_ image: CIImage, stack: CreativeFilterStack, sharpens: Bool = true, captureTime: String? = nil, context: CIContext) throws -> CIImage {
         var image = image
         for filter in stack.active where filter.kind.slot == .print {
             try Task.checkCancellation()
@@ -64,6 +65,7 @@ enum FilterRenderer {
             case .reflector: image = reflector(image, filter: filter)
             case .lightLeak: image = lightLeak(image, filter: filter)
             case .dust: image = dust(image, filter: filter)
+            case .timestamp: image = AnalogTimestamp.apply(image, filter: filter, captureTime: captureTime)
             case .outputSharpen: if sharpens { image = outputSharpen(image, amount: filter.amount / 100, medium: Int(filter["medium"].rounded())) }
             default: break
             }
@@ -432,7 +434,7 @@ enum FilterRenderer {
 
     // MARK: Kernels
 
-    private static func kernel(_ name: String, _ signature: String, _ body: String) -> CIColorKernel {
+    static func kernel(_ name: String, _ signature: String, _ body: String) -> CIColorKernel {
         try! CIKernel.kernels(withMetalString: """
         #include <metal_stdlib>
         #include <CoreImage/CoreImage.h>
