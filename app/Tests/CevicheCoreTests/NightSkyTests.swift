@@ -28,6 +28,11 @@ private struct SyntheticNight {
     static let glow = (frame: 6, center: SIMD2<Double>(250, 250), sigma: 60.0, level: Float(0.05))
     /// Sensor defects: the same single pixels bright in every photo.
     static let hotPixels = [(130, 90), (402, 211), (777, 333), (845, 60), (300, 560)]
+    /// Amp glow from the top right corner, which the sensor adds with or without light; only with `ampGlow`.
+    var ampGlow = false
+    static func glow(_ x: Int, _ y: Int) -> SIMD3<Float> {
+        SIMD3(1.2, 0.9, 1) * 0.003 * Float(exp(-hypot(Double(width - x), Double(y)) / 150))
+    }
     /// A round flash in one photo, as from a passing light: not a line, so only outlier rejection removes it.
     let flash = (frame: 3, center: SIMD2<Double>(700, 140))
 
@@ -87,6 +92,7 @@ private struct SyntheticNight {
         if let k = aircraftFrames.firstIndex(of: frame) { line(aircraft(k), aircraft(k) + SIMD2(80, -12), 0.4) }
         if frame == flash.frame { splat(flash.center, 0.6, SIMD3(1, 0.9, 0.8), sigma: 2.2) }
         for (x, y) in Self.hotPixels { image[y * w + x] += SIMD3(0.45, 0.4, 0.5) }
+        if ampGlow { for y in 0..<h { for x in 0..<w { image[y * w + x] += Self.glow(x, y) } } }
         if frame == Self.glow.frame {
             for y in 0..<h { for x in 0..<w where Double(y) < Self.skyline(Double(x)) {
                 let d = simd_distance(SIMD2(Double(x), Double(y)), Self.glow.center)
@@ -107,19 +113,37 @@ private struct SyntheticNight {
         return image
     }
 
-    func write(to directory: URL) throws -> [URL] {
+    func write(to directory: URL, prefix: String = "night") throws -> [URL] {
         try (0..<count).map { frame in
+            try Self.write(pixels(frame, noise: true), to: directory.appendingPathComponent(String(format: "\(prefix)-%02d.tif", frame)), seconds: Int(Self.interval) * frame)
+        }
+    }
+
+    /// Dark frames after the sequence: the hot pixels and the amp glow under faint noise, nothing else.
+    func writeDarks(_ count: Int, to directory: URL) throws -> [URL] {
+        try (0..<count).map { k in
+            var image = (0..<(Self.width * Self.height)).map { Self.glow($0 % Self.width, $0 / Self.width) }
+            for (x, y) in Self.hotPixels { image[y * Self.width + x] += SIMD3(0.45, 0.4, 0.5) }
+            var state = UInt64(k + 101) &* 0x2545F4914F6CDD1D
+            for i in image.indices {
+                state = state &* 6364136223846793005 &+ 1442695040888963407
+                image[i] += SIMD3(repeating: Float(Double(state >> 11) / Double(1 << 53)) * 0.0004)
+            }
+            return try Self.write(image, to: directory.appendingPathComponent(String(format: "dark-%02d.tif", k)), seconds: Int(Self.interval) * (self.count + k))
+        }
+    }
+
+    static func write(_ pixels: [SIMD3<Float>], to url: URL, seconds: Int) throws -> URL {
+        do {
             let w = Self.width, h = Self.height
             var values = [UInt16](repeating: 0, count: w * h * 3)
-            for (i, p) in pixels(frame, noise: true).enumerated() {
+            for (i, p) in pixels.enumerated() {
                 for c in 0..<3 { values[i * 3 + c] = UInt16((max(0, min(1, p[c])) * 65535).rounded()) }
             }
-            let url = directory.appendingPathComponent(String(format: "night-%02d.tif", frame))
             let provider = CGDataProvider(data: values.withUnsafeBufferPointer { Data(buffer: $0) } as CFData)!
             let image = CGImage(width: w, height: h, bitsPerComponent: 16, bitsPerPixel: 48, bytesPerRow: w * 6, space: CGColorSpace(name: CGColorSpace.linearSRGB)!,
                                 bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.none.rawValue | CGBitmapInfo.byteOrder16Little.rawValue),
                                 provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)!
-            let seconds = Int(Self.interval) * frame
             let exif: [String: Any] = [kCGImagePropertyExifDateTimeOriginal as String: String(format: "2024:08:12 23:%02d:%02d", seconds / 60, seconds % 60),
                                        kCGImagePropertyExifExposureTime as String: 15.0, kCGImagePropertyExifFNumber as String: 2.8,
                                        kCGImagePropertyExifISOSpeedRatings as String: [3200]]
@@ -930,6 +954,52 @@ final class NightSkyTests: XCTestCase {
         XCTAssertEqual(fading[at]!, staying[at]!, accuracy: 0.05)
         XCTAssertGreaterThan(staying[last]! - without[last]!, 0.05)
         XCTAssertEqual(fading[last]!, without[last]!, accuracy: 0.01)
+    }
+
+    /// Dark frames selected with the sequence are told apart by being black, and their master takes the amp glow and the
+    /// hot pixels out of every photo before stacking, in the preview and the full-size result alike.
+    func testDarkFramesAreFoundAndTakeTheGlowOut() throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal required") }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("NightSkyDarks-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        var glowing = SyntheticNight()
+        glowing.ampGlow = true
+        let lights = try glowing.write(to: directory, prefix: "glow"), darks = try glowing.writeDarks(3, to: directory)
+        XCTAssertEqual(NightSkyPhotos.darkFrames(lights + darks), Set(lights.count..<(lights.count + darks.count)))
+        XCTAssertEqual(NightSkyPhotos.darkFrames(Array(darks.prefix(2)) + [lights[0]]), [], "two photos must be left to stack")
+
+        let plain = try NightSkyDenoiser(urls: lights), subtracted = try NightSkyDenoiser(urls: lights, darks: darks)
+        _ = try plain.analyze()
+        let analysis = try subtracted.analyze()
+        XCTAssertEqual(analysis.frames.filter(\.isAligned).count, lights.count)
+        let hot = Set(subtracted.internalAnalyzer.hotPixels), w = SyntheticNight.width
+        for (x, y) in SyntheticNight.hotPixels { XCTAssertTrue(hot.contains(y * w + x), "hot pixel at \(x), \(y) from the master dark") }
+
+        // The corner the glow comes from, against the same stack without darks and the scene without glow.
+        let settings = NightSkyDenoiseSettings(), reference = analysis.suggestedReference
+        let truth = night.pixels(reference, noise: false)
+        func corner(_ green: (Int, Int) -> Float) -> Float {
+            var sum: Float = 0, n: Float = 0
+            for y in 10..<70 { for x in 880..<950 { sum += green(x, y); n += 1 } }
+            return sum / n
+        }
+        let glow = corner { SyntheticNight.glow($0, $1).y }, scene = corner { truth[$1 * w + $0].y }
+        let without = try plain.previewValues(settings), with = try subtracted.previewValues(settings)
+        XCTAssertEqual(corner { self.value(without, w, $0, $1).y } - corner { self.value(with, w, $0, $1).y }, glow, accuracy: glow * 0.2)
+        XCTAssertEqual(corner { self.value(with, w, $0, $1).y }, scene, accuracy: glow * 0.25, "the glow should be gone from the preview")
+        let full = try subtracted.render(settings, engine: .gpu), cpu = try subtracted.render(settings, engine: .cpu)
+        XCTAssertEqual(corner { full.rgba[($1 * w + $0) * 4 + 1] }, scene, accuracy: glow * 0.25, "the glow should be gone from the result")
+        XCTAssertEqual(corner { full.rgba[($1 * w + $0) * 4 + 1] }, corner { cpu.rgba[($1 * w + $0) * 4 + 1] }, accuracy: glow * 0.05)
+        for (x, y) in SyntheticNight.hotPixels where y < 400 {
+            XCTAssertLessThan(full.rgba[(y * w + x) * 4 + 1] - full.rgba[((y + 3) * w + x) * 4 + 1], 0.03, "hot pixel at \(x), \(y)")
+        }
+
+        // An analysis stored with darks isn't taken back without them.
+        let stored = directory.appendingPathComponent("analysis")
+        try subtracted.saveAnalysis(to: stored)
+        XCTAssertThrowsError(try NightSkyDenoiser(urls: lights).restoreAnalysis(from: stored, progress: { _, _ in }))
+        XCTAssertNoThrow(try NightSkyDenoiser(urls: lights, darks: darks).restoreAnalysis(from: stored, progress: { _, _ in }))
     }
 
     func testStarTrailsDrawTrailsAndLeaveOutAircraft() throws {

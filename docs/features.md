@@ -237,7 +237,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   still at the chosen size, and adds it to Photos. Star Trails and Meteor Shower list the meteors and aircraft found, each aircraft as one row
   across its photos, to choose which stay in the result. Sky Mask tints the sky and brings up tools to paint it in or
   out or treat the whole frame as sky. Meteor Shower matches the sky around each meteor to the base, keeping changes
-  in horizon glow or sky colour from appearing as bright strips around the meteors.
+  in horizon glow or sky colour from appearing as bright strips around the meteors. Dark frames selected with the
+  sequence (shots with the lens capped, found by being black all over) are averaged into a master dark that is
+  subtracted from every photo, taking out hot pixels and amp glow; the status line counts them.
 - **Stack.** Blends a sequence by median, mean, clipped mean, lighten or darken: removing people, smoothing water,
   light painting or action sequences.
 - **Timelapse.** Create Timelapse Video renders a sequence with framing and timing; optional Sky Noise Reduction on

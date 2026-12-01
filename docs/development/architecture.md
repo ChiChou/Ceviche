@@ -114,8 +114,13 @@ ordered `{assetID, filename, size, modified}` source references and their catalo
 corrections used for alignment. An optional presentation payload retains Star Trails’ output mode and video settings,
 including crop, trails, glow and meteor timing. The analysis directory holds `results.plist`, a few MB: what analysis
 found and nothing it can derive. That is frame metadata, gains, the sky finder's mask (Float32, LZFSE), the sky
-corrections the stars were aligned with, alignments, detected lines, star statistics and hot pixels. The other masks
-are shaped from the found one on opening. No preview pixels are stored: RAW decoding is most of the analysis time, so a
+corrections the stars were aligned with, alignments, detected lines, star statistics, hot pixels and how many dark
+frames were subtracted. The other masks are shaped from the found one on opening. Dark frames are among the sources;
+`NightSkyPhotos.darkFrames` tells them apart again on opening, from each file's embedded picture. Every decode of a
+photo goes through `NightSkyAnalyzer.developedImage`, which subtracts the master dark (`NightSkyDarkFrames`): built
+once per decode size from the darks developed the same way and with the same white balance, each pixel's brightest
+dark left out when there are three or more, scaled to each photo's shutter time × ISO. With darks, hot pixels come from
+the full-size master instead of the search across three photos. No preview pixels are stored: RAW decoding is most of the analysis time, so a
 disk copy of the previews would save little beyond it. Reopening decodes each photo straight at preview size (about a
 third faster than decoding at analysis size and shrinking), so a reopen takes about 60% of a fresh analysis. Analysis
 reads the photos as shot, so later development in the catalog never changes the stored detections.

@@ -3479,3 +3479,9 @@
 "Balance Separately" = "Equilibrar por separado";
 "Roll %1$@" = "Carrete %1$@";
 "Roll %1$@ - balanced as one roll" = "Carrete %1$@ - equilibrado como un solo carrete";
+" - %1$@ dark frames subtracted" = " - %1$@ tomas oscuras restadas";
+" - 1 dark frame subtracted" = " - 1 toma oscura restada";
+"Averaging dark frames…" = "Promediando tomas oscuras…";
+"Not enough memory to average %1$@ × %2$@ dark frames." = "No hay memoria suficiente para promediar tomas oscuras de %1$@ × %2$@.";
+"The dark frame %1$@ develops at a different size from the others." = "La toma oscura %1$@ se revela a un tamaño distinto de las demás.";
+"The dark frame %1$@ isn’t from the same camera, kind and size as the photos." = "La toma oscura %1$@ no es de la misma cámara, tipo y tamaño que las fotos.";
