@@ -28,11 +28,31 @@ final class CardImportModel: ObservableObject {
     var importing: Bool { camera?.importing == true }
     var sourceTitle: String { camera?.camera?.name ?? camera?.requestedCamera?.name ?? request.title }
     func cameraFile(for candidate: ImportCandidate) -> ICCameraFile? { cameraEntries[candidate.id]?.file }
+    /// The file a tile reads its preview from: a JPEG or HEIF shot beside a RAW shows the RAW's embedded preview, the
+    /// same picture read many times faster than decoding a whole HEIF, and the two tiles share one read.
+    private var previewSources: [String: URL] = [:]
+    func previewURL(for candidate: ImportCandidate) -> URL? { previewSources[candidate.id] ?? candidate.url }
+    private static func previewSources(_ candidates: [ImportCandidate]) -> [String: URL] {
+        var raws: [String: URL] = [:]
+        for candidate in candidates {
+            guard let url = candidate.url, CatalogImporter.rawExtensions.contains(url.pathExtension.lowercased()) else { continue }
+            raws[url.deletingPathExtension().path.lowercased()] = url
+        }
+        var sources: [String: URL] = [:]
+        for candidate in candidates {
+            guard let url = candidate.url, !CatalogImporter.rawExtensions.contains(url.pathExtension.lowercased()),
+                  let raw = raws[url.deletingPathExtension().path.lowercased()] else { continue }
+            sources[candidate.id] = raw
+        }
+        return sources
+    }
+    func cameraThumbnail(_ file: ICCameraFile) async -> NSImage? { await camera?.thumbnail(file) }
+    func cachedCameraThumbnail(_ file: ICCameraFile) -> NSImage? { camera?.cachedThumbnail(file) }
     func importSelection(into catalog: CatalogModel) {
         guard let camera else { return }
         camera.selected = Set(chosen.compactMap { cameraEntries[$0.id]?.id })
         camera.hiddenKinds = []; camera.showingImported = true
-        camera.importSelection(into: catalog)
+        camera.importSelection(into: catalog, mode: mode)
     }
     let request: CardImportRequest
     init(request: CardImportRequest) { self.request = request; mode = request.defaultMode; camera = nil }
@@ -98,6 +118,7 @@ final class CardImportModel: ObservableObject {
                 }
                 foundCount = found.count
                 selected = Set(found.filter(\.isNew).map(\.id))
+                previewSources = Self.previewSources(found)
                 candidates = found
             } catch { if !(error is CancellationError) { self.error = error.localizedDescription } }
         }
@@ -115,6 +136,7 @@ struct CardImportView: View {
     @ObservedObject var catalog: CatalogModel
     @StateObject private var model: CardImportModel
     @AppStorage("cardImportTileSize") private var tileSize = 200.0
+    @State private var showingMoveWarning = false
     init(catalog: CatalogModel, request: CardImportRequest) {
         self.catalog = catalog; _model = StateObject(wrappedValue: CardImportModel(request: request))
     }
@@ -144,7 +166,7 @@ struct CardImportView: View {
                             Section {
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: tileSize, maximum: tileSize * 1.4), spacing: 12)], spacing: 12) {
                                     ForEach(group.items) { candidate in
-                                        CandidateTile(candidate: candidate, selected: model.selected.contains(candidate.id), cameraFile: model.cameraFile(for: candidate))
+                                        CandidateTile(candidate: candidate, selected: model.selected.contains(candidate.id), previewURL: model.previewURL(for: candidate), cameraFile: model.cameraFile(for: candidate), cameraThumbnail: model.cameraThumbnail, cachedCameraThumbnail: model.cachedCameraThumbnail)
                                             .onTapGesture { if !model.importing { toggle(candidate) } }
                                             .accessibilityAddTraits(.isButton).accessibilityAction { if !model.importing { toggle(candidate) } }
                                     }
@@ -195,7 +217,8 @@ struct CardImportView: View {
             ToolCancelButton(title: model.importing ? L10n.tr("Stop Import") : nil) {
                 if model.importing { catalog.cancelImport() } else { cancel() }
             }
-            ToolPrimaryButton(title: count == 1 ? L10n.tr("Import 1 Photo") : L10n.tr("Import \(count.formatted()) Photos"), minWidth: 118) {
+            ToolPrimaryButton(title: model.mode == .move ? (count == 1 ? L10n.tr("Move 1 Photo") : L10n.tr("Move \(count.formatted()) Photos"))
+                                                         : count == 1 ? L10n.tr("Import 1 Photo") : L10n.tr("Import \(count.formatted()) Photos"), minWidth: 118) {
                 if model.isCamera { model.importSelection(into: catalog) }
                 else {
                     let chosen = model.chosen
@@ -209,33 +232,62 @@ struct CardImportView: View {
     private var footer: some View {
         ToolOptionsBar(spacing: 10) {
             Group {
-                Button(L10n.tr("Select All")) { model.allShownSelected = true }.disabled(model.shown.isEmpty || model.allShownSelected)
-                Button(L10n.tr("Deselect All")) { model.allShownSelected = false }.disabled(model.chosen.isEmpty)
+                Button(model.allShownSelected ? L10n.tr("Deselect All") : L10n.tr("Select All")) { model.allShownSelected.toggle() }
+                    .disabled(model.shown.isEmpty)
                 Button(L10n.tr("Select New"), action: model.selectNew).disabled(model.newCount == 0)
             }.buttonStyle(.secondaryAction).controlSize(.small).disabled(model.importing)
             Rule(.vertical).frame(height: 14)
-            Text(L10n.tr("Add photos by")).foregroundStyle(.secondary)
-            FormSelect(L10n.tr("Add photos by"), selection: $model.mode, valueLabel: model.mode.title, expands: false) {
-                ForEach(CatalogImporter.ImportMode.allCases, id: \.self) { Text($0.title).tag($0) }
-            }.fixedSize().disabled(model.isCamera || model.importing)
-            if model.mode == .copy, let root = catalog.root {
-                Text(L10n.tr("into \((root.appendingPathComponent("Originals").path as NSString).abbreviatingWithTildeInPath)")).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            // A camera's photos can only be copied in, or moved: there is nothing to reference. The full name, and
+            // where copies go, are in the help.
+            Picker(L10n.tr("Add photos by"), selection: $model.mode) {
+                ForEach(CatalogImporter.ImportMode.allCases.filter { !model.isCamera || $0.copies }, id: \.self) { Text(name(of: $0)).tag($0) }
             }
-            // Only where the card has RAW + JPEG shots.
-            if model.hasPairs {
-                Text(L10n.tr("RAW + JPEG")).foregroundStyle(.secondary)
-                FormSelect(L10n.tr("RAW + JPEG"), selection: $catalog.rawJPEGImport, valueLabel: catalog.rawJPEGImport.title, expands: false) {
-                    ForEach(RawJPEGImport.allCases) { Text($0.title).tag($0) }
-                }.fixedSize().disabled(model.importing).help(L10n.tr("What to import when a shot was saved as both a RAW and a JPEG or HEIF file"))
-                if catalog.rawJPEGImport == .both {
-                    Toggle(L10n.tr("Group RAW + JPEG Pairs"), isOn: $catalog.groupRawJPEGPairsOnImport).toggleStyle(.formCheckbox).disabled(model.importing)
-                        .help(L10n.tr("The library shows each such shot as one tile, its RAW, with the JPEG inside the group"))
+            .pickerStyle(.segmented).labelsHidden().fixedSize().controlSize(.small).disabled(model.importing)
+            .help(modeHelp)
+            // Said beside the choice, before anything is imported: a move empties the card of what it copies.
+            if model.mode == .move {
+                // Folded into its icon until clicked: the line stays as short as with Copy.
+                Button { showingMoveWarning = true } label: {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                 }
+                .buttonStyle(.borderless).help(L10n.tr("Originals are deleted once they are in the catalog"))
+                .accessibilityLabel(L10n.tr("Originals are deleted once they are in the catalog"))
+                .popover(isPresented: $showingMoveWarning, arrowEdge: .top) {
+                    // Clear of the bubble's rounded corners all round.
+                    Text(L10n.tr("Originals are deleted once they are in the catalog")).padding(.horizontal, 18).padding(.vertical, 12)
+                }
+            }
+            // Only where the card has RAW + JPEG shots: what to take, and whether a pair becomes one tile, in one menu.
+            if model.hasPairs {
+                Rule(.vertical).frame(height: 14)
+                Text(L10n.tr("RAW + JPEG")).foregroundStyle(.secondary)
+                Menu {
+                    Picker(L10n.tr("RAW + JPEG"), selection: $catalog.rawJPEGImport) {
+                        ForEach(RawJPEGImport.allCases) { Text($0.title).tag($0) }
+                    }.pickerStyle(.inline).labelsHidden()
+                    Divider()
+                    Toggle(L10n.tr("Group RAW + JPEG Pairs"), isOn: $catalog.groupRawJPEGPairsOnImport).disabled(catalog.rawJPEGImport != .both)
+                } label: { MenuCaption(text: catalog.rawJPEGImport.title, expands: false) }
+                .menuStyle(.button).buttonStyle(FormSelectStyle()).menuIndicator(.hidden).nativeMenuItems().fixedSize()
+                .disabled(model.importing)
+                .accessibilityLabel(L10n.tr("RAW + JPEG")).accessibilityValue(catalog.rawJPEGImport.title)
+                .help(L10n.tr("What to import when a shot was saved as both a RAW and a JPEG or HEIF file"))
             }
             Spacer()
             if let error = model.error { Text(error).foregroundStyle(Theme.error).lineLimit(1).truncationMode(.middle) }
             ThumbnailSizeSlider(size: $tileSize, range: 140...360)
         }
+    }
+    private func name(of mode: CatalogImporter.ImportMode) -> String {
+        switch mode {
+        case .reference: L10n.tr("Reference")
+        case .copy: L10n.tr("Copy")
+        case .move: L10n.tr("Move")
+        }
+    }
+    private var modeHelp: String {
+        guard model.mode.copies, let root = catalog.root else { return model.mode.title }
+        return model.mode.title + "\n" + (root.appendingPathComponent("Originals").path as NSString).abbreviatingWithTildeInPath
     }
     private var summary: String {
         let total = model.candidates.count, present = model.candidates.filter(\.present).count
@@ -264,7 +316,10 @@ struct CardImportView: View {
 struct CandidateTile: View {
     let candidate: ImportCandidate
     let selected: Bool
+    var previewURL: URL? = nil
     var cameraFile: ICCameraFile? = nil
+    var cameraThumbnail: ((ICCameraFile) async -> NSImage?)? = nil
+    var cachedCameraThumbnail: ((ICCameraFile) -> NSImage?)? = nil
     @State private var preview: CandidatePreview?
     var body: some View {
         VStack(spacing: 4) {
@@ -296,24 +351,19 @@ struct CandidateTile: View {
         .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(selected ? Theme.accent : .clear, lineWidth: 1.5))
         .contentShape(Rectangle())
         .task(id: candidate.id) {
-            if let cameraFile {
-                let data: Data? = await withCheckedContinuation { continuation in
-                    cameraFile.requestThumbnailData(options: [.imageSourceThumbnailMaxPixelSize: 320, .imageSourceShouldCache: false]) { data, _ in
-                        continuation.resume(returning: data)
-                    }
-                }
-                guard !Task.isCancelled else { return }
-                preview = CandidatePreview(image: data.flatMap(NSImage.init(data:)), captureTime: nil)
+            if let cameraFile, let cameraThumbnail {
+                if let cached = cachedCameraThumbnail?(cameraFile) { preview = CandidatePreview(image: cached, captureTime: nil); return }
+                // Tiles that fly past while scrolling are gone before this fires, and ask the camera for nothing.
+                try? await Task.sleep(for: .milliseconds(80))
+                guard !Task.isCancelled, let image = await cameraThumbnail(cameraFile), !Task.isCancelled else { return }
+                preview = CandidatePreview(image: image, captureTime: nil)
                 return
             }
-            guard let url = candidate.url else { return }
+            guard let url = previewURL ?? candidate.url else { return }
             if let cached = CandidatePreview.cache.object(forKey: url as NSURL) { preview = cached; return }
             // Tiles that fly past while scrolling are gone before this fires, and never decode anything.
             try? await Task.sleep(for: .milliseconds(80))
-            guard !Task.isCancelled else { return }
-            let loaded = await Task.detached(priority: .utility) { CandidatePreview.load(url) }.value
-            guard let loaded, !Task.isCancelled else { return }
-            CandidatePreview.cache.setObject(loaded, forKey: url as NSURL, cost: loaded.image.map { Int($0.size.width * $0.size.height) * 4 } ?? 0)
+            guard !Task.isCancelled, let loaded = await CandidatePreview.queue.preview(url), !Task.isCancelled else { return }
             preview = loaded
         }
         .accessibilityElement(children: .combine).accessibilityLabel(candidate.filename + (candidate.present ? L10n.tr(", already in catalog") : candidate.recentlyDeleted ? L10n.tr(", deleted from catalog recently") : ""))
@@ -330,6 +380,7 @@ final class CandidatePreview: @unchecked Sendable {
     let image: NSImage?
     let captureTime: String?
     init(image: NSImage?, captureTime: String?) { self.image = image; self.captureTime = captureTime }
+    @MainActor static let queue = PreviewQueue()
     static let cache: NSCache<NSURL, CandidatePreview> = { let cache = NSCache<NSURL, CandidatePreview>(); cache.countLimit = 2000; cache.totalCostLimit = 192 << 20; return cache }()
     nonisolated static func load(_ url: URL) -> CandidatePreview? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
@@ -338,6 +389,56 @@ final class CandidatePreview: @unchecked Sendable {
             return CandidatePreview(image: nil, captureTime: time)
         }
         return CandidatePreview(image: NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height)), captureTime: time)
+    }
+}
+
+/// Previews read from a card a few at a time, the tile shown last first. A card reads one file at a time: a whole
+/// screen of tiles reading at once all finish late together, while a queue fills the screen tile by tile, and a tile
+/// scrolled away before its turn reads nothing.
+@MainActor
+final class PreviewQueue {
+    private var running = 0
+    private var reading: [URL: Task<CandidatePreview?, Never>] = [:]
+    private var waiting: [(id: UUID, turn: CheckedContinuation<Bool, Never>)] = []
+    private var width: Int
+    init(width: Int = 3) { self.width = width }
+    /// How many read at once from now on; more turns start at once if it grows.
+    func setWidth(_ new: Int) {
+        width = new
+        while running < width, let next = waiting.popLast() { running += 1; next.turn.resume(returning: true) }
+    }
+    /// The preview of `url`, read once however many tiles show it; nil when the tile went away before its turn.
+    func preview(_ url: URL) async -> CandidatePreview? {
+        if let cached = CandidatePreview.cache.object(forKey: url as NSURL) { return cached }
+        guard await enter() else { return nil }
+        defer { leave() }
+        if let cached = CandidatePreview.cache.object(forKey: url as NSURL) { return cached }
+        if let pending = reading[url] { return await pending.value }
+        let read = Task.detached(priority: .userInitiated) { CandidatePreview.load(url) }
+        reading[url] = read
+        let loaded = await read.value
+        reading[url] = nil
+        if let loaded { CandidatePreview.cache.setObject(loaded, forKey: url as NSURL, cost: loaded.image.map { Int($0.size.width * $0.size.height) * 4 } ?? 0) }
+        return loaded
+    }
+    /// Waits for a turn; false when the tile went away first.
+    func enter() async -> Bool {
+        if running < width { running += 1; return true }
+        let id = UUID()
+        return await withTaskCancellationHandler {
+            await withCheckedContinuation { turn in
+                if Task.isCancelled { turn.resume(returning: false) } else { waiting.append((id, turn)) }
+            }
+        } onCancel: {
+            Task { @MainActor in self.drop(id) }
+        }
+    }
+    func leave() {
+        if running <= width, let next = waiting.popLast() { next.turn.resume(returning: true) } else { running -= 1 }
+    }
+    private func drop(_ id: UUID) {
+        guard let index = waiting.firstIndex(where: { $0.id == id }) else { return }
+        waiting.remove(at: index).turn.resume(returning: false)
     }
 }
 

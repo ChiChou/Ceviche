@@ -1443,7 +1443,6 @@
 "iCloud is temporarily unavailable: %1$@ Your changes are saved on this Mac and will sync when iCloud is available." = "iCloud 暂时不可用：%1$@ 更改已存储在这台 Mac 上，将在 iCloud 可用时同步。";
 "iCloud sync is unavailable on this Mac: %1$@ Changes stay local until iCloud is available." = "这台 Mac 上的 iCloud 同步不可用：%1$@ 更改将保留在本地，直到 iCloud 可用。";
 "iCloud: %1$@" = "iCloud：%1$@";
-"into %1$@" = "到 %1$@";
 "light varies by %1$@" = "光线变化 %1$@";
 "local adjustment brush presets are not supported." = "不支持局部调整画笔预设。";
 "px" = "px";
@@ -1815,7 +1814,6 @@
 "RAW + JPEG" = "RAW + JPEG";
 "RAW Only" = "仅 RAW";
 "RAW+JPEG" = "RAW+JPEG";
-"The library shows each such shot as one tile, its RAW, with the JPEG inside the group" = "图库将每张这样的照片显示为一个缩略图（其 RAW），JPEG 位于编组内";
 "Tidy RAW + JPEG Pairs" = "整理 RAW + JPEG 照片对";
 "Tidy RAW + JPEG Pairs…" = "整理 RAW + JPEG 照片对…";
 "What to import when a shot was saved as both a RAW and a JPEG or HEIF file" = "当一张照片同时存为 RAW 和 JPEG 或 HEIF 文件时要导入的内容";
@@ -3481,3 +3479,10 @@
 "The development could not be read." = "无法读取此照片的修图设置。";
 "Merged edits" = "已合并编辑";
 "Other edits" = "其他编辑";
+"%1$@ originals couldn’t be deleted" = "%1$@ 张原片无法删除";
+"1 original couldn’t be deleted" = "1 张原片无法删除";
+"Couldn’t delete %1$@ from the camera." = "无法从相机删除 %1$@。";
+"Move %1$@ Photos" = "移动 %1$@ 张照片";
+"Move 1 Photo" = "移动 1 张照片";
+"Move originals into the catalog" = "将原片移动到目录";
+"Originals are deleted once they are in the catalog" = "原片进入目录后即被删除";

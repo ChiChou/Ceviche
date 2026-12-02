@@ -17,7 +17,7 @@
   {
     "key": " - %1$@ already in the catalog",
     "source": "\" - \\(present) already in the catalog\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:245"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:289"
   },
   {
     "key": " - %1$@ copies deleted",
@@ -27,7 +27,7 @@
   {
     "key": " - %1$@ deleted from it recently",
     "source": "\" - \\(deleted) deleted from it recently\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:246"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:290"
   },
   {
     "key": " - %1$@ failed",
@@ -56,7 +56,7 @@
   {
     "key": " - %1$@ selected",
     "source": "\" - \\(chosen) selected\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:248"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:292"
   },
   {
     "key": " - %1$@, every %2$@",
@@ -144,7 +144,7 @@
       "Sources/CevicheMac/Export/ExportButton.swift:75",
       "Sources/CevicheMac/Export/ExportButton.swift:79",
       "Sources/CevicheMac/Export/ExportButton.swift:82",
-      "Sources/CevicheMac/Import/CardImportView.swift:155",
+      "Sources/CevicheMac/Import/CardImportView.swift:176",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:205",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:246"
     ]
@@ -311,12 +311,12 @@
   {
     "key": "%1$@ already in Trash",
     "source": "\"\\(inTrash.formatted()) already in Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:159"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:168"
   },
   {
     "key": "%1$@ already in the catalog",
     "source": "\"\\(duplicates.formatted()) already in the catalog\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:158"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:167"
   },
   {
     "key": "%1$@ already in the folder",
@@ -519,9 +519,9 @@
   {
     "key": "%1$@ failed",
     "source": "\"\\(failures.count.formatted()) failed\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:164",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:174",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:164",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:174",
       "Sources/CevicheMac/Export/CatalogExport.swift:113",
       "Sources/CevicheMac/Export/CatalogExport.swift:177",
       "Sources/CevicheMac/Export/EditIn.swift:173"
@@ -530,12 +530,12 @@
   {
     "key": "%1$@ file couldn’t be imported.\n",
     "source": "\"\\(failures.count) file couldn’t be imported.\\n\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:161"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:171"
   },
   {
     "key": "%1$@ files couldn’t be imported.\n",
     "source": "\"\\(failures.count) files couldn’t be imported.\\n\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:161"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:171"
   },
   {
     "key": "%1$@ folders",
@@ -836,9 +836,9 @@
   {
     "key": "%1$@ of %2$@ - %3$@",
     "source": "\"\\(index + 1) of \\(items.count) - \\(name)\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:87",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:91",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:87",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:91",
       "Sources/CevicheMac/Export/CatalogExport.swift:98",
       "Sources/CevicheMac/Export/CatalogExport.swift:137",
       "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:39"
@@ -942,6 +942,11 @@
     "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:45"
   },
   {
+    "key": "%1$@ originals couldn’t be deleted",
+    "source": "\"\\(kept.formatted()) originals couldn’t be deleted\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:169"
+  },
+  {
     "key": "%1$@ originals deleted",
     "source": "\"\\(count) originals deleted\"",
     "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:322"
@@ -972,7 +977,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:279",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel.swift:279",
-      "Sources/CevicheMac/Import/CardImportView.swift:244"
+      "Sources/CevicheMac/Import/CardImportView.swift:288"
     ]
   },
   {
@@ -998,7 +1003,7 @@
   {
     "key": "%1$@ photo imported",
     "source": "\"\\(imported.formatted()) photo imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:163"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:173"
   },
   {
     "key": "%1$@ photos",
@@ -1014,7 +1019,7 @@
       "Sources/CevicheMac/Culling/CullingAssistantView.swift:420",
       "Sources/CevicheMac/Editor/PhotoPrinting.swift:9",
       "Sources/CevicheMac/Export/ExportSession.swift:132",
-      "Sources/CevicheMac/Import/CardImportView.swift:244",
+      "Sources/CevicheMac/Import/CardImportView.swift:288",
       "Sources/CevicheMac/Tools/BestFacesView.swift:211",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:186",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:93",
@@ -1149,7 +1154,7 @@
   {
     "key": "%1$@ photos imported",
     "source": "\"\\(imported.formatted()) photos imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:163"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:173"
   },
   {
     "key": "%1$@ photos in %2$@",
@@ -1665,12 +1670,12 @@
   {
     "key": ", already in catalog",
     "source": "\", already in catalog\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:319"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:361"
   },
   {
     "key": ", deleted from catalog recently",
     "source": "\", deleted from catalog recently\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:319"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:361"
   },
   {
     "key": "- Base",
@@ -1780,6 +1785,11 @@
     "key": "1 offline photo",
     "source": "\"1 offline photo\"",
     "context": "Sources/CevicheMac/Tools/TimelapseModel.swift:357"
+  },
+  {
+    "key": "1 original couldn’t be deleted",
+    "source": "\"1 original couldn’t be deleted\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:169"
   },
   {
     "key": "1 pair in %1$@",
@@ -2353,11 +2363,10 @@
   {
     "key": "Add photos by",
     "source": "\"Add photos by\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:411",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:412",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:411",
-      "Sources/CevicheMac/Import/CardImportView.swift:217",
-      "Sources/CevicheMac/Import/CardImportView.swift:218"
+      "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:412",
+      "Sources/CevicheMac/Import/CardImportView.swift:241"
     ]
   },
   {
@@ -2785,7 +2794,7 @@
   {
     "key": "Analyzing tones locally…",
     "source": "\"Analyzing tones locally…\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:891"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:890"
   },
   {
     "key": "Angle",
@@ -3842,7 +3851,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:246",
       "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:147",
-      "Sources/CevicheMac/Import/CardImportView.swift:41",
+      "Sources/CevicheMac/Import/CardImportView.swift:61",
       "Sources/CevicheMac/Tools/ChartProfiles.swift:137",
       "Sources/CevicheCore/Adjustments/Adjustments.swift:7",
       "Sources/CevicheCore/Catalog/CatalogTagSearch.swift:285"
@@ -3881,22 +3890,23 @@
   {
     "key": "Camera disconnected.",
     "source": "\"Camera disconnected.\"",
-    "context": "Sources/CevicheMac/Import/CameraImport.swift:71",
+    "context": "Sources/CevicheMac/Import/CameraImport.swift:89",
     "uses": [
-      "Sources/CevicheMac/Import/CameraImport.swift:71",
-      "Sources/CevicheMac/Import/CameraImport.swift:135",
-      "Sources/CevicheMac/Import/CameraImport.swift:181",
-      "Sources/CevicheMac/Import/CameraImport.swift:183",
-      "Sources/CevicheMac/Import/CameraImport.swift:202"
+      "Sources/CevicheMac/Import/CameraImport.swift:89",
+      "Sources/CevicheMac/Import/CameraImport.swift:155",
+      "Sources/CevicheMac/Import/CameraImport.swift:164",
+      "Sources/CevicheMac/Import/CameraImport.swift:288",
+      "Sources/CevicheMac/Import/CameraImport.swift:290",
+      "Sources/CevicheMac/Import/CameraImport.swift:309"
     ]
   },
   {
     "key": "Camera download failed.",
     "source": "\"Camera download failed.\"",
-    "context": "Sources/CevicheMac/Import/CameraImport.swift:285",
+    "context": "Sources/CevicheMac/Import/CameraImport.swift:392",
     "uses": [
-      "Sources/CevicheMac/Import/CameraImport.swift:285",
-      "Sources/CevicheMac/Import/CameraImport.swift:289"
+      "Sources/CevicheMac/Import/CameraImport.swift:392",
+      "Sources/CevicheMac/Import/CameraImport.swift:396"
     ]
   },
   {
@@ -4516,7 +4526,7 @@
   {
     "key": "Choose an XMP file to apply. The current settings stay in History.",
     "source": "\"Choose an XMP file to apply. The current settings stay in History.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:188"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:223"
   },
   {
     "key": "Choose an export size of 200 megapixels or less.",
@@ -5328,7 +5338,8 @@
       "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:241",
       "Sources/CevicheMac/Catalog/PhotoInfoPanel.swift:256",
       "Sources/CevicheMac/Components/FailureAlert.swift:146",
-      "Sources/CevicheMac/Editor/EditClipboard.swift:149"
+      "Sources/CevicheMac/Editor/EditClipboard.swift:149",
+      "Sources/CevicheMac/Import/CardImportView.swift:276"
     ]
   },
   {
@@ -5450,7 +5461,7 @@
   {
     "key": "Copy originals into the catalog",
     "source": "\"Copy originals into the catalog\"",
-    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:114"
+    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:119"
   },
   {
     "key": "Copy the originals to a folder with their edits as XMP, and keep them in the archive",
@@ -5470,7 +5481,7 @@
   {
     "key": "Copying originals needs an open catalog.",
     "source": "\"Copying originals needs an open catalog.\"",
-    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:203"
+    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:213"
   },
   {
     "key": "Copyright",
@@ -5668,9 +5679,9 @@
   {
     "key": "Couldn’t Export XMP",
     "source": "\"Couldn’t Export XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:240",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:275",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:240",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:275",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:196"
     ]
   },
@@ -5692,9 +5703,9 @@
   {
     "key": "Couldn’t Import XMP",
     "source": "\"Couldn’t Import XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:213",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:248",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:213",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:248",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:171"
     ]
   },
@@ -5885,14 +5896,19 @@
     "context": "Sources/CevicheCore/NightSky/NightSkyTools.swift:26"
   },
   {
+    "key": "Couldn’t delete %1$@ from the camera.",
+    "source": "\"Couldn’t delete \\(file.name ?? \"\") from the camera.\"",
+    "context": "Sources/CevicheMac/Import/CameraImport.swift:183"
+  },
+  {
     "key": "Counting photos…",
     "source": "\"Counting photos…\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:243"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:287"
   },
   {
     "key": "Counting… %1$@ so far",
     "source": "\"Counting… \\(model.foundCount) so far\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:243"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:287"
   },
   {
     "key": "Couplers",
@@ -6470,7 +6486,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:322",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel.swift:322",
-      "Sources/CevicheMac/Import/CardImportView.swift:288"
+      "Sources/CevicheMac/Import/CardImportView.swift:335"
     ]
   },
   {
@@ -6538,7 +6554,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:169",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:169",
-      "Sources/CevicheMac/Import/CardImportView.swift:213"
+      "Sources/CevicheMac/Import/CardImportView.swift:234"
     ]
   },
   {
@@ -7515,7 +7531,7 @@
   {
     "key": "Every photo is hidden by the filters above.",
     "source": "\"Every photo is hidden by the filters above.\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:138"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:159"
   },
   {
     "key": "Every photo is left out. Give one a copy in the side panel or the strip below.",
@@ -7799,7 +7815,7 @@
   {
     "key": "Exported ",
     "source": "\"Exported \"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:239"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:274"
   },
   {
     "key": "Exported %1$@",
@@ -8136,7 +8152,7 @@
   {
     "key": "Fetching %1$@ from %2$@…",
     "source": "\"Fetching \\(name) from \\(locator.storageDescription)…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:114"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:118"
   },
   {
     "key": "Few stars: cloud, haze or dew",
@@ -8757,7 +8773,7 @@
   {
     "key": "Found %1$@ photos…",
     "source": "\"Found \\(model.foundCount) photos…\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:132"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:153"
   },
   {
     "key": "Four guides are already placed. Move an endpoint or delete a guide.",
@@ -9171,7 +9187,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:319",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:319",
-      "Sources/CevicheMac/Import/CardImportView.swift:231"
+      "Sources/CevicheMac/Import/CardImportView.swift:261"
     ]
   },
   {
@@ -9429,7 +9445,7 @@
   {
     "key": "Hide %1$@ files",
     "source": "\"Hide \\(entry.kind) files\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:186"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:207"
   },
   {
     "key": "Hide (⌥⌘Z)",
@@ -9673,7 +9689,7 @@
   {
     "key": "ICC profiles must be smaller than 4 MB.",
     "source": "\"ICC profiles must be smaller than 4 MB.\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:907"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:906"
   },
   {
     "key": "ID Card",
@@ -9729,21 +9745,21 @@
   {
     "key": "Import",
     "source": "\"Import\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:165",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:175",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:165",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:175",
       "Sources/CevicheMac/Editor/LooksPanel.swift:265"
     ]
   },
   {
     "key": "Import %1$@ Photos",
     "source": "\"Import \\(count.formatted()) Photos\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:198"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:220"
   },
   {
     "key": "Import 1 Photo",
     "source": "\"Import 1 Photo\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:198"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:220"
   },
   {
     "key": "Import Date",
@@ -9832,7 +9848,7 @@
   {
     "key": "Import stopped",
     "source": "\"Import stopped\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:160"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:170"
   },
   {
     "key": "Import the watermark image into the library before saving it.",
@@ -9881,7 +9897,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:27",
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:400",
-      "Sources/CevicheMac/Import/CameraImport.swift:144",
+      "Sources/CevicheMac/Import/CameraImport.swift:169",
       "Sources/CevicheMac/Import/PhotosImport.swift:75",
       "Sources/CevicheMac/MCP/MCPController.swift:11"
     ]
@@ -9889,7 +9905,7 @@
   {
     "key": "In Catalog",
     "source": "\"In Catalog\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:288"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:335"
   },
   {
     "key": "In Print Proof, choose Other… in the profile list to add a printer’s ICC profile.",
@@ -11462,7 +11478,7 @@
   {
     "key": "Looking for photos…",
     "source": "\"Looking for photos…\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:132"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:153"
   },
   {
     "key": "Looking in iCloud…",
@@ -12403,7 +12419,16 @@
   {
     "key": "Move",
     "source": "\"Move\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Archive.swift:54"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Archive.swift:54",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Archive.swift:54",
+      "Sources/CevicheMac/Import/CardImportView.swift:277"
+    ]
+  },
+  {
+    "key": "Move %1$@ Photos",
+    "source": "\"Move \\(count.formatted()) Photos\"",
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:219"
   },
   {
     "key": "Move %1$@ Photos to Trash",
@@ -12419,6 +12444,11 @@
     "key": "Move %1$@ originals to “%2$@”?",
     "source": "\"Move \\(photos.count.formatted()) originals to “\\(folder.lastPathComponent)”?\"",
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Archive.swift:51"
+  },
+  {
+    "key": "Move 1 Photo",
+    "source": "\"Move 1 Photo\"",
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:219"
   },
   {
     "key": "Move All to Folder…",
@@ -12454,6 +12484,11 @@
     "key": "Move later",
     "source": "\"Move later\"",
     "context": "Sources/CevicheMac/Editor/MaskPanel.swift:113"
+  },
+  {
+    "key": "Move originals into the catalog",
+    "source": "\"Move originals into the catalog\"",
+    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:120"
   },
   {
     "key": "Move the crown, chin and eye markers on the photo",
@@ -12963,7 +12998,7 @@
   {
     "key": "No Photos Found",
     "source": "\"No Photos Found\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:135"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:156"
   },
   {
     "key": "No Photos Yet",
@@ -13304,7 +13339,7 @@
   {
     "key": "No supported photos were found in %1$@.",
     "source": "\"No supported photos were found in \\(model.request.title).\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:135"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:156"
   },
   {
     "key": "No templates yet. Start one from a built-in document and change what differs.",
@@ -13538,7 +13573,7 @@
   {
     "key": "Nothing to Show",
     "source": "\"Nothing to Show\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:138"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:159"
   },
   {
     "key": "Nothing to change",
@@ -13552,7 +13587,7 @@
   {
     "key": "Nothing to import.",
     "source": "\"Nothing to import.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:118"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:122"
   },
   {
     "key": "Nothing was imported.",
@@ -13942,6 +13977,16 @@
     "key": "Originals Not Moved to Trash",
     "source": "\"Originals Not Moved to Trash\"",
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:185"
+  },
+  {
+    "key": "Originals are deleted once they are in the catalog",
+    "source": "\"Originals are deleted once they are in the catalog\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:416",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:416",
+      "Sources/CevicheMac/Import/CardImportView.swift:249",
+      "Sources/CevicheMac/Import/CardImportView.swift:250"
+    ]
   },
   {
     "key": "Other Lines Found",
@@ -14336,7 +14381,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:215",
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:240",
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:49",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:51",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:30",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:147",
       "Sources/CevicheMac/Editor/EditClipboard.swift:33",
@@ -15126,10 +15171,11 @@
   {
     "key": "RAW + JPEG",
     "source": "\"RAW + JPEG\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:226",
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:255",
     "uses": [
-      "Sources/CevicheMac/Import/CardImportView.swift:226",
-      "Sources/CevicheMac/Import/CardImportView.swift:227"
+      "Sources/CevicheMac/Import/CardImportView.swift:255",
+      "Sources/CevicheMac/Import/CardImportView.swift:257",
+      "Sources/CevicheMac/Import/CardImportView.swift:265"
     ]
   },
   {
@@ -15168,7 +15214,7 @@
   {
     "key": "RGB ICC profile",
     "source": "\"RGB ICC profile\"",
-    "context": "Sources/CevicheMac/Editor/EditorModel.swift:903"
+    "context": "Sources/CevicheMac/Editor/EditorModel.swift:902"
   },
   {
     "key": "Radial",
@@ -15575,8 +15621,9 @@
   {
     "key": "Reference",
     "source": "\"Reference\"",
-    "context": "Sources/CevicheMac/Tools/ExposureRampDialog.swift:255",
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:275",
     "uses": [
+      "Sources/CevicheMac/Import/CardImportView.swift:275",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:255",
       "Sources/CevicheMac/Tools/MatchSeriesDialog.swift:218",
       "Sources/CevicheMac/Tools/MatchSeriesDialog.swift:283"
@@ -15585,7 +15632,7 @@
   {
     "key": "Reference originals in place",
     "source": "\"Reference originals in place\"",
-    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:114"
+    "context": "Sources/CevicheCore/Catalog/CatalogImporter.swift:118"
   },
   {
     "key": "Referenced",
@@ -16898,13 +16945,13 @@
     "uses": [
       "Sources/CevicheMac/Editor/EditClipboard.swift:126",
       "Sources/CevicheMac/Editor/RetouchPanel.swift:68",
-      "Sources/CevicheMac/Import/CardImportView.swift:157"
+      "Sources/CevicheMac/Import/CardImportView.swift:178"
     ]
   },
   {
     "key": "Select All",
     "source": "\"Select All\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:212"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:234"
   },
   {
     "key": "Select Background",
@@ -16914,7 +16961,7 @@
   {
     "key": "Select New",
     "source": "\"Select New\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:214"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:236"
   },
   {
     "key": "Select Object",
@@ -17284,7 +17331,7 @@
   {
     "key": "Show %1$@ files",
     "source": "\"Show \\(entry.kind) files\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:186"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:207"
   },
   {
     "key": "Show %1$@ star or more",
@@ -17452,7 +17499,7 @@
   {
     "key": "Show already imported",
     "source": "\"Show already imported\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:190"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:211"
   },
   {
     "key": "Show each photo",
@@ -17890,7 +17937,7 @@
   {
     "key": "Some Files Weren’t Imported",
     "source": "\"Some Files Weren’t Imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:161"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:171"
   },
   {
     "key": "Some Negatives Weren’t Converted",
@@ -18211,7 +18258,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:94",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:94",
-      "Sources/CevicheMac/Import/CardImportView.swift:195"
+      "Sources/CevicheMac/Import/CardImportView.swift:216"
     ]
   },
   {
@@ -18931,11 +18978,6 @@
     "key": "The library hasn’t made a thumbnail of this photo.",
     "source": "\"The library hasn’t made a thumbnail of this photo.\"",
     "context": "Sources/CevicheMac/Tools/TimelapseDialog.swift:238"
-  },
-  {
-    "key": "The library shows each such shot as one tile, its RAW, with the JPEG inside the group",
-    "source": "\"The library shows each such shot as one tile, its RAW, with the JPEG inside the group\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:232"
   },
   {
     "key": "The light the profile is for: the white balance that makes the chart’s greys neutral. It suits photos developed near it.",
@@ -20345,7 +20387,7 @@
   {
     "key": "Unlock the device and allow access to its photos.",
     "source": "\"Unlock the device and allow access to its photos.\"",
-    "context": "Sources/CevicheMac/Import/CameraImport.swift:220"
+    "context": "Sources/CevicheMac/Import/CameraImport.swift:327"
   },
   {
     "key": "Unnamed",
@@ -20883,7 +20925,7 @@
   {
     "key": "What to import when a shot was saved as both a RAW and a JPEG or HEIF file",
     "source": "\"What to import when a shot was saved as both a RAW and a JPEG or HEIF file\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:229"
+    "context": "Sources/CevicheMac/Import/CardImportView.swift:266"
   },
   {
     "key": "Where the exposures disagree because something moved, takes that area from the base exposure alone. Higher settings catch smaller changes.",
@@ -21153,7 +21195,7 @@
   {
     "key": "XMP settings imported",
     "source": "\"XMP settings imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:211"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:246"
   },
   {
     "key": "XMP settings imported.",
@@ -21586,11 +21628,6 @@
     "key": "instax wide",
     "source": "\"instax wide\"",
     "context": "Sources/CevicheCore/Adjustments/FilmSimulation.swift:158"
-  },
-  {
-    "key": "into %1$@",
-    "source": "\"into \\((root.appendingPathComponent(\"Originals\").path as NSString).abbreviatingWithTildeInPath)\"",
-    "context": "Sources/CevicheMac/Import/CardImportView.swift:222"
   },
   {
     "key": "keyboard key that sets this|Key %1$@",

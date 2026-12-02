@@ -81,7 +81,7 @@ struct ActionMenu<Actions: View>: View {
     }
 }
 
-private struct MenuCaption: View {
+struct MenuCaption: View {
     let text: String
     let expands: Bool
     var body: some View {

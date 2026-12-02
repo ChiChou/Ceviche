@@ -110,8 +110,18 @@ public enum CatalogImporter {
     }
     /// Reference leaves originals where they are; copy places them in the catalog's Originals folder.
     public enum ImportMode: String, Codable, CaseIterable, Sendable {
-        case reference, copy
-        public var title: String { self == .reference ? L10n.tr("Reference originals in place") : L10n.tr("Copy originals into the catalog") }
+        /// `move` copies as `copy` does; the app then deletes each original whose photo is in the catalog. Nothing
+        /// here deletes.
+        case reference, copy, move
+        public var title: String {
+            switch self {
+            case .reference: L10n.tr("Reference originals in place")
+            case .copy: L10n.tr("Copy originals into the catalog")
+            case .move: L10n.tr("Move originals into the catalog")
+            }
+        }
+        /// The original is copied into the catalog (or the folder imported into).
+        public var copies: Bool { self != .reference }
     }
     public struct ImportOptions: Sendable {
         public var mode = ImportMode.reference
@@ -190,7 +200,7 @@ public enum CatalogImporter {
         return destination
     }
     private static func prepareImage(_ input: URL, sidecar explicitSidecar: URL?, options: ImportOptions) throws -> (CatalogPhoto, Data?) {
-        if options.mode == .copy, let folder = options.copyFolder {
+        if options.mode.copies, let folder = options.copyFolder {
             let access = input.startAccessingSecurityScopedResource(); defer { if access { input.stopAccessingSecurityScopedResource() } }
             var options = options; options.mode = .reference; options.copyFolder = nil; options.locator = nil
             // Already there: the file itself is the import.
@@ -199,7 +209,7 @@ public enum CatalogImporter {
             do { return try prepareImage(copied, sidecar: nil, options: options) }
             catch { try? FileManager.default.removeItem(at: copied); throw error }
         }
-        if options.mode == .copy {
+        if options.mode.copies {
             guard let root = options.catalogRoot else { throw EditorError.invalidDocument(L10n.tr("Copying originals needs an open catalog.")) }
             let access = input.startAccessingSecurityScopedResource(); defer { if access { input.stopAccessingSecurityScopedResource() } }
             let day = (try? captureDay(of: input)) ?? ""

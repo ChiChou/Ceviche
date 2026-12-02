@@ -404,12 +404,18 @@ extension CatalogModel {
     }
 }
 
-/// Reference or copy, inside the quick Import panel.
+/// Reference, copy or move, inside the quick Import panel; a move says what it does to the originals under the choice.
 struct ImportModeAccessory: View {
     @ObservedObject var model: CatalogModel
     var body: some View {
-        Picker(L10n.tr("Add photos by"), selection: $model.importMode) {
-            ForEach(CatalogImporter.ImportMode.allCases, id: \.self) { Text($0.title).tag($0) }
-        }.pickerStyle(.radioGroup).fixedSize().padding(12)
+        VStack(alignment: .leading, spacing: 6) {
+            Picker(L10n.tr("Add photos by"), selection: $model.importMode) {
+                ForEach(CatalogImporter.ImportMode.allCases, id: \.self) { Text($0.title).tag($0) }
+            }.pickerStyle(.radioGroup).fixedSize()
+            if model.importMode == .move {
+                Label(L10n.tr("Originals are deleted once they are in the catalog"), systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(.orange)
+            }
+        }.padding(12)
     }
 }

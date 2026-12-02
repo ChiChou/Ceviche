@@ -159,6 +159,7 @@
 "%1$@ offline originals not backed up: %2$@" = "%1$@ offline originals not backed up: %2$@";
 "%1$@ offline photos" = "%1$@ offline photos";
 "%1$@ originals are offline. Reconnect or remove them to make the video." = "%1$@ originals are offline. Reconnect or remove them to make the video.";
+"%1$@ originals couldn’t be deleted" = "%1$@ originals couldn’t be deleted";
 "%1$@ originals deleted" = "%1$@ originals deleted";
 "%1$@ originals moved" = "%1$@ originals moved";
 "%1$@ pairs in %2$@" = "%1$@ pairs in %2$@";
@@ -296,6 +297,7 @@
 "1 line selected" = "1 line selected";
 "1 look imported" = "1 look imported";
 "1 offline photo" = "1 offline photo";
+"1 original couldn’t be deleted" = "1 original couldn’t be deleted";
 "1 pair in %1$@" = "1 pair in %1$@";
 "1 patch too bright to use. Shoot the chart about a stop darker." = "1 patch too bright to use. Shoot the chart about a stop darker.";
 "1 photo" = "1 photo";
@@ -918,6 +920,7 @@
 "Couldn’t align %1$@; merged as framed" = "Couldn’t align %1$@; merged as framed";
 "Couldn’t align %1$@; stacked as framed" = "Couldn’t align %1$@; stacked as framed";
 "Couldn’t align: %1$@" = "Couldn’t align: %1$@";
+"Couldn’t delete %1$@ from the camera." = "Couldn’t delete %1$@ from the camera.";
 "Counting photos…" = "Counting photos…";
 "Counting… %1$@ so far" = "Counting… %1$@ so far";
 "Couplers" = "Couplers";
@@ -1947,9 +1950,11 @@
 "Mouth closed" = "Mouth closed";
 "Mouth width" = "Mouth width";
 "Move" = "Move";
+"Move %1$@ Photos" = "Move %1$@ Photos";
 "Move %1$@ Photos to Trash" = "Move %1$@ Photos to Trash";
 "Move %1$@ Photos to Trash?" = "Move %1$@ Photos to Trash?";
 "Move %1$@ originals to “%2$@”?" = "Move %1$@ originals to “%2$@”?";
+"Move 1 Photo" = "Move 1 Photo";
 "Move All to Folder…" = "Move All to Folder…";
 "Move All to Trash" = "Move All to Trash";
 "Move Missing Photos to Trash…" = "Move Missing Photos to Trash…";
@@ -1957,6 +1962,7 @@
 "Move To" = "Move To";
 "Move earlier" = "Move earlier";
 "Move later" = "Move later";
+"Move originals into the catalog" = "Move originals into the catalog";
 "Move the crown, chin and eye markers on the photo" = "Move the crown, chin and eye markers on the photo";
 "Move the originals to a folder with their edits as XMP, and remove them from the catalog" = "Move the originals to a folder with their edits as XMP, and remove them from the catalog";
 "Move to Folder…" = "Move to Folder…";
@@ -2193,6 +2199,7 @@
 "Original photos stay in their current locations and are not uploaded to iCloud." = "Original photos stay in their current locations and are not uploaded to iCloud.";
 "Original replaced" = "Original replaced";
 "Originals Not Moved to Trash" = "Originals Not Moved to Trash";
+"Originals are deleted once they are in the catalog" = "Originals are deleted once they are in the catalog";
 "Other Lines Found" = "Other Lines Found";
 "Other camera" = "Other camera";
 "Other camera: %1$@" = "Other camera: %1$@";
@@ -2975,7 +2982,6 @@
 "The installed system cannot encode HEIF." = "The installed system cannot encode HEIF.";
 "The latent image’s source catalog is not open." = "The latent image’s source catalog is not open.";
 "The library hasn’t made a thumbnail of this photo." = "The library hasn’t made a thumbnail of this photo.";
-"The library shows each such shot as one tile, its RAW, with the JPEG inside the group" = "The library shows each such shot as one tile, its RAW, with the JPEG inside the group";
 "The light the profile is for: the white balance that makes the chart’s greys neutral. It suits photos developed near it." = "The light the profile is for: the white balance that makes the chart’s greys neutral. It suits photos developed near it.";
 "The mask's SDR MainCurve was used; HDR curve anchors remain in the source XMP." = "The mask's SDR MainCurve was used; HDR curve anchors remain in the source XMP.";
 "The matched stars don’t determine a sky motion." = "The matched stars don’t determine a sky motion.";
@@ -3409,7 +3415,6 @@
 "iCloud: %1$@" = "iCloud: %1$@";
 "instax mini" = "instax mini";
 "instax wide" = "instax wide";
-"into %1$@" = "into %1$@";
 "keyboard key that sets this|Key %1$@" = "Key %1$@";
 "light differs" = "light differs";
 "light varies by %1$@" = "light varies by %1$@";
