@@ -1,4 +1,5 @@
 import AppKit
+import ImageIO
 import OSLog
 import ImageCaptureCore
 import CevicheCore
@@ -21,7 +22,7 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
     @Published private(set) var cameras: [ICCameraDevice] = []
     @Published private(set) var camera: ICCameraDevice?
     @Published private(set) var entries: [CameraImportEntry] = []
-    @Published private(set) var scanning = false
+    @Published private(set) var scanning = false { didSet { turns.setWidth(scanning ? 1 : 3) } }
     @Published private(set) var importing = false
     @Published var selected: Set<ObjectIdentifier> = []
     @Published var showingImported = true
@@ -41,6 +42,23 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
     private var transfer: CameraDownload?
     private var job: UUID?
     private var activity: ActivityCenter?
+    /// Whether each file type can be imported, asked once per type rather than once per file on every update.
+    private var supportedTypes: [String: Bool] = [:]
+    /// Each file's path on the card, walked up its folders once.
+    private var paths: [ObjectIdentifier: String] = [:]
+    /// The card reports its files in many small batches as it lists them: the first goes on screen at once, the rest
+    /// are gathered and laid out a few times a second.
+    private var pendingRebuild: Task<Void, Never>?
+    private var lastRebuild = Date.distantPast
+    private static let rebuildInterval = 0.5
+    private let thumbnails = NSCache<ICCameraFile, NSImage>()
+    private var thumbnailRequests: [ObjectIdentifier: Task<NSImage?, Never>] = [:]
+    /// A JPEG or HEIF shot beside a RAW shows the RAW's thumbnail: the same picture, read from the RAW's embedded
+    /// preview many times faster than a HEIF is decoded, and one request for both tiles.
+    private var pairedRaws: [ObjectIdentifier: ICCameraFile] = [:]
+    /// Image Capture answers thumbnail requests one after another: only a few are asked at a time (one while it lists),
+    /// the tile shown last first, so a screen fills tile by tile and a tile scrolled away before its turn asks for nothing.
+    private let turns = PreviewQueue(width: 1)
     var shown: [CameraImportEntry] { entries.filter { (showingImported || !$0.present) && !hiddenKinds.contains($0.kind) } }
     var chosen: [CameraImportEntry] { shown.filter { selected.contains($0.id) } }
     var kinds: [String] { Array(Set(entries.map(\.kind))).sorted() }
@@ -108,7 +126,7 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
         if let job { activity?.cancel(job) }
         transfer?.cancel()
         let previous = camera
-        camera = nil; entries = []; selected = []; scanning = false
+        camera = nil; entries = []; selected = []; scanning = false; forget()
         previous?.delegate = nil
         previous?.requestCloseSession()
         requestedCamera = nil
@@ -117,6 +135,7 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
         guard !importing, camera !== device else { return }
         camera?.delegate = nil
         camera?.requestCloseSession()
+        forget()
         camera = device; entries = []; selected = []; hiddenKinds = []; error = nil; scanning = true
         device.delegate = self
         device.mediaPresentation = .originalAssets
@@ -125,7 +144,8 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
     func selectNew() { selected = Set(shown.filter(\.isNew).map(\.id)) }
     func cancelImport() { if let job { activity?.cancel(job) } }
 
-    func importSelection(into catalog: CatalogModel) {
+    /// `mode` copies, or moves: each photo the catalog then has is deleted from the camera.
+    func importSelection(into catalog: CatalogModel, mode: CatalogImporter.ImportMode = .copy) {
         guard !importing, let store = catalog.store, catalog.canStartJob, !chosen.isEmpty else { return }
         let entries = chosen
         importing = true; error = nil; activity = catalog.activity
@@ -139,10 +159,15 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
                 transfer = download
                 defer { transfer = nil }
                 return try await download.run(progress: progress)
+            }, remove: { [self] in
+                guard let camera, entry.file.device === camera, cameras.contains(where: { $0 === camera }) else {
+                    throw EditorError.invalidDocument(L10n.tr("Camera disconnected."))
+                }
+                try await Self.delete(entry.file, from: camera)
             })
         }
         job = catalog.activity.start(.importing, title: L10n.tr("Importing photos"), total: items.count) { [self] job in
-            await catalog.runImport(items, mode: .copy, store: store, job: job)
+            await catalog.runImport(items, mode: mode == .reference ? .copy : mode, store: store, job: job)
             do { presence = try await store.presence() } catch { self.error = error.localizedDescription }
             importing = false; self.job = nil
             rebuild()
@@ -150,25 +175,107 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
         }
     }
 
+    /// Deletes a file from the camera or its card, for good.
+    private static func delete(_ file: ICCameraFile, from camera: ICCameraDevice) async throws {
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            _ = camera.requestDeleteFiles([file], deleteFailed: { _ in }) { result, error in
+                if let error { done.resume(throwing: error) }
+                else if !(result[.failed]?.isEmpty ?? true) { done.resume(throwing: EditorError.invalidDocument(L10n.tr("Couldn’t delete \(file.name ?? "") from the camera."))) }
+                else { done.resume() }
+            }
+        }
+    }
+
     /// Object identity is session-local; filename + size is only a preselection hint.
     /// The shared importer checks the downloaded file's fingerprint again before inserting.
     private func rebuild() {
+        pendingRebuild?.cancel(); pendingRebuild = nil; lastRebuild = Date()
         guard let camera else { return }
         let previous = Set(entries.map(\.id))
         entries = (camera.mediaFiles ?? []).compactMap { item in
             guard let file = item as? ICCameraFile else { return nil }
             let name = file.name ?? file.originalFilename ?? ""
-            guard Self.accepts(name) else { return nil }
-            var folders: [String] = []
-            var parent = file.parentFolder
-            while let folder = parent { folders.insert(folder.name ?? "", at: 0); parent = folder.parentFolder }
-            let path = (folders + [name]).joined(separator: "/")
+            guard accepts(name) else { return nil }
+            let path = path(of: file, name: name)
             let fingerprint = ImportFingerprint(name: name, size: file.fileSize > 0 ? Int64(file.fileSize) : nil, captureTime: nil)
             return CameraImportEntry(id: ObjectIdentifier(file), file: file, path: path, filename: name,
                                      present: presence.contains(fingerprint), recentlyDeleted: presence.wasDeleted(fingerprint))
         }.sorted { $0.path.localizedStandardCompare($1.path) == .orderedAscending }
         selected.formIntersection(entries.map(\.id))
         selected.formUnion(entries.filter { !previous.contains($0.id) && $0.isNew }.map(\.id))
+        var raws: [String: ICCameraFile] = [:]
+        for entry in entries where CatalogImporter.rawExtensions.contains(entry.kind.lowercased()) {
+            raws[(entry.path as NSString).deletingPathExtension.lowercased()] = entry.file
+        }
+        pairedRaws = [:]
+        for entry in entries where !CatalogImporter.rawExtensions.contains(entry.kind.lowercased()) {
+            if let raw = raws[(entry.path as NSString).deletingPathExtension.lowercased()] { pairedRaws[entry.id] = raw }
+        }
+    }
+    private func path(of file: ICCameraFile, name: String) -> String {
+        let key = ObjectIdentifier(file)
+        if let known = paths[key] { return known }
+        var folders: [String] = []
+        var parent = file.parentFolder
+        while let folder = parent { folders.insert(folder.name ?? "", at: 0); parent = folder.parentFolder }
+        let path = (folders + [name]).joined(separator: "/")
+        paths[key] = path
+        return path
+    }
+    private func accepts(_ name: String) -> Bool {
+        let type = (name as NSString).pathExtension.lowercased()
+        if let known = supportedTypes[type] { return known && Self.accepts(name) }
+        let supported = Self.accepts(name)
+        supportedTypes[type] = supported
+        return supported
+    }
+    /// While the card is listing, at most a few layouts a second; once it is done, at once.
+    private func scheduleRebuild() {
+        guard scanning else { rebuild(); return }
+        guard pendingRebuild == nil else { return }
+        let wait = max(0, Self.rebuildInterval - Date().timeIntervalSince(lastRebuild))
+        pendingRebuild = Task { [weak self] in
+            if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+            guard let self, !Task.isCancelled else { return }
+            rebuild()
+        }
+    }
+    private func forget() {
+        pendingRebuild?.cancel(); pendingRebuild = nil
+        paths = [:]; pairedRaws = [:]; thumbnails.removeAllObjects()
+        thumbnailRequests.values.forEach { $0.cancel() }; thumbnailRequests = [:]
+    }
+
+    /// A thumbnail already read, for a tile to show at once as it comes back into view.
+    func cachedThumbnail(_ file: ICCameraFile) -> NSImage? { thumbnails.object(forKey: pairedRaws[ObjectIdentifier(file)] ?? file) }
+    /// Image Capture's own thumbnail: one request at a time while the card is listing, which leaves the listing as fast
+    /// as without, then a few. A tile shown again shares the request already made, and the image is decoded off the
+    /// main thread.
+    func thumbnail(_ shown: ICCameraFile) async -> NSImage? {
+        let file = pairedRaws[ObjectIdentifier(shown)] ?? shown
+        if let cached = thumbnails.object(forKey: file) { return cached }
+        let key = ObjectIdentifier(file)
+        if let pending = thumbnailRequests[key] { return await pending.value }
+        guard await turns.enter() else { return nil }
+        defer { turns.leave() }
+        if let cached = thumbnails.object(forKey: file) { return cached }
+        if let pending = thumbnailRequests[key] { return await pending.value }
+        let request = Task { [weak self] () -> NSImage? in
+            let data: Data? = await withCheckedContinuation { done in
+                file.requestThumbnailData(options: [.imageSourceThumbnailMaxPixelSize: 320]) { data, _ in done.resume(returning: data) }
+            }
+            let image = await Task.detached(priority: .userInitiated) { () -> NSImage? in
+                guard let data, let source = CGImageSourceCreateWithData(data as CFData, nil),
+                      let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else { return nil }
+                return NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
+            }.value
+            guard let self, self.thumbnailRequests[key] != nil else { return image }
+            if let image { thumbnails.setObject(image, forKey: file) }
+            thumbnailRequests[key] = nil
+            return image
+        }
+        thumbnailRequests[key] = request
+        return await request.value
     }
     static func accepts(_ name: String) -> Bool {
         guard !name.isEmpty, (name as NSString).lastPathComponent == name, !name.contains("\\"), name != ".", name != ".." else { return false }
@@ -179,7 +286,7 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
         cameras.removeAll { $0 === device }
         guard camera === device else { return }
         transfer?.fail(EditorError.invalidDocument(L10n.tr("Camera disconnected.")))
-        camera = nil; entries = []; selected = []; scanning = false
+        camera = nil; entries = []; selected = []; scanning = false; forget()
         error = L10n.tr("Camera disconnected.")
     }
 
@@ -206,7 +313,7 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
         guard device === camera, let error else { return }
         self.error = error.localizedDescription; scanning = false; transfer?.fail(error)
     }
-    func cameraDevice(_ camera: ICCameraDevice, didAdd items: [ICCameraItem]) { if camera === self.camera { rebuild() } }
+    func cameraDevice(_ camera: ICCameraDevice, didAdd items: [ICCameraItem]) { if camera === self.camera { scheduleRebuild() } }
     func cameraDevice(_ camera: ICCameraDevice, didRemove items: [ICCameraItem]) { if camera === self.camera { rebuild() } }
     func cameraDevice(_ camera: ICCameraDevice, didRenameItems items: [ICCameraItem]) { if camera === self.camera { rebuild() } }
     func deviceDidBecomeReady(withCompleteContentCatalog device: ICCameraDevice) {

@@ -45,6 +45,8 @@ extension CatalogModel {
         /// Session-local transfer path, used for RAW + JPEG pairing, never persisted as an original.
         var transferPath: String? = nil
         var download: (@MainActor (@escaping @MainActor (Double) -> Void) async throws -> ImportedPhotoFile)? = nil
+        /// Deletes the original where it is, for a move: a camera's file through Image Capture. A file on disk needs none.
+        var remove: (@MainActor () async throws -> Void)? = nil
         var pairingPath: String { transferPath ?? locator?.string ?? url.map { AssetLocator.describing($0).string } ?? "" }
         var filename: String { transferPath.map { ($0 as NSString).lastPathComponent } ?? locator?.filename ?? url?.lastPathComponent ?? L10n.tr("Photo") }
         /// Where the photo is, in full: its path on this Mac, else where it is on a volume, a share or a camera.
@@ -80,7 +82,9 @@ extension CatalogModel {
         let folder = importFolder, mode = folder == nil ? mode : .copy
         if folder != nil { folderImporting = true; folderSyncTask?.cancel() }
         defer { if folder != nil { folderImporting = false; syncFolder() } }
-        let presence = mode == .copy ? ((try? await store.presence()) ?? CatalogPresence()) : CatalogPresence()
+        let presence = mode.copies ? ((try? await store.presence()) ?? CatalogPresence()) : CatalogPresence()
+        // A move's photos now in the catalog, whose originals go once the import is over.
+        var landed: [ImportItem] = []
         for (index, item) in items.enumerated() {
             if Task.isCancelled { break }
             let name = item.filename
@@ -116,10 +120,12 @@ extension CatalogModel {
                     url = try await AssetResolver.fetch(locator, catalog: root)
                 }
                 guard let url else { throw EditorError.invalidDocument(L10n.tr("Nothing to import.")) }
-                if mode == .copy, url.pathExtension.lowercased() != "xmp",
+                if mode.copies, url.pathExtension.lowercased() != "xmp",
                    let fingerprint = await Task.detached(priority: .utility, operation: { try? CatalogImporter.fingerprint(url) }).value {
                     let claim = "fingerprint:\(fingerprint)"
-                    guard !presence.contains(fingerprint), activity.claim(claim) else { duplicates += 1; continue }
+                    // The catalog has its own copy: a move takes this original too. One another import is taking stays.
+                    guard !presence.contains(fingerprint) else { duplicates += 1; if mode == .move { landed.append(item) }; continue }
+                    guard activity.claim(claim) else { duplicates += 1; continue }
                     claims.append(claim)
                 }
                 // Copies go where the catalog keeps originals: iCloud Drive for an iCloud catalog.
@@ -140,6 +146,7 @@ extension CatalogModel {
                         _ = await store.thumbnails.want([inserted.id], kind: .developed, priority: .background)
                     }
                     lastImported = inserted.id; imported += 1; importedAssets.append(inserted)
+                    if mode == .move { landed.append(item) }
                     if imported == 1 { await showImportBatch(batchID, importedAt: inserted.importedAt, store: store) }
                 }
             } catch is CancellationError { break
@@ -147,6 +154,8 @@ extension CatalogModel {
             if item.download != nil { activity.update(job, progress: Double(index + 1) / Double(max(items.count, 1))) }
             if index % 20 == 0 { await refresh() }
         }
+        // Never a photo the catalog references where it is, nor one in its Trash: those are found by path above and kept.
+        let kept = mode == .move ? await removeOriginals(landed) : 0
         indexer.workAvailable(); placeNamer.workAvailable()
         // Measuring for culling waits until a Culling tool asks for it, so an import does only the indexing it needs.
         if rawJPEGImport == .both && groupRawJPEGPairsOnImport {
@@ -157,6 +166,7 @@ extension CatalogModel {
         var summary: [String] = []
         if duplicates > 0 { summary.append(L10n.tr("\(duplicates.formatted()) already in the catalog")) }
         if inTrash > 0 { summary.append(L10n.tr("\(inTrash.formatted()) already in Trash")) }
+        if kept > 0 { summary.append(kept == 1 ? L10n.tr("1 original couldn’t be deleted") : L10n.tr("\(kept.formatted()) originals couldn’t be deleted")) }
         if stopped || !summary.isEmpty { notice = ((stopped ? [L10n.tr("Import stopped")] : []) + summary).joined(separator: " - ") }
         let failed = failures.isEmpty ? nil : Failure(L10n.tr("Some Files Weren’t Imported"), summary: (failures.count == 1 ? L10n.tr("\(failures.count) file couldn’t be imported.\n") : L10n.tr("\(failures.count) files couldn’t be imported.\n")).trimmingCharacters(in: .newlines), details: failures)
         if let failed { failure = failed }
@@ -165,6 +175,31 @@ extension CatalogModel {
         activity.finish(job, title: L10n.tr("Import"), outcome: imported == 0 && !failures.isEmpty ? .failed(outcome.joined(separator: " - ")) : stopped ? .stopped : .done(outcome.joined(separator: " - ")),
                         result: lastImported.map { .photo($0) }, failure: failed)
         return ImportSummary(imported: imported, duplicates: duplicates, inTrash: inTrash, failures: failures, stopped: stopped)
+    }
+    /// A move's last step: deletes for good the originals of photos now in the catalog, with their sidecars. Returns how
+    /// many couldn't be.
+    private func removeOriginals(_ items: [ImportItem]) async -> Int {
+        var failed = 0
+        for item in items {
+            do {
+                if let remove = item.remove { try await remove() }
+                else if item.download == nil, let url = item.url { try await Task.detached(priority: .utility) { try Self.deleteOriginal(url) }.value }
+            } catch { failed += 1 }
+        }
+        return failed
+    }
+    /// The photo first, then its sidecar: a photo that stays keeps its sidecar. An XMP imported on its own is the photo's.
+    nonisolated private static func deleteOriginal(_ url: URL) throws {
+        let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
+        let manager = FileManager.default
+        if url.pathExtension.lowercased() == "xmp" {
+            try manager.removeItem(at: try XMPPacket(url: url).originalURL(beside: url))
+            try manager.removeItem(at: url)
+            return
+        }
+        let sidecar = try? XMPPacket.sidecar(for: url)
+        try manager.removeItem(at: url)
+        if let sidecar { try? manager.removeItem(at: sidecar) }
     }
     /// The grid switches to the batch as its first photo lands, so new photos are culled apart from the catalog's
     /// others. A photo open in Detail or Compare keeps its sequence.

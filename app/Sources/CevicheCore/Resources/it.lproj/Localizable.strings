@@ -1438,7 +1438,6 @@
 "iCloud is temporarily unavailable: %1$@ Your changes are saved on this Mac and will sync when iCloud is available." = "iCloud è temporaneamente non disponibile: %1$@ Le modifiche sono salvate su questo Mac e verranno sincronizzate quando iCloud sarà disponibile.";
 "iCloud sync is unavailable on this Mac: %1$@ Changes stay local until iCloud is available." = "La sincronizzazione con iCloud non è disponibile su questo Mac: %1$@ Le modifiche rimangono in locale finché iCloud non sarà disponibile.";
 "iCloud: %1$@" = "iCloud: %1$@";
-"into %1$@" = "in %1$@";
 "light varies by %1$@" = "la luce varia di %1$@";
 "local adjustment brush presets are not supported." = "i predefiniti per pennello di regolazione locale non sono supportati.";
 "px" = "px";
@@ -1808,7 +1807,6 @@
 "RAW + JPEG" = "RAW + JPEG";
 "RAW Only" = "Solo RAW";
 "RAW+JPEG" = "RAW+JPEG";
-"The library shows each such shot as one tile, its RAW, with the JPEG inside the group" = "La libreria mostra ciascuno di questi scatti come un’unica miniatura, il suo RAW, con il JPEG nel gruppo";
 "Tidy RAW + JPEG Pairs" = "Riordina coppie RAW + JPEG";
 "Tidy RAW + JPEG Pairs…" = "Riordina coppie RAW + JPEG…";
 "What to import when a shot was saved as both a RAW and a JPEG or HEIF file" = "Cosa importare quando uno scatto è stato salvato sia come RAW sia come JPEG o HEIF";
@@ -3498,3 +3496,8 @@
 "Wear" = "Usura";
 "Worn Print" = "Stampa consumata";
 "Nostalgia" = "Nostalgia";
+"%1$@ originals couldn’t be deleted" = "Impossibile eliminare %1$@ originali";
+"1 original couldn’t be deleted" = "Impossibile eliminare 1 originale";
+"Couldn’t delete %1$@ from the camera." = "Impossibile eliminare %1$@ dalla fotocamera.";
+"Move originals into the catalog" = "Sposta originali nel catalogo";
+"Originals are deleted once they are in the catalog" = "Gli originali vengono eliminati una volta nel catalogo";

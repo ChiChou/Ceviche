@@ -1438,7 +1438,6 @@
 "iCloud is temporarily unavailable: %1$@ Your changes are saved on this Mac and will sync when iCloud is available." = "iCloud 暫時無法使用：%1$@ 更改已儲存在這台 Mac 上，將在 iCloud 可用時同步。";
 "iCloud sync is unavailable on this Mac: %1$@ Changes stay local until iCloud is available." = "這台 Mac 無法使用 iCloud 同步：%1$@ 更改將保留在本機，直到 iCloud 可用。";
 "iCloud: %1$@" = "iCloud：%1$@";
-"into %1$@" = "到 %1$@";
 "light varies by %1$@" = "光線變化 %1$@";
 "local adjustment brush presets are not supported." = "不支援局部調整筆刷預設集。";
 "px" = "px";
@@ -1808,7 +1807,6 @@
 "RAW + JPEG" = "RAW + JPEG";
 "RAW Only" = "僅 RAW";
 "RAW+JPEG" = "RAW+JPEG";
-"The library shows each such shot as one tile, its RAW, with the JPEG inside the group" = "圖庫將每張這樣的照片顯示為一個縮圖（其 RAW），JPEG 位於編組內";
 "Tidy RAW + JPEG Pairs" = "整理 RAW + JPEG 照片組";
 "Tidy RAW + JPEG Pairs…" = "整理 RAW + JPEG 照片組…";
 "What to import when a shot was saved as both a RAW and a JPEG or HEIF file" = "當一張照片同時存為 RAW 和 JPEG 或 HEIF 檔案時要輸入的內容";
@@ -3498,3 +3496,8 @@
 "Wear" = "磨損";
 "Worn Print" = "磨損相片";
 "Nostalgia" = "懷舊";
+"%1$@ originals couldn’t be deleted" = "%1$@ 張原始照片無法刪除";
+"1 original couldn’t be deleted" = "1 張原始照片無法刪除";
+"Couldn’t delete %1$@ from the camera." = "無法從相機刪除 %1$@。";
+"Move originals into the catalog" = "將原始照片移動到編目";
+"Originals are deleted once they are in the catalog" = "原始照片進入編目後即被刪除";
