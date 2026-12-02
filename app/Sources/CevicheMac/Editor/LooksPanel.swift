@@ -112,17 +112,36 @@ private struct LookBrowser: View {
                 }.padding(.horizontal, 12).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
             }
             Rule()
+            // Search takes the width; the view and the library's own actions sit at its end.
             HStack(spacing: 6) {
-                TextField(L10n.tr("Search looks"), text: $search).textFieldStyle(.formField).controlSize(.small)
-                FormSegments(title: L10n.tr("View"), selection: $thumbnails, options: [false, true],
-                             label: { $0 ? L10n.tr("Thumbnails") : L10n.tr("List") }, icon: { $0 ? "square.grid.2x2" : "list.bullet" }).fixedSize()
-                Button(action: model.requestPresetSave) { Image(systemName: "square.and.arrow.down") }.buttonStyle(.secondaryAction).controlSize(.small)
-                    .help(L10n.tr("Save Preset…")).accessibilityLabel(L10n.tr("Save Preset…"))
-                Button(action: chooseImport) { Image(systemName: "plus") }.buttonStyle(.secondaryAction).controlSize(.small)
-                    .disabled(importing).help(L10n.tr("Import Looks…")).accessibilityLabel(L10n.tr("Import Looks…"))
-                Button { NSWorkspace.shared.showInFinder([library.root]) } label: { Image(systemName: "folder") }
-                    .buttonStyle(.secondaryAction).controlSize(.small).help(L10n.tr("Show in Finder")).accessibilityLabel(L10n.tr("Show in Finder"))
-            }.controlSize(.small).padding(.horizontal, 12).padding(.vertical, 10)
+                HStack(spacing: 6) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 11)).foregroundStyle(.secondary).accessibilityHidden(true)
+                    TextField(L10n.tr("Search looks"), text: $search).textFieldStyle(.plain)
+                    if !search.isEmpty {
+                        Button { search = "" } label: { Image(systemName: "xmark.circle.fill").font(.system(size: 11)) }
+                            .buttonStyle(.plain).foregroundStyle(.secondary).help(L10n.tr("Clear Search")).accessibilityLabel(L10n.tr("Clear Search"))
+                    }
+                }
+                .formFieldSurface().frame(maxWidth: .infinity)
+                // One icon: the view a click switches to.
+                Button { thumbnails.toggle() } label: {
+                    Image(systemName: thumbnails ? "list.bullet" : "square.grid.2x2").font(.system(size: 13))
+                        .frame(width: 24, height: Theme.controlHeight(.regular)).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain).foregroundStyle(.secondary)
+                .help(thumbnails ? L10n.tr("List") : L10n.tr("Thumbnails")).accessibilityLabel(thumbnails ? L10n.tr("List") : L10n.tr("Thumbnails"))
+                Menu {
+                    Button(L10n.tr("Save Preset…"), action: model.requestPresetSave)
+                    Button(L10n.tr("Import Looks…"), action: chooseImport).disabled(importing)
+                    Divider()
+                    Button(L10n.tr("Show in Finder")) { NSWorkspace.shared.showInFinder([library.root]) }
+                } label: {
+                    Image(systemName: "ellipsis.circle").font(.system(size: 14))
+                        .frame(width: 24, height: Theme.controlHeight(.regular)).contentShape(Rectangle())
+                }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).nativeMenuItems().fixedSize()
+                .foregroundStyle(.secondary).help(L10n.tr("Looks")).accessibilityLabel(L10n.tr("Looks"))
+            }.controlSize(.regular).font(.system(size: 12)).padding(.horizontal, 12).padding(.vertical, 10)
         }
         .overlay {
             if dropTargeted { RoundedRectangle(cornerRadius: Theme.Radius.card).strokeBorder(Theme.accent, lineWidth: 2).padding(6).allowsHitTesting(false) }
