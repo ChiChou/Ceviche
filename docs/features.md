@@ -280,10 +280,10 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   Streak (thin lines from point lights along an angle); Motion and Streak are turned on the picture. **Analog
   Timestamp** prints the date in a corner as a film camera's data back did, in LED segment digits and colours, with
   numeric, month-name and 12- or 24-hour formats; it takes each photo's EXIF date, changed in its Date field or by clicking
-  the stamp on the picture. **Faded Print** ages a colour print by Years, kept in an album (warm, magenta-red) or on display (washed,
+  the stamp on the picture. On a portrait photo the date runs sideways, as a data back printed it on a frame shot with the camera turned. **Faded Print** ages a colour print by Years, kept in an album (warm, magenta-red) or on display (washed,
   yellow-green), with lifted blacks and a yellowed paper. The drawn 35 mm and Medium Format borders carry the film's **Edge
   Print**: frame numbers that follow the camera's file counter round the roll, and on 35 mm a line of text (the film speed
-  nearest the photo's ISO, or your own) with DX ticks. **Disposable Flash** gives a single-use camera's flash: the near subject lit, the
+  nearest the photo's ISO, or your own) with DX ticks. On a portrait photo these film borders turn with the film, perforations and edge print down the sides. **Disposable Flash** gives a single-use camera's flash: the near subject lit, the
   background falling into darkness, soft dark corners, a lab cast and coarse grain. **Worn Print** folds the print in half
   or quarters and wears its corners and edges to the paper. The **Nostalgia** recipe puts the timestamp, dust, fading and
   wear together. **Export…** opens the Export dialog for the filtered photos.

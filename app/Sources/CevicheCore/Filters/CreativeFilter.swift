@@ -309,7 +309,7 @@ public struct CreativeFilterStack: Codable, Equatable, Sendable {
     public var border: BorderLayout {
         guard let border = active.last(where: { $0.kind == .border }) else { return .none }
         switch border.borderChoice {
-        case .drawn(let style): return .margins(style.insets(width: border.amount / 100))
+        case .drawn(let style): return .margins(style.insets(width: border.amount / 100), turns: style.turns)
         case .asset(let asset): return .opening(asset.opening, turns: asset.turns)
         }
     }

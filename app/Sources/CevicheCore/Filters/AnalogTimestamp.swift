@@ -104,8 +104,16 @@ public enum AnalogTimestamp {
     /// printed on a 35 mm frame at 40.
     static func height(_ filter: CreativeFilter, size: CGSize) -> CGFloat { min(size.width, size.height) * (0.02 + 0.05 * filter["size"] / 100) }
 
-    /// Where the stamp's digits are on a picture of `size`, from its top left; nil without a date to show.
+    /// Where the stamp's digits are on a picture of `size`, from its top left; nil without a date to show. A data
+    /// back printed along the film, so on a portrait picture the stamp is in the landscape frame the camera saw,
+    /// turned with it: held grip up, its bottom right corner is the picture's bottom left and the date reads downwards.
     public static func frame(_ filter: CreativeFilter, captureTime: String?, in size: CGSize) -> CGRect? {
+        guard size.height > size.width else { return filmFrame(filter, captureTime: captureTime, in: size) }
+        return filmFrame(filter, captureTime: captureTime, in: CGSize(width: size.height, height: size.width))
+            .map { CGRect(x: size.width - $0.maxY, y: $0.minX, width: $0.height, height: $0.width) }
+    }
+    /// Where the stamp is in a landscape frame of `size`, upright.
+    private static func filmFrame(_ filter: CreativeFilter, captureTime: String?, in size: CGSize) -> CGRect? {
         guard let date = date(filter, captureTime: captureTime), size.width > 0, size.height > 0 else { return nil }
         let text = text(date, format: Int(filter["format"].rounded()))
         guard let font = font(for: text) else { return nil }
@@ -160,10 +168,17 @@ public enum AnalogTimestamp {
     public static let colors = [L10n.tr("Orange"), L10n.tr("Red"), L10n.tr("Yellow"), L10n.tr("White")]
     static let tints: [CIVector] = [CIVector(x: 1, y: 0.25, z: 0.03), CIVector(x: 1, y: 0.07, z: 0.02), CIVector(x: 1, y: 0.6, z: 0.06), CIVector(x: 0.8, y: 0.8, z: 0.8)]
 
-    /// The stamp printed into `image`, a picture without its border.
+    /// The stamp printed into `image`, a picture without its border. A portrait picture is turned back to the
+    /// landscape frame the camera saw, stamped there and turned up again, as `frame` places it.
     static func apply(_ image: CIImage, filter: CreativeFilter, captureTime: String?) -> CIImage {
         let extent = image.extent
-        guard filter.amount > 0, let frame = frame(filter, captureTime: captureTime, in: extent.size),
+        guard extent.height > extent.width else { return stamp(image, filter: filter, captureTime: captureTime) }
+        let turn = FilterRenderer.filmTurn(extent)
+        return stamp(image.transformed(by: turn), filter: filter, captureTime: captureTime).transformed(by: turn.inverted()).cropped(to: extent)
+    }
+    private static func stamp(_ image: CIImage, filter: CreativeFilter, captureTime: String?) -> CIImage {
+        let extent = image.extent
+        guard filter.amount > 0, let frame = filmFrame(filter, captureTime: captureTime, in: extent.size),
               let date = date(filter, captureTime: captureTime),
               let (cg, origin) = mask(text(date, format: Int(filter["format"].rounded())), height: frame.height) else { return image }
         // Rows count from the top in the frame and from the bottom here.

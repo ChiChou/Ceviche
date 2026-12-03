@@ -302,6 +302,16 @@ final class CreativeFilterTests: XCTestCase {
         let bright = try FilterRenderer.print(picture(300, 200) { _, _ in 0.9 }, stack: CreativeFilterStack([stamp]), photo: .init(captureTime: taken), context: context)
         XCTAssertLessThan(reds(bright).max()! - 0.9, r[lit] - 0.02, "light added to film hardly shows on a bright sky")
         XCTAssertEqual(try FilterRenderer.print(dark, stack: CreativeFilterStack([stamp]), photo: .init(), context: context).extent, dark.extent, "no date, no stamp")
+
+        // An upright photo: the data back printed in the landscape frame, so held grip up the stamp is at the bottom
+        // left, reading downwards, taller than wide.
+        let tall = try XCTUnwrap(AnalogTimestamp.frame(stamp, captureTime: taken, in: CGSize(width: 200, height: 300)))
+        XCTAssertGreaterThan(tall.height, tall.width * 2); XCTAssertLessThan(tall.midX, 100); XCTAssertGreaterThan(tall.midY, 150)
+        let standing = try FilterRenderer.print(picture(200, 300) { _, _ in 0.02 }, stack: CreativeFilterStack([stamp]), photo: .init(captureTime: taken), context: context)
+        XCTAssertEqual(standing.extent, CGRect(x: 0, y: 0, width: 200, height: 300))
+        let upright = reds(standing), brightest = upright.indices.max { upright[$0] < upright[$1] }!
+        XCTAssertGreaterThan(upright[brightest], 0.6)
+        XCTAssertTrue(tall.insetBy(dx: -4, dy: -4).contains(CGPoint(x: brightest % 200, y: brightest / 200)), "where the frame says")
     }
 
     /// Faded Print: an album print drifts warm and red, one on display yellow-green; blacks lift, white stays near
@@ -449,6 +459,14 @@ final class CreativeFilterTests: XCTestCase {
         let rows = greens(strip)
         XCTAssertEqual(rows[80 * 218 + 109], 0.3, accuracy: 0.01, "the picture"); XCTAssertLessThan(rows[80 * 218 + 3], 0.01, "film at the side")
         XCTAssertGreaterThan((0..<218).map { rows[13 * 218 + $0] }.max()!, 0.9, "a perforation"); XCTAssertLessThan((0..<218).map { rows[13 * 218 + $0] }.min()!, 0.01)
+        // On an upright photo the film turns: the perforations run down the sides, and the dialog knows it.
+        let standing = try FilterRenderer.print(picture(100, 200) { _, _ in 0.3 }, stack: CreativeFilterStack([film]), context: context)
+        XCTAssertEqual(standing.extent, CGRect(x: 0, y: 0, width: 160, height: 218))
+        let columns = greens(standing)
+        XCTAssertGreaterThan((0..<218).map { columns[$0 * 160 + 13] }.max()!, 0.9, "a perforation down the side")
+        XCTAssertLessThan(columns[3 * 160 + 80], 0.01, "film above")
+        let inside = CreativeFilterStack([film]).border.pictureRect(in: standing.extent.size, upright: true)
+        XCTAssertEqual(inside.minX, 30, accuracy: 0.01); XCTAssertEqual(inside.minY, 9, accuracy: 0.01); XCTAssertEqual(inside.size, CGSize(width: 100, height: 200))
         // Shown at any size, the border's sides come back in proportion.
         let shown = BorderStyle.film35.insets(width: 0.1).shown(in: CGSize(width: 436, height: 320))
         XCTAssertEqual(shown.left, 18, accuracy: 0.01); XCTAssertEqual(shown.top, 60, accuracy: 0.01)
