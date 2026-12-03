@@ -18,6 +18,13 @@ enum FilterRenderer {
         init(_ info: ImageInfo) { self.init(captureTime: info.captureTime, filename: info.filename, iso: info.iso) }
     }
 
+    /// An upright picture turned back to the landscape frame the camera saw, on the origin: a quarter turn
+    /// anticlockwise, as held grip up. What the film itself printed (a data back's date, the film's edge) is drawn on
+    /// the turned picture and turned up again with the inverse. Written out so the pixels land on whole positions.
+    static func filmTurn(_ extent: CGRect) -> CGAffineTransform {
+        CGAffineTransform(translationX: -extent.minX, y: -extent.minY).concatenating(CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: extent.height, ty: 0))
+    }
+
     /// The scene filters, in the stack's order.
     static func scene(_ image: CIImage, stack: CreativeFilterStack, photo: Photo, context: CIContext, denoise: DenoiseRun? = nil) throws -> CIImage {
         var image = image

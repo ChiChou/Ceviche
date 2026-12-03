@@ -18,7 +18,9 @@ public struct BorderAsset: Equatable, Sendable, Identifiable {
         self.id = id; self.title = title; opening = CGRect(x: left, y: top, width: right - left, height: bottom - top); self.turns = turns
     }
     /// The opening once the border is turned for an upright photo.
-    var uprightOpening: CGRect { CGRect(x: opening.minY, y: 1 - opening.maxX, width: opening.height, height: opening.width) }
+    var uprightOpening: CGRect { Self.upright(opening) }
+    /// A landscape opening turned a quarter clockwise, as the film turns for an upright photo (`FilterRenderer.filmTurn`).
+    static func upright(_ opening: CGRect) -> CGRect { CGRect(x: 1 - opening.maxY, y: opening.minX, width: opening.height, height: opening.width) }
     var image: CIImage? { Bundle.module.url(forResource: "border-" + id, withExtension: "heic").flatMap { CIImage(contentsOf: $0) } }
 
     /// In this order for good: a saved recipe holds a border by its place in the list, so new ones go at the end.

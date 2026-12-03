@@ -18,6 +18,9 @@ public enum BorderStyle: Int, CaseIterable, Sendable {
         case .carrier: L10n.tr("Filed Carrier")
         }
     }
+    /// Whether the border is the film's own, which ran along the frame's long side whichever way the camera was
+    /// held: on an upright photo it is drawn turned, the perforations and edge print down the sides.
+    public var turns: Bool { self == .film35 || self == .mediumFormat }
     /// The border on each side for a `width`, both as fractions of the picture's long side: 35 mm film has its
     /// perforations above and below, an instant print its deep foot.
     public func insets(width: Double) -> BorderInsets {
@@ -33,6 +36,9 @@ public enum BorderStyle: Int, CaseIterable, Sendable {
 public struct BorderInsets: Equatable, Sendable {
     public var top = 0.0, left = 0.0, bottom = 0.0, right = 0.0
     public static let none = BorderInsets()
+
+    /// The same border turned a quarter clockwise, round an upright photo.
+    var turned: BorderInsets { BorderInsets(top: left, left: bottom, bottom: right, right: top) }
 
     /// The same border in points on a bordered picture shown at `size`.
     public func shown(in size: CGSize) -> (top: CGFloat, left: CGFloat, bottom: CGFloat, right: CGFloat) {
@@ -95,8 +101,8 @@ public struct EdgePrint: Equatable, Sendable {
 /// Where the photo sits inside its border.
 public enum BorderLayout: Equatable, Sendable {
     case none
-    /// A drawn border: its width on each side.
-    case margins(BorderInsets)
+    /// A drawn border: its width on each side round a landscape photo, and whether it is turned for an upright one.
+    case margins(BorderInsets, turns: Bool = false)
     /// A pictured border: the opening it leaves for a landscape photo, and whether it is turned for an upright one.
     case opening(CGRect, turns: Bool)
 
@@ -105,11 +111,11 @@ public enum BorderLayout: Equatable, Sendable {
     public func pictureRect(in size: CGSize, upright: Bool) -> CGRect {
         switch self {
         case .none: return CGRect(origin: .zero, size: size)
-        case .margins(let insets):
-            let shown = insets.shown(in: size)
+        case .margins(let insets, let turns):
+            let shown = (upright && turns ? insets.turned : insets).shown(in: size)
             return CGRect(x: shown.left, y: shown.top, width: max(1, size.width - shown.left - shown.right), height: max(1, size.height - shown.top - shown.bottom))
         case .opening(let opening, let turns):
-            let opening = upright && turns ? CGRect(x: opening.minY, y: 1 - opening.maxX, width: opening.height, height: opening.width) : opening
+            let opening = upright && turns ? BorderAsset.upright(opening) : opening
             return CGRect(x: opening.minX * size.width, y: opening.minY * size.height, width: opening.width * size.width, height: opening.height * size.height)
         }
     }
@@ -135,8 +141,10 @@ enum BorderRenderer {
         guard var art = asset.image, extent.width >= 8, extent.height >= 8 else { return image }
         var opening = asset.opening
         if extent.height > extent.width, asset.turns {
-            // A quarter turn counter-clockwise, back onto the origin.
-            art = art.transformed(by: CGAffineTransform(rotationAngle: .pi / 2)).transformed(by: CGAffineTransform(translationX: art.extent.height, y: 0))
+            // A quarter turn clockwise, back onto the origin: the way the film turns, so its lower edge is on the
+            // left beside Analog Timestamp's date and a drawn film border's edge print.
+            let extent = art.extent
+            art = art.transformed(by: CGAffineTransform(translationX: -extent.minX, y: -extent.minY).concatenating(CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: extent.width)))
             opening = asset.uprightOpening
         }
         let width = (extent.width / opening.width).rounded(), height = (extent.height / opening.height).rounded()
@@ -168,6 +176,12 @@ enum BorderRenderer {
 
     /// The picture inside its border: the file grows by the border on every side.
     static func apply(_ image: CIImage, style: BorderStyle, width: Double, black: Bool, edge: EdgePrint? = nil) -> CIImage {
+        if style.turns, image.extent.height > image.extent.width {
+            let turn = FilterRenderer.filmTurn(image.extent)
+            let framed = apply(image.transformed(by: turn), style: style, width: width, black: black, edge: edge).transformed(by: turn.inverted())
+            // Back on the photo's own origin, as the border grows the file up and to the right.
+            return framed.transformed(by: CGAffineTransform(translationX: image.extent.minX - framed.extent.minX, y: image.extent.minY - framed.extent.minY))
+        }
         let extent = image.extent, long = max(extent.width, extent.height)
         let insets = style.insets(width: width)
         let left = (long * insets.left).rounded(), right = (long * insets.right).rounded(), top = (long * insets.top).rounded(), bottom = (long * insets.bottom).rounded()
