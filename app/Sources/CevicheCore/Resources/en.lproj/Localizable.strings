@@ -1539,6 +1539,7 @@
 "Import or remove an RGB ICC profile" = "Import or remove an RGB ICC profile";
 "Import sources" = "Import sources";
 "Import stopped" = "Import stopped";
+"Import stopped: the card or folder is gone" = "Import stopped: the card or folder is gone";
 "Import the watermark image into the library before saving it." = "Import the watermark image into the library before saving it.";
 "Imported " = "Imported ";
 "Imported XMP development" = "Imported XMP development";
@@ -2127,6 +2128,11 @@
 "Not allowed" = "Not allowed";
 "Not applied" = "Not applied";
 "Not defined" = "Not defined";
+"Not deleted: already in the catalog" = "Not deleted: already in the catalog";
+"Not deleted: couldn’t compare with the catalog’s copy" = "Not deleted: couldn’t compare with the catalog’s copy";
+"Not deleted: in the catalog only by reference" = "Not deleted: in the catalog only by reference";
+"Not deleted: the catalog uses this file" = "Not deleted: the catalog uses this file";
+"Not deleted: the catalog’s copy isn’t on this Mac" = "Not deleted: the catalog’s copy isn’t on this Mac";
 "Not enough GPU memory for a %1$@ × %2$@ panorama." = "Not enough GPU memory for a %1$@ × %2$@ panorama.";
 "Not enough GPU memory for the panorama." = "Not enough GPU memory for the panorama.";
 "Not enough memory to average %1$@ × %2$@ dark frames." = "Not enough memory to average %1$@ × %2$@ dark frames.";

@@ -3501,3 +3501,9 @@
 "Couldn’t delete %1$@ from the camera." = "无法从相机删除 %1$@。";
 "Move originals into the catalog" = "将原片移动到目录";
 "Originals are deleted once they are in the catalog" = "原片进入目录后即被删除";
+"Not deleted: couldn’t compare with the catalog’s copy" = "未删除：无法与目录中的副本比对";
+"Not deleted: in the catalog only by reference" = "未删除：目录中仅为引用";
+"Not deleted: the catalog uses this file" = "未删除：目录正在使用此文件";
+"Not deleted: the catalog’s copy isn’t on this Mac" = "未删除：目录中的副本不在这台 Mac 上";
+"Import stopped: the card or folder is gone" = "导入已停止：存储卡或文件夹已不在";
+"Not deleted: already in the catalog" = "未删除：已在目录中";

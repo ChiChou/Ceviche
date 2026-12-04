@@ -316,12 +316,12 @@
   {
     "key": "%1$@ already in Trash",
     "source": "\"\\(inTrash.formatted()) already in Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:168"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:196"
   },
   {
     "key": "%1$@ already in the catalog",
     "source": "\"\\(duplicates.formatted()) already in the catalog\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:167"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:195"
   },
   {
     "key": "%1$@ already in the folder",
@@ -524,9 +524,9 @@
   {
     "key": "%1$@ failed",
     "source": "\"\\(failures.count.formatted()) failed\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:174",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:202",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:174",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:202",
       "Sources/CevicheMac/Export/CatalogExport.swift:113",
       "Sources/CevicheMac/Export/CatalogExport.swift:177",
       "Sources/CevicheMac/Export/EditIn.swift:173"
@@ -535,12 +535,12 @@
   {
     "key": "%1$@ file couldn’t be imported.\n",
     "source": "\"\\(failures.count) file couldn’t be imported.\\n\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:171"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:199"
   },
   {
     "key": "%1$@ files couldn’t be imported.\n",
     "source": "\"\\(failures.count) files couldn’t be imported.\\n\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:171"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:199"
   },
   {
     "key": "%1$@ folders",
@@ -841,9 +841,9 @@
   {
     "key": "%1$@ of %2$@ - %3$@",
     "source": "\"\\(index + 1) of \\(items.count) - \\(name)\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:91",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:98",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:91",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:98",
       "Sources/CevicheMac/Export/CatalogExport.swift:98",
       "Sources/CevicheMac/Export/CatalogExport.swift:137",
       "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:41",
@@ -950,7 +950,7 @@
   {
     "key": "%1$@ originals couldn’t be deleted",
     "source": "\"\\(kept.formatted()) originals couldn’t be deleted\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:169"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:197"
   },
   {
     "key": "%1$@ originals deleted",
@@ -1009,7 +1009,7 @@
   {
     "key": "%1$@ photo imported",
     "source": "\"\\(imported.formatted()) photo imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:173"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:201"
   },
   {
     "key": "%1$@ photos",
@@ -1159,7 +1159,7 @@
   {
     "key": "%1$@ photos imported",
     "source": "\"\\(imported.formatted()) photos imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:173"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:201"
   },
   {
     "key": "%1$@ photos in %2$@",
@@ -1799,7 +1799,7 @@
   {
     "key": "1 original couldn’t be deleted",
     "source": "\"1 original couldn’t be deleted\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:169"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:197"
   },
   {
     "key": "1 pair in %1$@",
@@ -1968,7 +1968,7 @@
   {
     "key": "120 Film",
     "source": "\"120 Film\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:27"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:29"
   },
   {
     "key": "16 colors maximum",
@@ -2021,7 +2021,7 @@
   {
     "key": "35 mm Scan",
     "source": "\"35 mm Scan\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:26"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:28"
   },
   {
     "key": "35 mm equivalent focal length",
@@ -2070,7 +2070,7 @@
   {
     "key": "4×5 Sheet Film",
     "source": "\"4×5 Sheet Film\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:28"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:30"
   },
   {
     "key": "5:7",
@@ -2699,7 +2699,7 @@
   {
     "key": "Aluminium Frame",
     "source": "\"Aluminium Frame\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:36"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:38"
   },
   {
     "key": "Always",
@@ -3580,7 +3580,7 @@
   {
     "key": "Blending photo %1$@ of %2$@",
     "source": "\"Blending photo \\($0) of \\(order.count)\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:291"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:282"
   },
   {
     "key": "Bloom",
@@ -3778,7 +3778,7 @@
   {
     "key": "Brush Edge",
     "source": "\"Brush Edge\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:42"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:44"
   },
   {
     "key": "Brush Size",
@@ -4216,7 +4216,7 @@
   {
     "key": "Carrier Print",
     "source": "\"Carrier Print\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:29"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:31"
   },
   {
     "key": "Cast",
@@ -4567,7 +4567,7 @@
   {
     "key": "Choose an XMP file to apply. The current settings stay in History.",
     "source": "\"Choose an XMP file to apply. The current settings stay in History.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:223"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:251"
   },
   {
     "key": "Choose an export size of 200 megapixels or less.",
@@ -5724,9 +5724,9 @@
   {
     "key": "Couldn’t Export XMP",
     "source": "\"Couldn’t Export XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:275",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:303",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:275",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:303",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:196"
     ]
   },
@@ -5748,9 +5748,9 @@
   {
     "key": "Couldn’t Import XMP",
     "source": "\"Couldn’t Import XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:248",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:276",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:248",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:276",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:171"
     ]
   },
@@ -6155,7 +6155,7 @@
   {
     "key": "Cropping",
     "source": "\"Cropping\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:295"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:286"
   },
   {
     "key": "Crops to the area every included photo covers",
@@ -6355,7 +6355,7 @@
   {
     "key": "Deckle Edge",
     "source": "\"Deckle Edge\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:39"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:41"
   },
   {
     "key": "Dedicated GPU memory",
@@ -6877,7 +6877,7 @@
   {
     "key": "Double Mat",
     "source": "\"Double Mat\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:38"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:40"
   },
   {
     "key": "Double-click to rename",
@@ -7451,7 +7451,7 @@
   {
     "key": "Emulsion Lift",
     "source": "\"Emulsion Lift\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:47"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:49"
   },
   {
     "key": "Enable %1$@",
@@ -7890,7 +7890,7 @@
   {
     "key": "Exported ",
     "source": "\"Exported \"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:274"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:302"
   },
   {
     "key": "Exported %1$@",
@@ -8232,7 +8232,7 @@
   {
     "key": "Fetching %1$@ from %2$@…",
     "source": "\"Fetching \\(name) from \\(locator.storageDescription)…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:118"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:125"
   },
   {
     "key": "Few stars: cloud, haze or dew",
@@ -8288,7 +8288,7 @@
   {
     "key": "Filling edges",
     "source": "\"Filling edges\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:297"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:288"
   },
   {
     "key": "Fills the empty edges with AI fill",
@@ -8993,7 +8993,7 @@
   {
     "key": "Gallery Frame",
     "source": "\"Gallery Frame\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:32"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:34"
   },
   {
     "key": "Gamut",
@@ -9023,7 +9023,7 @@
   {
     "key": "Gilded Frame",
     "source": "\"Gilded Frame\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:35"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:37"
   },
   {
     "key": "GitHub answered with status %1$@.",
@@ -9837,9 +9837,9 @@
   {
     "key": "Import",
     "source": "\"Import\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:175",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:203",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:175",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:203",
       "Sources/CevicheMac/Editor/LooksPanel.swift:284",
       "Sources/CevicheMac/Import/CardImportView.swift:220"
     ]
@@ -9927,7 +9927,12 @@
   {
     "key": "Import stopped",
     "source": "\"Import stopped\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:170"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:198"
+  },
+  {
+    "key": "Import stopped: the card or folder is gone",
+    "source": "\"Import stopped: the card or folder is gone\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:194"
   },
   {
     "key": "Import the watermark image into the library before saving it.",
@@ -10218,7 +10223,7 @@
   {
     "key": "Ink Roller",
     "source": "\"Ink Roller\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:43"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:45"
   },
   {
     "key": "Instagram",
@@ -10271,7 +10276,7 @@
     "context": "Sources/CevicheCore/Film/FilmCatalog.swift:23",
     "uses": [
       "Sources/CevicheCore/Film/FilmCatalog.swift:23",
-      "Sources/CevicheCore/Filters/BorderAsset.swift:30"
+      "Sources/CevicheCore/Filters/BorderAsset.swift:32"
     ]
   },
   {
@@ -13542,6 +13547,31 @@
     "context": "Sources/CevicheCore/Metadata/PhotoMetadata.swift:67"
   },
   {
+    "key": "Not deleted: already in the catalog",
+    "source": "\"Not deleted: already in the catalog\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:141"
+  },
+  {
+    "key": "Not deleted: couldn’t compare with the catalog’s copy",
+    "source": "\"Not deleted: couldn’t compare with the catalog’s copy\"",
+    "context": "Sources/CevicheCore/Catalog/ImportScan.swift:215"
+  },
+  {
+    "key": "Not deleted: in the catalog only by reference",
+    "source": "\"Not deleted: in the catalog only by reference\"",
+    "context": "Sources/CevicheCore/Catalog/ImportScan.swift:214"
+  },
+  {
+    "key": "Not deleted: the catalog uses this file",
+    "source": "\"Not deleted: the catalog uses this file\"",
+    "context": "Sources/CevicheCore/Catalog/ImportScan.swift:208"
+  },
+  {
+    "key": "Not deleted: the catalog’s copy isn’t on this Mac",
+    "source": "\"Not deleted: the catalog’s copy isn’t on this Mac\"",
+    "context": "Sources/CevicheCore/Catalog/ImportScan.swift:209"
+  },
+  {
     "key": "Not enough GPU memory for a %1$@ × %2$@ panorama.",
     "source": "\"Not enough GPU memory for a \\(layout.width) × \\(layout.height) panorama.\"",
     "context": "Sources/CevicheCore/Panorama/PanoramaCompositor.swift:226"
@@ -13683,7 +13713,7 @@
   {
     "key": "Nothing to import.",
     "source": "\"Nothing to import.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:122"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:129"
   },
   {
     "key": "Nothing was imported.",
@@ -13718,7 +13748,7 @@
   {
     "key": "Oak Frame",
     "source": "\"Oak Frame\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:33"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:35"
   },
   {
     "key": "Object",
@@ -14007,7 +14037,7 @@
   {
     "key": "Orange",
     "source": "\"Orange\"",
-    "context": "Sources/CevicheCore/Filters/AnalogTimestamp.swift:160"
+    "context": "Sources/CevicheCore/Filters/AnalogTimestamp.swift:168"
   },
   {
     "key": "Order",
@@ -14478,7 +14508,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:215",
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:240",
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:51",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:56",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:30",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:147",
       "Sources/CevicheMac/Editor/EditClipboard.swift:33",
@@ -14497,7 +14527,7 @@
   {
     "key": "Photo Corners",
     "source": "\"Photo Corners\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:44"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:46"
   },
   {
     "key": "Photo Date",
@@ -15424,7 +15454,7 @@
       "Sources/CevicheCore/HDRMerge/HDRMerger.swift:85",
       "Sources/CevicheCore/Panorama/HDRPanoramaMerger.swift:154",
       "Sources/CevicheCore/Panorama/PanoramaMerger.swift:94",
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:380",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:371",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:145",
       "Sources/CevicheCore/PixelShift/PixelShiftMultiShot.swift:53",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:75"
@@ -15605,7 +15635,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:8",
       "Sources/CevicheCore/Adjustments/FilmAdjustments.swift:7",
-      "Sources/CevicheCore/Filters/AnalogTimestamp.swift:160",
+      "Sources/CevicheCore/Filters/AnalogTimestamp.swift:168",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:170"
     ]
   },
@@ -16847,7 +16877,7 @@
       "Sources/CevicheCore/FocusStack/FocusStacker+Rendering.swift:139",
       "Sources/CevicheCore/HDRMerge/HDRMerger+Rendering.swift:180",
       "Sources/CevicheCore/NightSky/NightSkyTools.swift:274",
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:306",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:297",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:364",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:402",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:515"
@@ -17279,7 +17309,7 @@
   {
     "key": "Shadow Box",
     "source": "\"Shadow Box\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:37"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:39"
   },
   {
     "key": "Shadow split",
@@ -17909,7 +17939,7 @@
   {
     "key": "Slide Mount",
     "source": "\"Slide Mount\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:46"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:48"
   },
   {
     "key": "Sliders",
@@ -18057,7 +18087,7 @@
   {
     "key": "Some Files Weren’t Imported",
     "source": "\"Some Files Weren’t Imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:171"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:199"
   },
   {
     "key": "Some Negatives Weren’t Converted",
@@ -18291,7 +18321,7 @@
   {
     "key": "Stamp",
     "source": "\"Stamp\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:41"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:43"
   },
   {
     "key": "Star Trails",
@@ -18712,7 +18742,7 @@
   {
     "key": "Tape Corners",
     "source": "\"Tape Corners\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:45"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:47"
   },
   {
     "key": "Target",
@@ -20138,7 +20168,7 @@
   {
     "key": "Torn Paper",
     "source": "\"Torn Paper\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:40"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:42"
   },
   {
     "key": "Touch Up",
@@ -20933,7 +20963,7 @@
   {
     "key": "Walnut Frame",
     "source": "\"Walnut Frame\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:34"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:36"
   },
   {
     "key": "Warm",
@@ -20957,7 +20987,7 @@
   {
     "key": "Warping edges",
     "source": "\"Warping edges\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:294"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:285"
   },
   {
     "key": "Water",
@@ -21050,7 +21080,7 @@
   {
     "key": "Wet Plate",
     "source": "\"Wet Plate\"",
-    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:31"
+    "context": "Sources/CevicheCore/Filters/BorderAsset.swift:33"
   },
   {
     "key": "What shows below the sky, which goes on blending: the stack, the median without the people who walked through, or the base photo. The brush changes where.",
@@ -21097,7 +21127,7 @@
     "context": "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:296",
     "uses": [
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:296",
-      "Sources/CevicheCore/Filters/AnalogTimestamp.swift:160",
+      "Sources/CevicheCore/Filters/AnalogTimestamp.swift:168",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:175",
       "Sources/CevicheCore/Filters/CreativeFilter.swift:180"
     ]
@@ -21255,9 +21285,9 @@
   {
     "key": "Writing %1$@ DNG",
     "source": "\"Writing \\(size) DNG\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:305",
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:296",
     "uses": [
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:305",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:296",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:363"
     ]
   },
@@ -21341,7 +21371,7 @@
   {
     "key": "XMP settings imported",
     "source": "\"XMP settings imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:246"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:274"
   },
   {
     "key": "XMP settings imported.",
@@ -21382,7 +21412,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:9",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:9",
-      "Sources/CevicheCore/Filters/AnalogTimestamp.swift:160"
+      "Sources/CevicheCore/Filters/AnalogTimestamp.swift:168"
     ]
   },
   {

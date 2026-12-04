@@ -22,7 +22,10 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
   shown opens again at launch and on coming back from the Library.
 - **Import.** From folders, cards, cameras and the Photos library. Originals are referenced in place by default, or
   copied into the catalog by month, or moved: copied, then deleted for good from the folder, card or camera once the
-  catalog has them, as a photo the catalog already holds a copy of is; one it references in place is never deleted.
+  catalog has them. A photo the catalog seems to hold already (same name with size or capture time) is compared byte for
+  byte with the catalog's copy: a different photo is imported, and one the catalog has, or one that can't be compared,
+  stays and is listed as not imported. One it references in place is never deleted. A card pulled out mid-import
+  stops the import.
   Cards and drives are remembered by volume, so photos on an unplugged drive show as
   offline rather than missing; network shares are read while mounted in Finder, and offline otherwise. A photo can be opened as soon as it lands: its thumbnail is the camera's embedded
   preview, and photos whose XMP sidecar changes their look are rendered right after, or as they scroll into view when

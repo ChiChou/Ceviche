@@ -102,6 +102,51 @@ final class AssetSystemTests: XCTestCase {
         XCTAssertTrue(presence.contains(ImportFingerprint(name: "dsc00.JPG", size: nil, captureTime: "2025-10-20T12:13:10")), "Name and capture time are enough")
         XCTAssertTrue(presence.contains(ImportFingerprint(name: "DSC00.jpg", size: asset.fileSize, captureTime: nil)), "Name and size are enough when the time is unknown")
     }
+    /// A move deletes a card's file only when the catalog's own copy holds the same bytes: name, size and capture
+    /// time alone are repeated by other cameras and reformatted cards.
+    func testMoveDeletesOnlyWhatTheCatalogCopyHoldsByteForByte() async throws {
+        let (directory, urls) = try fixture(); defer { try? FileManager.default.removeItem(at: directory) }
+        let root = directory.appendingPathComponent("Catalog")
+        let store = try CatalogStore(root: root, manifest: CatalogManifest(name: "Trip", kind: .local))
+        let prepared = try CatalogImporter.prepare(urls[0], options: CatalogImporter.ImportOptions(mode: .copy, catalogRoot: root))
+        _ = try await store.insert(prepared.0, thumbnail: prepared.1)
+        let fingerprint = try CatalogImporter.fingerprint(urls[0])
+        var matches = try await store.importMatches(urls[0], fingerprint: fingerprint)
+        XCTAssertEqual(matches.count, 1)
+        XCTAssertEqual(CatalogImporter.moveCheck(urls[0], matches: matches, root: root), .inCatalog)
+
+        // Same name, size and capture time, one byte apart: another photo, imported rather than deleted.
+        let twin = directory.appendingPathComponent("Card2/DSC00.jpg")
+        try FileManager.default.createDirectory(at: twin.deletingLastPathComponent(), withIntermediateDirectories: true)
+        var bytes = try Data(contentsOf: urls[0]); bytes[bytes.count - 3] ^= 0xFF
+        try bytes.write(to: twin)
+        XCTAssertEqual(try CatalogImporter.fingerprint(twin), fingerprint)
+        XCTAssertFalse(try CatalogImporter.sameContents(urls[0], twin))
+        XCTAssertTrue(try CatalogImporter.sameContents(urls[0], urls[0]))
+        matches = try await store.importMatches(twin, fingerprint: fingerprint)
+        XCTAssertEqual(CatalogImporter.moveCheck(twin, matches: matches, root: root), .different)
+
+        // The catalog's copy gone or unreadable proves nothing: the original stays.
+        let copy = CatalogImporter.sourceURL(for: matches[0], root: root)
+        try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: copy.path)
+        XCTAssertThrowsError(try CatalogImporter.sameContents(urls[0], copy))
+        guard case .unverified = CatalogImporter.moveCheck(urls[0], matches: matches, root: root) else { return XCTFail("An unreadable copy must keep the original") }
+        try FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: copy.path)
+        // Several chunks, and a difference only in the last.
+        XCTAssertTrue(try CatalogImporter.sameContents(urls[0], copy, chunk: 100))
+        XCTAssertFalse(try CatalogImporter.sameContents(twin, copy, chunk: 100))
+        try FileManager.default.removeItem(at: copy)
+        guard case .unverified = CatalogImporter.moveCheck(urls[0], matches: matches, root: root) else { return XCTFail("A missing copy must keep the original") }
+
+        // A photo the catalog only references, even the very file being moved, is never proof.
+        let referenced = try CatalogImporter.prepare(urls[0])
+        let asset = try await store.insert(referenced.0, thumbnail: referenced.1)
+        guard case .unverified = CatalogImporter.moveCheck(urls[0], matches: [asset], root: root) else { return XCTFail("A referenced original must stay") }
+        // In the Trash, the catalog's photo is no match at all.
+        try await store.moveToTrash(asset.id)
+        let left = try await store.importMatches(urls[0], fingerprint: fingerprint)
+        XCTAssertFalse(left.contains { $0.id == asset.id })
+    }
     func testCopyImportPlacesOriginalInsideCatalogAndResolvesAfterMove() async throws {
         let (directory, urls) = try fixture(); defer { try? FileManager.default.removeItem(at: directory) }
         let root = directory.appendingPathComponent("Catalog")
