@@ -47,6 +47,11 @@ extension CatalogModel {
         var download: (@MainActor (@escaping @MainActor (Double) -> Void) async throws -> ImportedPhotoFile)? = nil
         /// Deletes the original where it is, for a move: a camera's file through Image Capture. A file on disk needs none.
         var remove: (@MainActor () async throws -> Void)? = nil
+        /// The folder this file was read from is no longer there: its card or drive was removed.
+        var sourceGone: Bool {
+            guard download == nil, let url else { return false }
+            return !FileManager.default.fileExists(atPath: url.deletingLastPathComponent().path)
+        }
         var pairingPath: String { transferPath ?? locator?.string ?? url.map { AssetLocator.describing($0).string } ?? "" }
         var filename: String { transferPath.map { ($0 as NSString).lastPathComponent } ?? locator?.filename ?? url?.lastPathComponent ?? L10n.tr("Photo") }
         /// Where the photo is, in full: its path on this Mac, else where it is on a volume, a share or a camera.
@@ -65,7 +70,8 @@ extension CatalogModel {
         var failures: [Failure.Detail] = []
         var stopped = false
     }
-    /// Shared by every importer. Copies skip photos the catalog already has by name and capture time.
+    /// Shared by every importer. Copies skip photos the catalog already has by name with capture time or size; a move
+    /// keeps such an original and lists it as failed, unless its bytes show it is another photo, which is imported.
     /// Imports running together claim each file before adding it, so the same photo is never added twice.
     @discardableResult
     func runImport(_ items: [ImportItem], mode: CatalogImporter.ImportMode, store: CatalogStore, job: UUID) async -> ImportSummary {
@@ -85,7 +91,8 @@ extension CatalogModel {
         let presence = mode.copies ? ((try? await store.presence()) ?? CatalogPresence()) : CatalogPresence()
         // A move's photos now in the catalog, whose originals go once the import is over.
         var landed: [ImportItem] = []
-        for (index, item) in items.enumerated() {
+        var sourceGone = false
+        items: for (index, item) in items.enumerated() {
             if Task.isCancelled { break }
             let name = item.filename
             activity.update(job, completed: index, total: items.count, detail: L10n.tr("\(index + 1) of \(items.count) - \(name)"))
@@ -123,8 +130,24 @@ extension CatalogModel {
                 if mode.copies, url.pathExtension.lowercased() != "xmp",
                    let fingerprint = await Task.detached(priority: .utility, operation: { try? CatalogImporter.fingerprint(url) }).value {
                     let claim = "fingerprint:\(fingerprint)"
-                    // The catalog has its own copy: a move takes this original too. One another import is taking stays.
-                    guard !presence.contains(fingerprint) else { duplicates += 1; if mode == .move { landed.append(item) }; continue }
+                    var known = presence.contains(fingerprint)
+                    // A move never deletes an original it didn't import: one already in the catalog stays and fails, as
+                    // does one not proven either way. Only a different photo under the same name is imported.
+                    if known, mode == .move {
+                        let matches = try await store.importMatches(url, fingerprint: fingerprint)
+                        switch await Task.detached(priority: .utility, operation: { CatalogImporter.moveCheck(url, matches: matches, root: root) }).value {
+                        case .different: known = false
+                        case .inCatalog:
+                            failures.append(Failure.Detail(path: item.fullPath, reason: L10n.tr("Not deleted: already in the catalog"), url: item.url))
+                            continue
+                        case .unverified(let reason):
+                            failures.append(Failure.Detail(path: item.fullPath, reason: reason, url: item.url))
+                            if item.sourceGone { sourceGone = true; break items }
+                            continue
+                        }
+                    }
+                    // One another import is taking stays.
+                    guard !known else { duplicates += 1; continue }
                     guard activity.claim(claim) else { duplicates += 1; continue }
                     claims.append(claim)
                 }
@@ -150,7 +173,11 @@ extension CatalogModel {
                     if imported == 1 { await showImportBatch(batchID, importedAt: inserted.importedAt, store: store) }
                 }
             } catch is CancellationError { break
-            } catch { failures.append(Failure.Detail(path: item.fullPath, reason: error.localizedDescription, url: item.url)) }
+            } catch {
+                failures.append(Failure.Detail(path: item.fullPath, reason: error.localizedDescription, url: item.url))
+                // A card pulled out: the rest would only fail one by one.
+                if item.sourceGone { sourceGone = true; break }
+            }
             if item.download != nil { activity.update(job, progress: Double(index + 1) / Double(max(items.count, 1))) }
             if index % 20 == 0 { await refresh() }
         }
@@ -164,6 +191,7 @@ extension CatalogModel {
         await refresh(); syncSoon()
         let stopped = Task.isCancelled
         var summary: [String] = []
+        if sourceGone { summary.append(L10n.tr("Import stopped: the card or folder is gone")) }
         if duplicates > 0 { summary.append(L10n.tr("\(duplicates.formatted()) already in the catalog")) }
         if inTrash > 0 { summary.append(L10n.tr("\(inTrash.formatted()) already in Trash")) }
         if kept > 0 { summary.append(kept == 1 ? L10n.tr("1 original couldn’t be deleted") : L10n.tr("\(kept.formatted()) originals couldn’t be deleted")) }

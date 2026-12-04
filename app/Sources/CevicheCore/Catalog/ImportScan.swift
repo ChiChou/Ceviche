@@ -157,3 +157,100 @@ public enum ImportScanner {
         return keyed.keys.sorted(by: >).map { (title: $0, items: keyed[$0]!.sorted { ($0.fingerprint.captureTime ?? "", $0.filename) < ($1.fingerprint.captureTime ?? "", $1.filename) }) }
     }
 }
+
+/// What a move does with an original the fingerprint check took for one the catalog has. Name with size or
+/// capture time only suggests a match: two cameras, or a reformatted card, can repeat both.
+public enum MoveCheck: Equatable, Sendable {
+    /// The catalog's own copy holds the same bytes: already imported. The move keeps the original and counts it as failed.
+    case inCatalog
+    /// Not the same photo after all: import it.
+    case different
+    /// Not proven either way: the original stays, and the move counts it as failed.
+    case unverified(String)
+}
+
+extension CatalogStore {
+    /// Photos outside the Trash that the fingerprint check takes `url`'s photo for.
+    public func importMatches(_ url: URL, fingerprint: ImportFingerprint) throws -> [CatalogAsset] {
+        try database.read { db in
+            try CatalogAsset.filter(sql: "filename = ? COLLATE NOCASE AND trashedAt IS NULL", arguments: [url.lastPathComponent]).fetchAll(db)
+        }.filter { asset in
+            guard ImportFingerprint(name: asset.filename, size: nil, captureTime: nil).name == fingerprint.name else { return false }
+            if let time = fingerprint.captureTime, asset.captureTime == time { return true }
+            if let size = fingerprint.size, asset.fileSize == size { return true }
+            return false
+        }
+    }
+}
+
+extension CatalogImporter {
+    /// Whether two files hold the same bytes: sizes first, then both read at once in large chunks, stopping at the first
+    /// difference. A read that fails, such as a card pulled out mid-compare, throws: nothing is proven.
+    public static func sameContents(_ a: URL, _ b: URL, chunk: Int = 4 << 20) throws -> Bool {
+        guard try fileStamp(a).fileSize == fileStamp(b).fileSize else { return false }
+        let left = try ChunkReader(a, chunk: chunk), right = try ChunkReader(b, chunk: chunk)
+        while true {
+            try Task.checkCancellation()
+            // The card and the catalog are usually different drives: each is read while the other is.
+            DispatchQueue.concurrentPerform(iterations: 2) { ($0 == 0 ? left : right).fill() }
+            if let error = left.error ?? right.error { throw error }
+            guard left.count == right.count else { return false }
+            if left.count == 0 { return true }
+            guard memcmp(left.buffer.baseAddress!, right.buffer.baseAddress!, left.count) == 0 else { return false }
+        }
+    }
+    /// Before a move deletes `original`: only a copy the catalog keeps itself, read back byte for byte, proves the photo
+    /// is safe. A photo referenced where it is, a copy not downloaded or unreadable, or the very same file prove nothing.
+    public static func moveCheck(_ original: URL, matches: [CatalogAsset], root: URL) -> MoveCheck {
+        var reason: String?
+        for asset in matches {
+            let url = sourceURL(for: asset, root: root)
+            if sameFile(original, url) { reason = L10n.tr("Not deleted: the catalog uses this file"); continue }
+            guard FileManager.default.fileExists(atPath: url.path), isDownloaded(url) else { reason = reason ?? L10n.tr("Not deleted: the catalog’s copy isn’t on this Mac"); continue }
+            let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
+            do {
+                guard try sameContents(original, url) else { continue }
+                if case .catalog = asset.locator { return .inCatalog }
+                reason = L10n.tr("Not deleted: in the catalog only by reference")
+            } catch { reason = reason ?? L10n.tr("Not deleted: couldn’t compare with the catalog’s copy") }
+        }
+        return reason.map(MoveCheck.unverified) ?? .different
+    }
+    /// The same file on disk, by volume and file identity, whatever path reaches it.
+    static func sameFile(_ a: URL, _ b: URL) -> Bool {
+        let keys: Set<URLResourceKey> = [.volumeIdentifierKey, .fileResourceIdentifierKey]
+        var a = a, b = b; a.removeAllCachedResourceValues(); b.removeAllCachedResourceValues()
+        guard let left = try? a.resourceValues(forKeys: keys), let right = try? b.resourceValues(forKeys: keys),
+              let leftVolume = left.volumeIdentifier as? NSObject, let rightVolume = right.volumeIdentifier as? NSObject,
+              let leftFile = left.fileResourceIdentifier as? NSObject, let rightFile = right.fileResourceIdentifier as? NSObject
+        else { return a.resolvingSymlinksInPath().standardizedFileURL.path == b.resolvingSymlinksInPath().standardizedFileURL.path }
+        return leftVolume.isEqual(rightVolume) && leftFile.isEqual(rightFile)
+    }
+}
+
+/// One file read in fixed chunks into a buffer made once, past the page cache: a card read through once would only
+/// push out what other apps keep there.
+private final class ChunkReader: @unchecked Sendable {
+    let descriptor: Int32
+    let buffer: UnsafeMutableRawBufferPointer
+    private(set) var count = 0
+    private(set) var error: Error?
+    init(_ url: URL, chunk: Int) throws {
+        descriptor = open(url.path, O_RDONLY | O_CLOEXEC)
+        guard descriptor >= 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+        _ = fcntl(descriptor, F_NOCACHE, 1)
+        buffer = .allocate(byteCount: chunk, alignment: Int(getpagesize()))
+    }
+    deinit { close(descriptor); buffer.deallocate() }
+    /// Fills the buffer, or up to the end of the file. A failed read is kept, not retried.
+    func fill() {
+        count = 0; error = nil
+        while count < buffer.count {
+            let read = Darwin.read(descriptor, buffer.baseAddress! + count, buffer.count - count)
+            if read > 0 { count += read; continue }
+            if read == 0 { return }
+            if errno == EINTR { continue }
+            error = POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO); return
+        }
+    }
+}

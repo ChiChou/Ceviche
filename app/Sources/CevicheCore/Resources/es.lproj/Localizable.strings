@@ -3501,3 +3501,9 @@
 "Couldn’t delete %1$@ from the camera." = "No se pudo eliminar %1$@ de la cámara.";
 "Move originals into the catalog" = "Mover originales al catálogo";
 "Originals are deleted once they are in the catalog" = "Los originales se eliminan una vez que están en el catálogo";
+"Not deleted: couldn’t compare with the catalog’s copy" = "No eliminado: no se pudo comparar con la copia del catálogo";
+"Not deleted: in the catalog only by reference" = "No eliminado: en el catálogo solo como referencia";
+"Not deleted: the catalog uses this file" = "No eliminado: el catálogo usa este archivo";
+"Not deleted: the catalog’s copy isn’t on this Mac" = "No eliminado: la copia del catálogo no está en este Mac";
+"Import stopped: the card or folder is gone" = "Importación detenida: la tarjeta o la carpeta ya no está";
+"Not deleted: already in the catalog" = "No eliminado: ya está en el catálogo";
