@@ -107,6 +107,34 @@ final class UprightAnalyzerTests: XCTestCase {
             XCTAssertEqual(try JSONDecoder().decode(GeometryAdjustments.self, from: data), settings)
         }
     }
+    func testLevelFollowsTheHorizonOverPlumbPosts() throws {
+        // Sea under sky with the horizon rising 4° to the right, and posts standing plumb in the water: Level turns by
+        // the horizon, Vertical keeps the posts plumb.
+        let w = 1200, h = 800
+        let context = try XCTUnwrap(CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.setFillColor(CGColor(red: 0.55, green: 0.72, blue: 0.95, alpha: 1)); context.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        context.saveGState(); context.translateBy(x: 600, y: 400); context.rotate(by: 4 * .pi / 180)
+        context.setFillColor(CGColor(red: 0.1, green: 0.25, blue: 0.4, alpha: 1)); context.fill(CGRect(x: -1500, y: -1500, width: 3000, height: 1500))
+        context.restoreGState()
+        context.setFillColor(CGColor(gray: 0.05, alpha: 1))
+        for x in [150, 420, 980] { context.fill(CGRect(x: x, y: 0, width: 14, height: 300)) }
+        let photo = try XCTUnwrap(context.makeImage())
+        let seen = try XCTUnwrap(try StraightenEstimator.horizonCorrection(for: photo))
+        XCTAssertEqual(abs(seen), 4, accuracy: 1)
+        let size = CGSize(width: w, height: h)
+        let analysis = try XCTUnwrap(UprightAnalyzer.analyze(photo, focal: 1, sourceSize: size, quarterTurns: 0, flipHorizontal: false, flipVertical: false))
+        var settings = GeometryAdjustments(); settings.uprightMode = .level; settings.uprightAnalysis = analysis
+        let plan = try GeometryPlan(size: size, settings: settings, quarterTurns: 0)
+        // Two points on the drawn horizon, through Level, must come out at the same height.
+        let angle: Double = 4 * .pi / 180
+        let ends = [-400.0, 400].map { (t: Double) -> MaskPoint in
+            let x: Double = (600 + t * cos(angle)) / 1200, y: Double = (400 + t * sin(angle)) / 800
+            return plan.displayPoint(MaskPoint(x: x, y: y))
+        }
+        let lean = atan2((ends[1].y - ends[0].y) * plan.outputSize.height, (ends[1].x - ends[0].x) * plan.outputSize.width) * 180 / .pi
+        XCTAssertEqual(lean, 0, accuracy: 0.5, "Level must level the horizon")
+        XCTAssertNotEqual(analysis.level, analysis.vertical, "Vertical rolls by the posts, not the horizon")
+    }
     func testLevelLevelsRolledLinesAndFlatImageIsEmpty() throws {
         let w = 600, h = 400
         let roll = 3.0 * .pi / 180

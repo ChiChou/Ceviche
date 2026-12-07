@@ -45,6 +45,17 @@ public enum StraightenEstimator {
         return weight > 0 ? -sum / weight : nil
     }
 
+    /// The correction, in degrees and with the same sign as `correction(for:)`, that levels the horizon Vision finds
+    /// in the photo, whatever its verticals do. Nil without a horizon or one more than 45° off.
+    public static func horizonCorrection(for image: CGImage) throws -> Double? {
+        let request = VNDetectHorizonRequest()
+        try VNImageRequestHandler(cgImage: image, options: [:]).perform([request])
+        // Vision's angle is the turn that levels the horizon, counter-clockwise with y up: the opposite sense.
+        guard let angle = request.results?.first?.angle, angle.isFinite else { return nil }
+        let degrees = -Double(angle) * 180 / .pi
+        return abs(degrees) <= 45 ? degrees : nil
+    }
+
     /// The correction, in degrees and with the same sign as `correction(for:)`, that levels the line through the
     /// pupils of the largest face. Nil without a face whose pupils are found or more than 45° off.
     /// `irises`, when given, finds the two iris centres for a face box more precisely (the Face model's mesh); Vision's

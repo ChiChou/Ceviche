@@ -27,7 +27,10 @@ public enum UprightAnalyzer {
         var horizontal: V?
         /// Roll of the horizon in radians (positive when it falls to the right), for Level when there is no vertical.
         var horizon: Double?
-        var isEmpty: Bool { vertical == nil && horizon == nil }
+        /// The roll, in radians, that levels the horizon Vision sees; Level's first choice, since buildings and
+        /// trees lean while the sea and the land's edge do not.
+        var seenHorizon: Double?
+        var isEmpty: Bool { vertical == nil && horizon == nil && seenHorizon == nil }
     }
 
     /// Analyses a preview of the photo as displayed (orientation applied; no crop, straightening, transform or
@@ -35,7 +38,8 @@ public enum UprightAnalyzer {
     /// expressed in the untransformed photo of `sourceSize`.
     public static func analyze(_ image: CGImage, focal: Double, sourceSize: CGSize, quarterTurns: Int, flipHorizontal: Bool, flipVertical: Bool) -> UprightAnalysis? {
         guard let lines = lineSegments(image) else { return nil }
-        let found = vanishingPoints(lines, focal: focal)
+        var found = vanishingPoints(lines, focal: focal)
+        found.seenHorizon = (try? StraightenEstimator.horizonCorrection(for: image)).flatMap { $0 }.map { $0 * .pi / 180 }
         let r = rotations(found)
         var oriented = GeometryAdjustments(); oriented.flipHorizontal = flipHorizontal; oriented.flipVertical = flipVertical
         guard let plan = try? GeometryPlan(size: sourceSize, settings: oriented, quarterTurns: quarterTurns) else { return nil }
@@ -254,9 +258,10 @@ public enum UprightAnalyzer {
         return rotation(axis, atan2(s, simd_dot(from, to)))
     }
 
-    /// Level's roll: the turn in the photo's plane that makes its verticals plumb or, without them, its horizon
-    /// level.
+    /// Level's roll: the turn in the photo's plane that levels the horizon Vision sees or, without one, makes its
+    /// verticals plumb or its level edges level.
     static func levelRoll(_ v: Vanishing) -> Double {
+        if let seen = v.seenHorizon { return seen }
         if let d = v.vertical { return atan2(d.x, d.y) }
         return -(v.horizon ?? 0)
     }
@@ -274,9 +279,12 @@ public enum UprightAnalyzer {
         let down = V(0, 1, 0), forward = V(0, 0, 1)
         let level = rotation(forward, levelRoll(v))
         guard let d = v.vertical else { return (level, level, level, level) }
+        // Auto, Vertical and Full roll by the verticals; only Level follows a horizon Vision sees.
+        var verticalsOnly = v; verticalsOnly.seenHorizon = nil
+        let plumb = rotation(forward, levelRoll(verticalsOnly))
         let vertical = align(d, down)
         // The tilt that remains once the roll is removed, and what Auto keeps of it.
-        let rolled = apply(level, d)
+        let rolled = apply(plumb, d)
         let tilt = atan2(-rolled.z, rolled.y)
         let kept = tilt * (1 - autoTiltShare(tilt * 180 / .pi))
         var auto = align(d, V(0, cos(kept), -sin(kept)))

@@ -106,26 +106,16 @@ extension EditorModel {
     }
     /// Straighten so the line through the eyes of the largest face is level: for a portrait whose camera was tilted.
     func levelEyes() {
-        guard let renderer, !autoStraightening, !busy else { return }
-        autoStraightening = true; guideMessage = nil
-        let snapshot = adjustments
-        Task {
-            defer { autoStraightening = false }
-            do {
-                var settings = snapshot
-                settings.geometry = GeometryAdjustments()
-                settings.geometry.flipHorizontal = snapshot.geometry.flipHorizontal
-                settings.geometry.flipVertical = snapshot.geometry.flipVertical
-                let result = try await renderer.preview(settings, sdr: true)
-                let correction = try await renderer.eyeCorrection(for: result.image)
-                guard self.renderer === renderer, adjustments.geometry == snapshot.geometry, adjustments.quarterTurns == snapshot.quarterTurns else { return }
-                guard let correction else { guideMessage = L10n.tr("No eyes found. Use the ruler instead."); return }
-                let mirror = snapshot.geometry.flipHorizontal != snapshot.geometry.flipVertical
-                setStraighten(correction * (mirror ? -1 : 1))
-            } catch { if self.renderer === renderer { guideMessage = error.localizedDescription } }
-        }
+        measureStraighten(missing: L10n.tr("No eyes found. Use the ruler instead.")) { renderer, image in try await renderer.eyeCorrection(for: image) }
     }
     func autoStraighten() {
+        measureStraighten(missing: L10n.tr("No clear level or vertical edges found. Use the ruler instead.")) { _, image in
+            await Task.detached(priority: .utility) { StraightenEstimator.correction(for: image) }.value
+        }
+    }
+    /// Measures a correction on the photo as displayed, without its geometry, and sets Straighten to it unless the
+    /// geometry changed meanwhile.
+    private func measureStraighten(missing: String, _ measure: @escaping (RawRenderer, CGImage) async throws -> Double?) {
         guard let renderer, !autoStraightening, !busy else { return }
         autoStraightening = true; guideMessage = nil
         let snapshot = adjustments
@@ -137,9 +127,9 @@ extension EditorModel {
                 settings.geometry.flipHorizontal = snapshot.geometry.flipHorizontal
                 settings.geometry.flipVertical = snapshot.geometry.flipVertical
                 let result = try await renderer.preview(settings, sdr: true)
-                let correction = await Task.detached(priority: .utility) { StraightenEstimator.correction(for: result.image) }.value
+                let correction = try await measure(renderer, result.image)
                 guard self.renderer === renderer, adjustments.geometry == snapshot.geometry, adjustments.quarterTurns == snapshot.quarterTurns else { return }
-                guard let correction else { guideMessage = L10n.tr("No clear level or vertical edges found. Use the ruler instead."); return }
+                guard let correction else { guideMessage = missing; return }
                 let mirror = snapshot.geometry.flipHorizontal != snapshot.geometry.flipVertical
                 setStraighten(correction * (mirror ? -1 : 1))
             } catch { if self.renderer === renderer { guideMessage = error.localizedDescription } }
