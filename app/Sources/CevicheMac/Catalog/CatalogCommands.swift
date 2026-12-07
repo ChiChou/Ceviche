@@ -115,7 +115,7 @@ struct CatalogCommands: Commands {
             // window and Settings; Close Catalog and Quit cover the main one.
             if !keyWindow.mainWindowIsKey { Button(L10n.tr("Close Window")) { NSApp.keyWindow?.performClose(nil) }.keyboardShortcut("w") }
             Button(catalog.hasLibrary ? L10n.tr("Close Catalog") : L10n.tr("Close Folders")) { Task { await catalog.closeCatalog(editor: editor) } }
-                .disabled(catalog.store == nil || catalog.catalogWideBusy || editor.busy)
+                .disabled((catalog.store == nil && catalog.missingCatalog == nil && catalog.unopenedCatalog == nil) || catalog.catalogWideBusy || editor.busy)
             if !catalog.isFolderIndex {
                 Divider()
                 Button(L10n.tr("Catalog Info")) { catalog.showCatalogOverview(editor: editor) }.disabled(catalog.store == nil || catalog.isFolderIndex)

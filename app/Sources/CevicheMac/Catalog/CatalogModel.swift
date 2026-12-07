@@ -873,6 +873,13 @@ final class CatalogModel: ObservableObject {
     }
     /// Saves pending work and returns to the welcome screen without removing the catalog.
     func closeCatalog(editor: EditorModel) async {
+        // A catalog that was not found or could not be opened has nothing to save: forget it and show the welcome screen.
+        if store == nil, missingCatalog != nil || unopenedCatalog != nil {
+            missingCatalog = nil; unopenedCatalog = nil; root = nil; needsSetup = true
+            preferences.removeObject(forKey: "catalogRoot")
+            preferences.set(true, forKey: "catalogClosed")
+            return
+        }
         guard store != nil, !catalogWideBusy, !editor.busy else { return }
         navigating = true
         defer { navigating = false }

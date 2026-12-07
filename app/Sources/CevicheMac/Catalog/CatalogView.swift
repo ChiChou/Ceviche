@@ -22,6 +22,7 @@ struct CatalogView: View {
                             } actions: {
                                 Button(L10n.tr("Locate Catalog…")) { model.chooseCatalog(create: false) }.buttonStyle(.primaryAction)
                                 Button(L10n.tr("New Catalog…")) { model.chooseCatalog(create: true) }.buttonStyle(.secondaryAction)
+                                Button(L10n.tr("Close Catalog")) { Task { await model.closeCatalog(editor: editor) } }.buttonStyle(.secondaryAction)
                             }
                         } else if let unopened = model.unopenedCatalog, model.store == nil {
                             // Imports need an open catalog; an empty library here would take none.
@@ -32,6 +33,7 @@ struct CatalogView: View {
                             } actions: {
                                 Button(L10n.tr("Open Catalog…")) { model.chooseCatalog(create: false, near: unopened) }.buttonStyle(.primaryAction)
                                 Button(L10n.tr("New Catalog…")) { model.chooseCatalog(create: true) }.buttonStyle(.secondaryAction)
+                                Button(L10n.tr("Close Catalog")) { Task { await model.closeCatalog(editor: editor) } }.buttonStyle(.secondaryAction)
                             }
                         } else if model.filter.area == .archive && model.archiveCount == 0 {
                             ContentUnavailableView(L10n.tr("Archive Is Empty"), systemImage: "archivebox", description: Text(L10n.tr("Camera JPEGs archived by Tidy RAW + JPEG Pairs appear here.")))
