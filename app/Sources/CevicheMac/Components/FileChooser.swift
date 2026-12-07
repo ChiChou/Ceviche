@@ -57,7 +57,7 @@ enum FileChooser {
             host.frame.size = host.fittingSize
             panel.accessoryView = host; panel.isAccessoryViewDisclosed = true
         }
-        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return nil }
+        guard await run(panel) == .OK, !panel.urls.isEmpty else { return nil }
         panel.urls.forEach { FileAccess.shared.remember($0) }
         return panel.urls
         #else
@@ -75,13 +75,22 @@ enum FileChooser {
         if let message = request.message { panel.message = message }
         if let prompt = request.prompt { panel.prompt = prompt }
         if let directory = request.directory { panel.directoryURL = directory }
-        guard panel.runModal() == .OK else { return nil }
+        guard await run(panel) == .OK else { return nil }
         if let url = panel.url { FileAccess.shared.remember(url) }
         return panel.url
         #else
         return await presenter?.save(request)
         #endif
     }
+
+    #if os(macOS)
+    /// A sheet on the window in front, as other Mac apps show their panels; a window of its own only when none is open.
+    private static func run(_ panel: NSSavePanel) async -> NSApplication.ModalResponse {
+        guard let window = NSApp.keyWindow ?? NSApp.mainWindow, window.isVisible, window.attachedSheet == nil,
+              !(window is NSPanel) else { return panel.runModal() }
+        return await withCheckedContinuation { done in panel.beginSheetModal(for: window) { done.resume(returning: $0) } }
+    }
+    #endif
 
     /// True when the user takes the action.
     static func confirm(_ request: ConfirmationRequest) async -> Bool {

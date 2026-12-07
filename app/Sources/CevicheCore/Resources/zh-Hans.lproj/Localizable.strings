@@ -286,7 +286,6 @@
 "Choose the folder exported photos go to." = "选取存放导出照片的文件夹。";
 "Choose the original file for this photo." = "选取这张照片的原始文件。";
 "Choose the same original file. Its size and capture time must match the imported original." = "请选择同一个原始文件。其大小和拍摄时间必须与已导入的原片一致。";
-"Choose where to create the catalog. Originals stay where they are." = "选取创建目录的位置。原片将保留在原处。";
 "Choose your output settings" = "选取输出设置";
 "Choose…" = "选取…";
 "Chosen when you export" = "导出时选取";

@@ -912,8 +912,7 @@ final class CatalogModel: ObservableObject {
     func chooseCatalog(create: Bool, near: URL? = nil) {
         Task {
             if create {
-                guard let url = await FileChooser.save(FileSaveRequest(name: "Library.cevichecatalog",
-                    message: L10n.tr("Choose where to create the catalog. Originals stay where they are."))) else { return }
+                guard let url = await FileChooser.save(FileSaveRequest(name: "Library.cevichecatalog")) else { return }
                 guard !FileManager.default.fileExists(atPath: url.path) else { failure = Failure(L10n.tr("Couldn’t Create the Catalog"), L10n.tr("Choose a new folder name for this catalog.")); return }
                 await openCatalog(url, manifest: CatalogManifest(name: url.deletingPathExtension().lastPathComponent, kind: .file))
             } else {
