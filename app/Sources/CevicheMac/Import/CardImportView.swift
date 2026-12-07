@@ -189,10 +189,7 @@ struct CardImportView: View {
         .background(Theme.canvas)
         .onAppear { if let store = catalog.store { model.start(store: store) } }
         .onDisappear { model.stop() }
-        .onExitCommand { if !model.importing { cancel() } }
-        .onChange(of: model.importing) { wasImporting, importing in
-            if wasImporting && !importing { cancel() }
-        }
+        .onExitCommand { cancel() }
     }
     /// The title bar: the card and its filters, then Cancel and Import, as in the culling tools. What to select is in
     /// the footer with the other options.
@@ -218,7 +215,8 @@ struct CardImportView: View {
                 if model.importing { catalog.cancelImport() } else { cancel() }
             }
             ToolPrimaryButton(title: model.mode == .move ? L10n.tr("Move") : L10n.tr("Import"), minWidth: 118) {
-                if model.isCamera { model.importSelection(into: catalog) }
+                // The import runs on as a job in the activity ring; the importer closes at once, as for a card.
+                if model.isCamera { model.importSelection(into: catalog); cancel() }
                 else {
                     let chosen = model.chosen
                     model.stop(); catalog.cardImport = nil

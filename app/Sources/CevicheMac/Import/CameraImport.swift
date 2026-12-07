@@ -16,7 +16,9 @@ struct CameraImportEntry: Identifiable {
 }
 
 /// Browses through Image Capture, without enumerating /Volumes or reading camera mount points.
-/// Menu discovery never opens a device session; only the import sheet does.
+/// Menu discovery never opens a device session; only the importer does. The session, and this object as the camera's
+/// delegate, outlive the importer while an import runs: the importer closes as soon as Import is chosen, and the
+/// session closes when the last download is done.
 @MainActor
 final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDeviceBrowserDelegate, @preconcurrency ICCameraDeviceDelegate {
     @Published private(set) var cameras: [ICCameraDevice] = []
@@ -115,15 +117,22 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
         waiters.forEach { $0.resume() }
     }
     func stopDiscovery() {
-        stop()
+        if let job { activity?.cancel(job) }
+        closeSession()
         finishEnumeration(); enumerated = false
         browsing = false
         browser.stop()
         cameras = []
     }
+    /// The importer closed. A running import keeps the camera's session and finishes on its own (`closeSession` then).
     func stop() {
         started = false
-        if let job { activity?.cancel(job) }
+        requestedCamera = nil
+        guard !importing else { selected = []; return }
+        closeSession()
+    }
+    private func closeSession() {
+        started = false
         transfer?.cancel()
         let previous = camera
         camera = nil; entries = []; selected = []; scanning = false; forget()
@@ -170,6 +179,8 @@ final class CameraImportModel: NSObject, ObservableObject, @preconcurrency ICDev
             await catalog.runImport(items, mode: mode == .reference ? .copy : mode, store: store, job: job)
             do { presence = try await store.presence() } catch { self.error = error.localizedDescription }
             importing = false; self.job = nil
+            // The importer closed when the import began; reopened meanwhile, it shows what is new now.
+            guard started else { closeSession(); return }
             rebuild()
             selectNew()
         }

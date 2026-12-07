@@ -58,8 +58,12 @@ final class CameraImportTests: XCTestCase {
         let entry = try XCTUnwrap(model.entries.first { $0.filename == "IMG_0001.JPG" }, "scanning=\(model.scanning), error=\(model.error ?? "none"), files=\(model.camera?.mediaFiles?.count ?? -1)")
         model.selected = [entry.id]
         model.importSelection(into: catalog)
+        // The importer closes as soon as Import is chosen; the session stays open until the download is done.
+        model.stop()
+        XCTAssertNotNil(model.camera, "closing the importer keeps the session of a running import")
         for _ in 0..<300 where model.importing { try await Task.sleep(for: .milliseconds(100)) }
         XCTAssertFalse(model.importing)
+        XCTAssertNil(model.camera, "the session closes once the import is done")
         XCTAssertNil(catalog.error)
         XCTAssertEqual(catalog.assets.count, 1)
         XCTAssertEqual(catalog.assets.first?.filename, "IMG_0001.JPG")
