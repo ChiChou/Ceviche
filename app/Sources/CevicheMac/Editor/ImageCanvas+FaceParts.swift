@@ -58,7 +58,7 @@ extension PortraitPartOutline.Part {
 }
 
 /// One part's correction for one person, as Portrait › Details has it: Auto until it is made, then its Amount, a wand
-/// that measures again and a remove button. The eyes add Red eye, which is the photo's.
+/// that measures again and a remove button. Red eye is the photo's, so it stays in the panel.
 struct PortraitPartControls: View {
     @ObservedObject var model: EditorModel
     let kind: PortraitCorrection
@@ -75,13 +75,6 @@ struct PortraitPartControls: View {
                               measure: { model.applyPortraitDetail(kind, faces: [face]) }, remove: { model.removePortraitCorrection(kind, faces: [face]) })
             } else {
                 CorrectionRow(title: kind.title, button: L10n.tr("Auto")) { model.applyPortraitDetail(kind, faces: [face]) }
-            }
-            if kind == .eyes {
-                // An action, not a value: Fix finds red pupils and neutralizes them; Remove takes that out.
-                let on = model.adjustments.redEyeCorrection
-                CorrectionRow(title: L10n.tr("Red eye"), note: model.isGroupPortrait ? L10n.tr("Whole photo") : nil, on: on,
-                              button: on ? L10n.tr("Remove") : L10n.tr("Fix")) { model.toggleRedEyeCorrection() }
-                if let report = model.redEyeReport { Text(report).font(.system(size: 11)).foregroundStyle(.secondary) }
             }
             if let report = model.blemishReport { Text(report).font(.system(size: 11)).foregroundStyle(.secondary) }
         }

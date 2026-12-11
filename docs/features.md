@@ -167,8 +167,8 @@ Closing a tool stops measuring the photos it asked for. Their large preview show
 - **Features.** Portrait › Features makes small corrections on the selected people's teeth, eyes, lips and eyebrows,
   each measured from the feature's own pixels: teeth lose part of a yellow cast, eye whites their redness, pale lips
   gain some vibrance and faint brows darken. A feature with nothing to correct is left alone and Auto says so. Each is
-  a People mask, editable in Masks, with a slider from none to twice what Auto measured. Red eye finds red pupils and
-  neutralizes them with Fix; Remove takes that out.
+  a People mask, editable in Masks, with a slider from none to twice what Auto measured. Red eye, a switch below them for the whole photo, finds red pupils and
+  neutralizes them.
 - **Reframe.** Reframe in Portrait's bar over the photo draws crops around the face on the whole photo, or around the ticked people in a group picture: close-up,
   shoulders and waist, at 4:5 or Original for one person and Original or 16:9 for a group (picked in the same bar), with the eyes on the upper third and room on the side the face
   is turned to. The one under the pointer tints what it would cut; a click picks it, and Apply (Return) crops the

@@ -36,8 +36,8 @@ struct RetouchSlider: View {
     }
 }
 
-/// A correction's row before it is made, or one that is an action rather than a value (Red eye): its name, a note such
-/// as Whole photo, and a button (Auto, Fix, Remove). The name is dimmed until the correction is on.
+/// A correction's row before it is made, or one that is an action rather than a value (White balance): its name, a note
+/// such as Whole photo, and a button (Auto). The name is dimmed until the correction is on.
 struct CorrectionRow: View {
     let title: String
     var note: String? = nil

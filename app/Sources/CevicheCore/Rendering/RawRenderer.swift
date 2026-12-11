@@ -50,7 +50,7 @@ public actor RawRenderer {
     let source: Source
     var raw: CIRAWFilter? { if case .raw(let raw) = source { return raw }; return nil }
     /// Most recent first: the preview, the half-size level and the full frame take turns.
-    private var redEyeFiltersCache: [(extent: CGRect, filters: [CIFilter])] = []
+    private var redEyesCache: [(extent: CGRect, eyes: [RedEyeCorrector.Eye])] = []
     let retouchRenderer: RetouchRenderer
     let skinToneRenderer = SkinToneRenderer()
     let maskRenderer: MaskRenderer
@@ -446,31 +446,24 @@ public actor RawRenderer {
               let format = UTType(type) else { return false }
         return format.conforms(to: .tiff) || format.conforms(to: .png)
     }
-    /// The eye positions Core Image detects are in the coordinates of the image it looked at, so the detection is
-    /// cached per source extent: the preview and the full-resolution export each get their own.
-    private func redEyeFilters(for source: CIImage) -> [CIFilter] {
-        if let index = redEyeFiltersCache.firstIndex(where: { $0.extent == source.extent }) {
-            let hit = redEyeFiltersCache.remove(at: index); redEyeFiltersCache.insert(hit, at: 0)
-            return hit.filters
+    /// The red pupils are found in the coordinates of the image looked at, so the detection is cached per source
+    /// extent: the preview and the full-resolution export each get their own.
+    private func redEyes(in source: CIImage) -> [RedEyeCorrector.Eye] {
+        if let index = redEyesCache.firstIndex(where: { $0.extent == source.extent }) {
+            let hit = redEyesCache.remove(at: index); redEyesCache.insert(hit, at: 0)
+            return hit.eyes
         }
-        let filters = source.autoAdjustmentFilters(options: [.redEye: true, .enhance: false]).filter { $0.name == "CIRedEyeCorrection" }
-        redEyeFiltersCache.insert((source.extent, filters), at: 0)
-        if redEyeFiltersCache.count > 3 { redEyeFiltersCache.removeLast() }
-        return filters
+        let eyes = RedEyeCorrector.find(in: source)
+        redEyesCache.insert((source.extent, eyes), at: 0)
+        if redEyesCache.count > 3 { redEyesCache.removeLast() }
+        return eyes
     }
-    private func applyRedEyeCorrection(to image: CIImage) -> CIImage {
-        var result = image
-        for filter in redEyeFilters(for: image) {
-            filter.setValue(result, forKey: kCIInputImageKey)
-            if let output = filter.outputImage { result = output.cropped(to: image.extent) }
-        }
-        return result
-    }
+    private func applyRedEyeCorrection(to image: CIImage) -> CIImage { RedEyeCorrector.apply(redEyes(in: image), to: image) }
     /// How many red eyes the decoder's output shows at the preview scale.
     public func redEyeCount() -> Int {
         switch source {
-        case .raw(let raw): raw.outputImage.map { redEyeFilters(for: $0).count } ?? 0
-        case .bitmap(let bitmap): redEyeFilters(for: bitmapPixels(bitmap)).count
+        case .raw(let raw): raw.outputImage.map { redEyes(in: $0).count } ?? 0
+        case .bitmap(let bitmap): redEyes(in: bitmapPixels(bitmap)).count
         }
     }
     /// Shrinks by averaging the pixels each output pixel covers, so stars and other small bright points keep their
@@ -613,7 +606,7 @@ public actor RawRenderer {
     static let halfLevel = 0.5
     /// Lets go of finished previews and Core Image's intermediates; the next render makes them again.
     public func releaseCaches() {
-        cached.removeAll(); redEyeFiltersCache.removeAll(); decodes.removeAll(); decoderContext = nil; filmRenderer.releaseCaches()
+        cached.removeAll(); redEyesCache.removeAll(); decodes.removeAll(); decoderContext = nil; filmRenderer.releaseCaches()
         context.clearCaches()
     }
     /// Just the image, at `maxDimension` pixels on the long edge, for transient views such as hover previews:

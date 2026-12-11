@@ -101,12 +101,11 @@ struct FacePanel: View {
     }
     // MARK: Details
     /// Teeth, eyes, lips and brows: each a People mask measured on the largest person, its Amount the masks' opacity.
+    /// Red eye, the photo's, follows apart from the selected people's rows.
     @ViewBuilder private var details: some View {
-        ForEach(PortraitCorrection.details, id: \.self) { kind in
-            detailRow(kind)
-            // Red eye with the eyes.
-            if kind == .eyes { redEyeRow }
-        }
+        ForEach(PortraitCorrection.details, id: \.self) { kind in detailRow(kind) }
+        Divider().padding(.vertical, 2)
+        redEyeRow
     }
     @ViewBuilder private func detailRow(_ kind: PortraitCorrection) -> some View {
         if let first = mask(kind) {
@@ -143,11 +142,17 @@ struct FacePanel: View {
             model.edit { $0.setPortraitMasks(kind, \.opacity, value, faces: faces) }
         })
     }
-    /// Red eye: on or off, no amount. Fix finds red pupils and neutralizes them, Remove takes that out; the report
-    /// says how many.
+    /// Red eye: a switch for the whole photo, whoever is selected. On finds the red pupils and neutralizes them; the
+    /// report says how many, or that there were none and the switch stayed off.
     @ViewBuilder private var redEyeRow: some View {
         let on = model.adjustments.redEyeCorrection
-        CorrectionRow(title: L10n.tr("Red eye"), note: wholePhoto, on: on, button: on ? L10n.tr("Remove") : L10n.tr("Fix")) { model.toggleRedEyeCorrection() }
+        HStack(spacing: 6) {
+            Text(L10n.tr("Red eye")).foregroundStyle(on ? .primary : .secondary)
+            if let wholePhoto { Text(wholePhoto).font(.system(size: 10)).foregroundStyle(.tertiary) }
+            Spacer()
+            Toggle(L10n.tr("Red eye"), isOn: Binding(get: { on }, set: { if $0 != on { model.toggleRedEyeCorrection() } }))
+                .labelsHidden().toggleStyle(.switch).controlSize(.mini)
+        }
         if let report = model.redEyeReport { Text(report).font(.system(size: 11)).foregroundStyle(.secondary) }
     }
     /// The correction's first mask for the ticked people; nil when none of them has it yet.
