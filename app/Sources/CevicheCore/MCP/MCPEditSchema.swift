@@ -263,10 +263,13 @@ public enum MCPEditSchema {
         try result.geometry.validate()
         return result
     }
+    static let versionSchema: [String: Any] = ["anyOf": [
+        ["type": "string", "const": version], ["type": "integer", "const": 1]
+    ] as [[String: Any]]]
     public static var document: [String: Any] {
         var result = MCPSchema.object([
             "catalogId": MCPSchema.string(), "assetId": MCPSchema.string(), "expectedRevision": MCPSchema.string(),
-            "schemaVersion": ["type": "string", "const": version], "changes": changes,
+            "schemaVersion": versionSchema, "changes": changes,
             "dryRun": MCPSchema.bool, "maxEdge": MCPSchema.number(64, 4096, integer: true), "scope": MCPSchema.array(MCPSchema.number(0, 1), min: 4, max: 4)
         ], required: ["catalogId", "assetId", "expectedRevision", "schemaVersion", "changes"])
         result["$schema"] = "https://json-schema.org/draft/2020-12/schema"
@@ -365,8 +368,8 @@ public enum MCPEditSchema {
         catch { throw MCPFailure("invalid_recipe", error.localizedDescription, path: "changes") }
     }
     /// Stable revision includes hidden payloads and metadata, never just the visible summary.
-    public static func revision(_ settings: Adjustments, metadata: CatalogMetadata) throws -> String {
-        let object: [String: Any] = ["settings": normalized(try MCPSchema.encoded(settings)), "metadata": try MCPSchema.encoded(metadata)]
+    public static func revision(_ settings: Adjustments, metadata: CatalogMetadata, assetID: String) throws -> String {
+        let object: [String: Any] = ["assetId": assetID, "settings": normalized(try MCPSchema.encoded(settings)), "metadata": try MCPSchema.encoded(metadata)]
         return SHA256.hash(data: try MCPSchema.data(object)).map { String(format: "%02x", $0) }.joined()
     }
     private static func normalized(_ value: Any) -> Any {

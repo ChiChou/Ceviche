@@ -245,13 +245,13 @@ struct CardImportItems: View {
             } label: {
                 Label { Text(verbatim: (device.name ?? L10n.tr("Camera")) + "…") }
                       icon: { Image(systemName: "camera") }
-            }
+            }.disabled(devices.importing)
         }
         if !devices.cameras.isEmpty { Divider() }
         if devices.cameras.isEmpty {
             Button(action: catalog.requestCameraImport) {
                 Label(compact ? L10n.tr("Camera…") : L10n.tr("Import from Camera…"), systemImage: "camera")
-            }
+            }.disabled(devices.importing)
         }
         Button { catalog.showingPhotosImport = true } label: {
             Label(compact ? L10n.tr("Photos…") : L10n.tr("Import from Photos…"), systemImage: "photo.on.rectangle")

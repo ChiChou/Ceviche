@@ -25,6 +25,7 @@ extension MCPController {
             guard let asset = assets[id] else { items.append(["assetId": id, "status": "missing"]); continue }
             var item = Self.summary(asset)
             item["revision"] = try Self.metadataRevision(asset)
+            item["metadataRevision"] = item["revision"]
             item["metadata"] = MCPMetadataPatch.json(asset.metadata)
             item["captureTime"] = asset.captureTime ?? NSNull()
             let info = asset.info
@@ -70,6 +71,7 @@ extension MCPController {
                     outcome["changes"] = MCPMetadataPatch.changes(from: asset.metadata, to: value)
                     outcome["revision"] = dryRun ? revision : try Self.revision(of: value)
                 }
+                outcome["metadataRevision"] = outcome["revision"]
             } catch let failure as MCPFailure {
                 outcome["status"] = failure.code == "revision_conflict" ? "revision_conflict" : "failed"
                 outcome["error"] = failure.json

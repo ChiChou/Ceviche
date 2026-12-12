@@ -3,6 +3,33 @@ import CevicheCore
 @testable import CevicheMac
 
 final class CardImportFilterTests: XCTestCase {
+    @MainActor func testCameraBatchesRespectBulkAndIndividualSelections() {
+        let model = CardImportModel(camera: CameraImportModel())
+        func photo(_ name: String, present: Bool = false) -> ImportCandidate {
+            ImportCandidate(locator: .volume(uuid: "camera", relativePath: name), url: nil,
+                            filename: name, folder: "", fingerprint: ImportFingerprint(name: name, size: nil, captureTime: nil),
+                            modified: nil, present: present)
+        }
+        let first = photo("1.ARW"), second = photo("2.ARW"), old = photo("3.ARW", present: true)
+        model.updateCameraCandidates([first], scanning: true)
+        XCTAssertTrue(model.allShownSelected)
+        model.allShownSelected = false
+        model.updateCameraCandidates([first, second], scanning: true)
+        XCTAssertTrue(model.chosen.isEmpty)
+        model.allShownSelected = true
+        model.selected.remove(first.id)
+        model.updateCameraCandidates([first, second, old], scanning: true)
+        XCTAssertEqual(model.selected, [second.id, old.id])
+        model.selectNew()
+        model.updateCameraCandidates([first, old, photo("4.ARW"), photo("5.ARW", present: true)], scanning: true)
+        XCTAssertEqual(model.chosen.map(\.filename), ["1.ARW", "4.ARW"])
+        model.allShownSelected = false
+        model.updateCameraCandidates([first, photo("6.ARW")], scanning: false)
+        XCTAssertTrue(model.chosen.isEmpty)
+        model.updateCameraCandidates([first, photo("7.ARW")], scanning: false)
+        XCTAssertEqual(model.chosen.map(\.filename), ["7.ARW"])
+    }
+
     @MainActor func testKindFilterAndSelectAllFollowTheShownPhotos() async throws {
         let (directory, jpeg) = try EditorFixtures.photo()
         defer { try? FileManager.default.removeItem(at: directory) }

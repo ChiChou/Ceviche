@@ -67,16 +67,43 @@ final class CardImportModel: ObservableObject {
         Dictionary(grouping: candidates, by: { Self.kind(of: $0) }).map { (kind: $0.key, count: $0.value.count) }.sorted { $0.kind < $1.kind }
     }
     static func kind(of candidate: ImportCandidate) -> String { (candidate.filename as NSString).pathExtension.uppercased() }
+    private func isShown(_ candidate: ImportCandidate) -> Bool {
+        (showingImported || !candidate.present) && !hiddenKinds.contains(Self.kind(of: candidate))
+    }
     var shown: [ImportCandidate] {
-        candidates.filter { (showingImported || !$0.present) && !hiddenKinds.contains(Self.kind(of: $0)) }
+        candidates.filter { isShown($0) }
     }
     var groups: [(title: String, items: [ImportCandidate])] { ImportScanner.groups(shown) }
     /// Whether any shot on the card was saved as both a RAW and a JPEG or HEIF file.
     var hasPairs: Bool { !RawJPEGPairs.pairs(candidates) { $0.locator.string }.isEmpty }
-    /// The header checkbox: on when every shown photo is selected.
+    private enum ScanSelection { case automatic, all, none, new }
+    private var scanSelection = ScanSelection.automatic
     var allShownSelected: Bool {
         get { !shown.isEmpty && shown.allSatisfy { selected.contains($0.id) } }
-        set { if newValue { selected.formUnion(shown.map(\.id)) } else { selected.subtract(shown.map(\.id)) } }
+        set {
+            if scanning { scanSelection = newValue ? .all : .none }
+            if newValue { selected.formUnion(shown.map(\.id)) } else { selected.subtract(shown.map(\.id)) }
+        }
+    }
+
+    /// Apply the scan choice only to arrivals so later batches preserve individual edits.
+    func updateCameraCandidates(_ incoming: [ImportCandidate], scanning: Bool) {
+        let previous = Set(candidates.map(\.id))
+        let selection = Set(incoming.compactMap { candidate -> String? in
+            if previous.contains(candidate.id) { return selected.contains(candidate.id) ? candidate.id : nil }
+            let include = switch scanSelection {
+            case .automatic: candidate.isNew
+            case .all: isShown(candidate) || candidate.isNew
+            case .none: !isShown(candidate) && candidate.isNew
+            case .new: isShown(candidate) && candidate.isNew
+            }
+            return include ? candidate.id : nil
+        })
+        if selected != selection { selected = selection }
+        candidates = incoming
+        foundCount = incoming.count
+        self.scanning = scanning
+        if !scanning { scanSelection = .automatic }
     }
     /// What Import takes: the selected photos that are on screen. A type hidden by its chip never imports.
     var chosen: [ImportCandidate] { shown.filter { selected.contains($0.id) } }
@@ -86,9 +113,8 @@ final class CardImportModel: ObservableObject {
             cameraChanges = camera.objectWillChange.sink { [weak self] in self?.objectWillChange.send() }
             cameraObservation = camera.$entries.combineLatest(camera.$scanning, camera.$error).sink { [weak self] entries, scanning, error in
                 guard let self else { return }
-                let previous = Set(self.candidates.map(\.id))
                 self.cameraEntries = [:]
-                self.candidates = entries.map { entry in
+                let incoming = entries.map { entry in
                     // A session-only identity for the existing browser UI, never a persisted original.
                     let candidate = ImportCandidate(locator: .volume(uuid: self.sessionID, relativePath: entry.path), url: nil,
                         filename: entry.filename, folder: (entry.path as NSString).deletingLastPathComponent,
@@ -98,9 +124,8 @@ final class CardImportModel: ObservableObject {
                     self.cameraEntries[candidate.id] = entry
                     return candidate
                 }
-                self.selected.formIntersection(self.candidates.map(\.id))
-                self.selected.formUnion(self.candidates.filter { !previous.contains($0.id) && $0.isNew }.map(\.id))
-                self.foundCount = entries.count; self.scanning = scanning; self.error = error
+                self.updateCameraCandidates(incoming, scanning: scanning)
+                self.error = error
             }
             task = Task { await camera.start(store: store) }
             return
@@ -123,8 +148,16 @@ final class CardImportModel: ObservableObject {
             } catch { if !(error is CancellationError) { self.error = error.localizedDescription } }
         }
     }
-    func stop() { task?.cancel(); cameraObservation = nil; cameraChanges = nil; camera?.stop() }
-    func selectNew() { selected = Set(shown.filter(\.isNew).map(\.id)) }
+    func stop() {
+        task?.cancel()
+        cameraObservation = nil
+        cameraChanges = nil
+        camera?.stop()
+    }
+    func selectNew() {
+        if scanning { scanSelection = .new }
+        selected = Set(shown.filter(\.isNew).map(\.id))
+    }
     func toggleKind(_ kind: String) {
         if hiddenKinds.contains(kind) { hiddenKinds.remove(kind) } else { hiddenKinds.insert(kind) }
     }
@@ -211,9 +244,7 @@ struct CardImportView: View {
         } actions: {
             ActivityIndicator(center: catalog.activity)
             if model.scanning { ProgressView().controlSize(.small) }
-            ToolCancelButton(title: model.importing ? L10n.tr("Stop Import") : nil) {
-                if model.importing { catalog.cancelImport() } else { cancel() }
-            }
+            ToolCancelButton { cancel() }
             ToolPrimaryButton(title: model.mode == .move ? L10n.tr("Move") : L10n.tr("Import"), minWidth: 118) {
                 // The import runs on as a job in the activity ring; the importer closes at once, as for a card.
                 if model.isCamera { model.importSelection(into: catalog); cancel() }
@@ -229,8 +260,8 @@ struct CardImportView: View {
     private var footer: some View {
         ToolOptionsBar(spacing: 10) {
             Group {
-                Button(model.allShownSelected ? L10n.tr("Deselect All") : L10n.tr("Select All")) { model.allShownSelected.toggle() }
-                    .disabled(model.shown.isEmpty)
+                Button(L10n.tr("Select All")) { model.allShownSelected = true }.disabled(model.shown.isEmpty || (!model.scanning && model.allShownSelected))
+                Button(L10n.tr("Deselect All")) { model.allShownSelected = false }.disabled(model.scanning ? model.shown.isEmpty : model.chosen.isEmpty)
                 Button(L10n.tr("Select New"), action: model.selectNew).disabled(model.newCount == 0)
             }.buttonStyle(.secondaryAction).controlSize(.small).disabled(model.importing)
             Rule(.vertical).frame(height: 14)

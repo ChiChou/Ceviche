@@ -33,6 +33,8 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
   up the import. The grid switches to the new batch only from the whole catalog or a finished import's batch; a
   search, filter, album or folder being shown stays put. Files that fail to import are listed with their full path and why; the list can be copied, and
   reopened from the import's entry in the activity center until the app quits.
+- **Camera import.** Select All, Deselect All and Select New also apply to photos that appear as the camera loads.
+  Starting the import returns you to the library. Click the activity ring to see progress or stop the transfer.
 - **Organizing.** Ratings, pick and reject flags, color labels, albums and groups. Moving a folded group to the Trash moves all its photos; a photo moved to the Trash leaves its group, and Undo puts it back in. Recently Added lists the last
   imports by day. Search covers text, tags, places and EXIF; the empty search field lists the most used keywords
   and automatic tags, or all of them, to add to the search with a click. The map shows geotagged photos. **Set Location…** in the Info panel's
@@ -317,7 +319,8 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   photos, such as placing old scans on the map or culling, a client looks at up to 50 thumbnails or one contact sheet
   per call and writes ratings, review, labels, keywords and locations to up to 500 photos at once; each batch is one
   step in Edit › Undo, and the locations it writes are marked Set in Ceviche. A client can ask which photos are
-  selected and act on those. With read-only access it can still propose edits and metadata changes as dry runs.
+  selected or work directly on the current photo in the library or editor. Choose permissions before enabling MCP.
+  With read-only access clients can still propose edits and metadata changes as dry runs.
   Exports leave GPS out unless the client asks for it. Clients send the token shown there; the bundled `ceviche-mcp` reads it from
   `~/Library/Application Support/Ceviche/mcp-token`.
 - **Recovery.** `app/scripts/recover_catalog.py <catalog> <folder>`, a single Python script, writes each photo's edits

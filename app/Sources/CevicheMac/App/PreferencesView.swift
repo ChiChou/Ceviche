@@ -117,7 +117,7 @@ private struct MCPPreferences: View {
                 TextField(L10n.tr("Largest preview"), value: $mcp.previewMaxEdge, format: .number.grouping(.never))
                     .onSubmit(mcp.commitPreviewMaxEdge)
                     .help(L10n.tr("Longest edge, in pixels, of previews sent to the client (64–4096)."))
-            }.disabled(!mcp.enabled)
+            }
             Section {
                 TextField(L10n.tr("Port"), value: $mcp.port, format: .number.grouping(.never))
                     .onSubmit(mcp.commitPort)

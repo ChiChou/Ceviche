@@ -155,8 +155,11 @@ final class MCPController: ObservableObject {
         case "initialize":
             let requested = params["protocolVersion"] as? String ?? ""
             let version = ["2025-11-25", "2025-06-18", "2025-03-26"].contains(requested) ? requested : MCPTools.protocolVersion
+            let access = activeReadOnly
+                ? "Read-only access. photo_apply and catalog_update require dryRun: true and only propose changes."
+                : "Read and edit access. Use dryRun: true to preview photo_apply or catalog_update before committing."
             result = ["protocolVersion": version, "capabilities": ["tools": ["listChanged": false]], "serverInfo": ["name": "Ceviche", "version": "1.0"],
-                      "instructions": "Call catalog_query to find photos in the open catalog, or catalog_context for the photos the user has selected. To review or tag many photos, look at them with catalog_thumbnails and write ratings, review, labels, keywords or locations back with catalog_update. To edit one, call photo_read to see an image and its numeric state. Apply sparse JSON edits with expectedRevision and schemaVersion 1. d.json is available through photo_docs and the bundled ceviche-mcp --schema. Filesystem deletion is not exposed."]
+                      "instructions": "\(access) Find photos with catalog_query or selections with catalog_context. Use photo_read with assetId 'current' for the active photo. Pass its catalogId, editRevision as expectedRevision and schemaVersion 1 to photo_apply. For catalog_update use metadataRevision from catalog_thumbnails or catalog_inspect. See photo_docs or ceviche-mcp --schema for edits."]
         case "ping": result = [:]
         case "tools/list": result = ["tools": MCPTools.listed(readOnly: activeReadOnly).map(\.json)]
         case "tools/call":

@@ -85,18 +85,23 @@ final class MCPTests: XCTestCase {
     }
     func testRevisionTracksHiddenDataMetadataAndDisabledState() throws {
         var a = Adjustments(); var m = CatalogMetadata()
-        let first = try MCPEditSchema.revision(a, metadata: m)
+        let first = try MCPEditSchema.revision(a, metadata: m, assetID: "a")
+        XCTAssertNotEqual(first, try MCPEditSchema.revision(a, metadata: m, assetID: "b"))
         a.disabledSections = [.grain, .detail]
-        let disabled = try MCPEditSchema.revision(a, metadata: m)
+        let disabled = try MCPEditSchema.revision(a, metadata: m, assetID: "a")
         XCTAssertNotEqual(first, disabled)
         a.disabledSections = [.detail, .grain]
-        XCTAssertEqual(disabled, try MCPEditSchema.revision(a, metadata: m))
+        XCTAssertEqual(disabled, try MCPEditSchema.revision(a, metadata: m, assetID: "a"))
         m.rating = 4
-        XCTAssertNotEqual(disabled, try MCPEditSchema.revision(a, metadata: m))
+        XCTAssertNotEqual(disabled, try MCPEditSchema.revision(a, metadata: m, assetID: "a"))
     }
     func testHarnessSchemaRequiresEnvelopeAndMatchesHandlerRanges() throws {
         let valid: [String: Any] = ["catalogId": "c", "assetId": "a", "expectedRevision": "r", "schemaVersion": "1", "changes": ["global": ["exposure": 0.3]]]
         try MCPSchema.validate(valid, against: MCPEditSchema.document)
+        var numeric = valid; numeric["schemaVersion"] = 1
+        try MCPSchema.validate(numeric, against: MCPEditSchema.document)
+        numeric["schemaVersion"] = true
+        XCTAssertThrowsError(try MCPSchema.validate(numeric, against: MCPEditSchema.document))
         var wrong = valid; wrong["schemaVersion"] = "2"
         XCTAssertThrowsError(try MCPSchema.validate(wrong, against: MCPEditSchema.document))
         wrong = valid; wrong["changes"] = ["global": ["exposure": 6]]

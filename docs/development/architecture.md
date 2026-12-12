@@ -175,3 +175,19 @@ catalog: the tool files them into its originals (`CatalogImporter.prepareLatent`
 Folders view, Show in Finder, Locate Original, Duplicate, Edit In and export all skip them. They are excluded from
 photo indexing and follow catalog trash/backup handling. Source IDs refer to the catalog's own photos; cross-catalog
 source remapping and analysis-version migration are not provided.
+
+## MCP photo targeting and revisions
+
+Single-photo tools accept a catalog asset ID or `"current"`, which resolves to the same photo as
+`catalog_context.activeAssetId`. With no focused catalog photo the server returns `no_current_photo`.
+The response includes the resolved ID. Use that ID to keep working on the same photo if focus moves.
+Use `"current"` again when an edit should fail if another photo is now active.
+
+Pass `photo_read.editRevision` as `expectedRevision` for edits and history restores, or as `revision` for
+previews and exports. It covers the asset ID, editing state and metadata. For `catalog_update`, pass
+`metadataRevision` from `catalog_inspect` or `catalog_thumbnails` as each item's `expectedRevision`.
+The original `revision` response field remains an alias in each case. Both `1` and `"1"` identify the edit schema.
+
+`catalog_query` accepts case-insensitive kinds, including `RAW` for the whole category and specific raw
+extensions such as `ARW`. Pass `nextCursor` as `cursor` to continue a snapshot without resending the filters.
+A new limit is allowed. If supplied, filters must match the initial query.

@@ -339,7 +339,11 @@ public actor CatalogStore {
         if filter.recentEdits { query = query.filter(Columns.lastEditedAt != nil) }
         if let review = filter.review { query = query.filter(Columns.review == review) }
         if let label = filter.label { query = query.filter(Columns.label == label.rawValue) }
-        if let kind = filter.kind { query = query.filter(Columns.kind == kind) }
+        if let kind = filter.kind {
+            if CatalogImporter.rawExtensions.contains(kind.lowercased()) {
+                query = query.filter(Columns.kind == "RAW").filter(sql: "filename LIKE ?", arguments: ["%." + kind])
+            } else { query = query.filter(Columns.kind == kind) }
+        }
         if let range = filter.focalLength {
             query = query.filter(sql: "(\(CatalogFocalFilter.effectiveFocalSQL)) >= ? AND (\(CatalogFocalFilter.effectiveFocalSQL)) < ?", arguments: [Double(range.lowerBound) - 0.5, Double(range.upperBound) + 0.5])
         }

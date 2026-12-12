@@ -53,6 +53,10 @@ final class MCPControllerTests: XCTestCase {
         let blocked = try await tool(controller, "catalog_trash", ["catalogId": "c", "assetIds": ["a"]])
         XCTAssertEqual(((blocked["structuredContent"] as? [String: Any])?["error"] as? [String: Any])?["code"] as? String, "read_only")
         // Read-only access offers the writing tools that can propose, as dry runs only, and hides the rest.
+        let hello = try await rpc(controller, "initialize")
+        let instructions = try XCTUnwrap((hello["result"] as? [String: Any])?["instructions"] as? String)
+        XCTAssertTrue(instructions.contains("Read-only"))
+        XCTAssertTrue(instructions.contains("dryRun: true"))
         let readOnlyListing = try await rpc(controller, "tools/list")
         let readOnlyTools = try XCTUnwrap((readOnlyListing["result"] as? [String: Any])?["tools"] as? [[String: Any]])
         let readOnlyNames = readOnlyTools.compactMap { $0["name"] as? String }
@@ -205,9 +209,16 @@ final class MCPControllerTests: XCTestCase {
         XCTAssertEqual((tagged["items"] as? [[String: Any]])?.compactMap { $0["assetId"] as? String }, [ids[0]])
         let untagged = try payload(await tool(controller, "catalog_query", ["tags": ["none": ["Eiffel Tower"]], "hasLocation": false]))
         XCTAssertEqual(Set((untagged["items"] as? [[String: Any]])?.compactMap { $0["assetId"] as? String } ?? []), [ids[1], ids[2]])
-        let firstPage = try payload(await tool(controller, "catalog_query", ["limit": 2]))
-        XCTAssertEqual(firstPage["remaining"] as? Int, 1)
-        let secondPage = try payload(await tool(controller, "catalog_query", ["limit": 2, "cursor": try XCTUnwrap(firstPage["nextCursor"] as? String)]))
+        let firstPage = try payload(await tool(controller, "catalog_query", ["limit": 1, "kind": "jpg"]))
+        XCTAssertEqual(firstPage["remaining"] as? Int, 2)
+        let cursor = try XCTUnwrap(firstPage["nextCursor"] as? String)
+        let middle = try payload(await tool(controller, "catalog_query", ["cursor": cursor, "limit": 1]))
+        let next = try XCTUnwrap(middle["nextCursor"] as? String)
+        let mismatch = try await tool(controller, "catalog_query", ["cursor": next, "kind": "raw"])
+        XCTAssertEqual(((mismatch["structuredContent"] as? [String: Any])?["error"] as? [String: Any])?["code"] as? String, "invalid_cursor")
+        let last = try payload(await tool(controller, "catalog_query", ["cursor": next, "kind": "JPG"]))
+        XCTAssertEqual(last["remaining"] as? Int, 0)
+        let secondPage = try payload(await tool(controller, "catalog_query", ["limit": 2, "cursor": cursor]))
         XCTAssertEqual(secondPage["remaining"] as? Int, 0); XCTAssertNil(secondPage["nextCursor"])
         let paged = ((firstPage["items"] as? [[String: Any]] ?? []) + (secondPage["items"] as? [[String: Any]] ?? [])).compactMap { $0["assetId"] as? String }
         XCTAssertEqual(Set(paged), Set(ids))
@@ -233,6 +244,17 @@ final class MCPControllerTests: XCTestCase {
         let nothing = try payload(await tool(controller, "catalog_context"))
         XCTAssertEqual(nothing["selectedCount"] as? Int, 0); XCTAssertEqual((nothing["selectedIds"] as? [String])?.count, 0)
         XCTAssertEqual(nothing["view"] as? String, "library")
+        catalog.selected = nil
+        let absent = try await tool(controller, "photo_read", ["assetId": "current"])
+        XCTAssertEqual(((absent["structuredContent"] as? [String: Any])?["error"] as? [String: Any])?["code"] as? String, "no_current_photo")
+        catalog.selected = try await store.asset(ids[0])
+        let focused = try payload(await tool(controller, "photo_read", ["assetId": "current", "includePreview": false]))
+        XCTAssertEqual(focused["assetId"] as? String, ids[0])
+        catalog.selected = try await store.asset(ids[1])
+        let switched = try await tool(controller, "photo_apply", ["assetId": "current", "expectedRevision": try XCTUnwrap(focused["editRevision"]),
+            "schemaVersion": 1, "changes": ["global": ["exposure": 1]], "dryRun": true])
+        XCTAssertEqual(((switched["structuredContent"] as? [String: Any])?["error"] as? [String: Any])?["code"] as? String, "revision_conflict")
+        catalog.selected = nil
         catalog.selectedIDs = Set(ids)
         let selection = try payload(await tool(controller, "catalog_context", ["limit": 2]))
         XCTAssertEqual(selection["selectedCount"] as? Int, 3); XCTAssertEqual((selection["selectedIds"] as? [String])?.count, 2)
@@ -316,6 +338,7 @@ final class MCPControllerTests: XCTestCase {
         let id = try XCTUnwrap((imported["items"] as? [[String: Any]])?.first?["assetId"] as? String)
         let ref: [String: Any] = ["catalogId": catalogID, "assetId": id]
         let inspect = try payload(await tool(controller, "catalog_inspect", ref))
+        XCTAssertEqual(inspect["metadataRevision"] as? String, inspect["revision"] as? String)
         XCTAssertEqual(inspect["physicalPath"] as? String, source.resolvingSymlinksInPath().path)
         XCTAssertNotNil(inspect["capture"] as? [String: Any], "Capture settings are always present, even when empty")
         let capture = MCPController.capture([
@@ -334,8 +357,12 @@ final class MCPControllerTests: XCTestCase {
         let opened = await editor.open(source, catalog: store, asset: asset)
         XCTAssertTrue(opened)
         editor.edit { $0.exposure = 0.2 }
+        catalog.showingLibrary = false
         var readArgs = ref; readArgs["includePreview"] = false
+        readArgs["assetId"] = "current"
         let observation = try payload(await tool(controller, "photo_read", readArgs))
+        XCTAssertEqual(observation["assetId"] as? String, id)
+        XCTAssertEqual(observation["editRevision"] as? String, observation["revision"] as? String)
         let editing = observation["editing"] as! [String: Any]
         XCTAssertEqual((editing["global"] as? [String: Any])?["exposure"] as? Double, 0.2)
         let revision = try XCTUnwrap(observation["revision"] as? String)
@@ -366,7 +393,12 @@ final class MCPControllerTests: XCTestCase {
         let identityResult = try payload(await tool(controller, "photo_convert", identityArgs))
         let identity = try XCTUnwrap(identityResult["points"] as? [[Double]])
         XCTAssertEqual(identity[0][0], 0.25, accuracy: 0.001); XCTAssertEqual(identity[0][1], 0.25, accuracy: 0.001, "Without geometry only the vertical axis flips")
-        let edited = try payload(await tool(controller, "photo_apply", apply))
+        var current = apply
+        current["assetId"] = "current"; current["schemaVersion"] = 1
+        current.removeValue(forKey: "catalogId")
+        let edited = try payload(await tool(controller, "photo_apply", current))
+        XCTAssertEqual(edited["assetId"] as? String, id)
+        XCTAssertEqual(edited["editRevision"] as? String, rehearsed["candidateRevision"] as? String)
         XCTAssertEqual(editor.adjustments.exposure, 0.4); XCTAssertEqual(editor.adjustments.highlights, -25)
         XCTAssertEqual(editor.undoStack.last?.exposure, 0.2); XCTAssertFalse(editor.dirty)
         let historyAfterEdit = try await store.history(assetID: id).count

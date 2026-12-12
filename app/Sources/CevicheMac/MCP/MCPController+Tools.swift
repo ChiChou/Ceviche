@@ -18,6 +18,12 @@ extension MCPController {
         defer { isWorking = false; activity = nil; editor.automationBusy = false; catalog.automationBusy = false }
         let catalogID = Self.digest(Data(store.root.resolvingSymlinksInPath().path.utf8))
         if let requested = args["catalogId"] as? String, requested != catalogID { throw MCPFailure("catalog_changed", "The active catalog changed; call catalog_query again.") }
+        let activeID = catalog.showingLibrary ? catalog.selected?.id : catalog.shownAssetID(editor: editor)
+        let requestedID = args["assetId"] as? String
+        let assetID = requestedID == "current" ? activeID : requestedID
+        if requestedID == "current", assetID == nil {
+            throw MCPFailure("no_current_photo", "Open or focus a catalog photo first.", path: "$.assetId")
+        }
         if writes {
             guard await catalog.flushMetadata() else { throw MCPFailure("save_failed", catalog.error ?? "Pending metadata could not be saved.") }
             if editor.catalogAssetID != nil, editor.dirty, !(await editor.save()) { throw MCPFailure("save_failed", editor.error ?? "Pending editor changes could not be saved.") }
@@ -30,8 +36,7 @@ extension MCPController {
             let library = catalog.showingLibrary
             let targets = catalog.cullingTargets(editor: editor).map(\.id)
             let offset = min(args["offset"] as? Int ?? 0, targets.count), end = min(targets.count, offset + (args["limit"] as? Int ?? 100))
-            let active = library ? catalog.selected?.id : catalog.shownAssetID(editor: editor)
-            var result: [String: Any] = ["catalogId": catalogID, "view": library ? "library" : "develop", "activeAssetId": active ?? NSNull(),
+            var result: [String: Any] = ["catalogId": catalogID, "view": library ? "library" : "develop", "activeAssetId": activeID ?? NSNull(),
                                          "selectedCount": targets.count, "selectedIds": Array(targets[offset..<end])]
             if end < targets.count { result["nextOffset"] = end }
             return try MCPTools.result(result)
@@ -89,12 +94,14 @@ extension MCPController {
         default: break
         }
 
-        let asset = try await store.asset(args["assetId"] as! String)
+        guard let assetID else { throw MCPFailure("invalid_value", "Missing assetId.", path: "$.assetId") }
+        let asset = try await store.asset(assetID)
         if name == "catalog_inspect" {
             let fields = args["fields"] as? [String] ?? []
             let original = CatalogImporter.sourceURL(for: asset, root: store.root)
             var result = Self.summary(asset)
             result["catalogId"] = catalogID; result["revision"] = try Self.metadataRevision(asset)
+            result["metadataRevision"] = result["revision"]
             result["metadata"] = try MCPSchema.encoded(asset.metadata)
             result["sourcePath"] = asset.sourcePath; result["importPath"] = asset.importPath; result["origin"] = asset.locator.string
             result["physicalPath"] = original.resolvingSymlinksInPath().path
@@ -146,7 +153,8 @@ extension MCPController {
             var state: [String: Any] = ["catalogId": catalogID, "assetId": asset.id]
             if let restored = try? await photo(updated, store: store, editor: editor) {
                 if item.kind == .edit, editor.catalogAssetID == asset.id, editor.usesCatalog(store) { editor.acceptAutomationEdits(restored.settings) }
-                state["revision"] = try MCPEditSchema.revision(restored.settings, metadata: updated.metadata)
+                state["revision"] = try MCPEditSchema.revision(restored.settings, metadata: updated.metadata, assetID: asset.id)
+                state["editRevision"] = state["revision"]
                 state["editing"] = try MCPEditSchema.state(restored.settings, defaults: restored.renderer.info.defaults)
             } else {
                 state["note"] = "Restored. The photo still can't be read for editing: \(error.localizedDescription)"
@@ -155,12 +163,12 @@ extension MCPController {
         }
         var settings = snapshot.settings
         let renderer = snapshot.renderer
-        let revision = try MCPEditSchema.revision(settings, metadata: asset.metadata)
+        let revision = try MCPEditSchema.revision(settings, metadata: asset.metadata, assetID: asset.id)
         if let expected = args["expectedRevision"] as? String ?? args["revision"] as? String, expected != revision {
             throw MCPFailure("revision_conflict", "Photo changed; call photo_read and reconsider the edit against its current state.")
         }
         try Task.checkCancellation()
-        var state: [String: Any] = ["catalogId": catalogID, "assetId": asset.id, "revision": revision]
+        var state: [String: Any] = ["catalogId": catalogID, "assetId": asset.id, "revision": revision, "editRevision": revision]
         switch name {
         case "photo_read":
             state["editing"] = try MCPEditSchema.state(settings, defaults: renderer.info.defaults)
@@ -170,7 +178,7 @@ extension MCPController {
             state["preview"] = Self.previewInfo(preview); state["statistics"] = preview.statistics.json
             return try MCPTools.result(state, images: [preview.png])
         case "photo_apply":
-            try MCPSchema.validate(args, against: MCPEditSchema.document)
+            try MCPSchema.validate(args.merging(["catalogId": catalogID]) { existing, _ in existing }, against: MCPEditSchema.document)
             let changes = args["changes"] as! [String: Any]
             try MCPSchema.validate(changes, against: MCPEditSchema.changes, path: "changes")
             var lookWarnings: [String] = []
@@ -197,7 +205,7 @@ extension MCPController {
             _ = try GeometryPlan(size: CGSize(width: renderer.info.width, height: renderer.info.height), settings: settings.geometry, quarterTurns: settings.quarterTurns)
             let editing = try MCPEditSchema.state(settings, defaults: renderer.info.defaults)
             state["uncroppedSize"] = MCPEditSchema.uncroppedSize(settings, sourceSize: CGSize(width: renderer.info.width, height: renderer.info.height))
-            let nextRevision = try MCPEditSchema.revision(settings, metadata: asset.metadata)
+            let nextRevision = try MCPEditSchema.revision(settings, metadata: asset.metadata, assetID: asset.id)
             try Task.checkCancellation()
             if dryRun {
                 // Render the candidate without committing, so an agent can iterate without filling history.
@@ -209,6 +217,7 @@ extension MCPController {
             _ = try await store.saveEdits(settings, assetID: asset.id, baseline: renderer.info.defaults)
             if editor.catalogAssetID == asset.id, editor.usesCatalog(store) { editor.acceptAutomationEdits(settings) }
             state["revision"] = nextRevision; state["editing"] = editing; state["committed"] = true
+            state["editRevision"] = state["revision"]
             // The thumbnail follows through the catalog's queue, so the edit returns without waiting for a render.
             await store.thumbnails.want([asset.id], kind: .developed, priority: .visible)
             await catalog.refresh()
@@ -259,7 +268,8 @@ extension MCPController {
                 await store.thumbnails.want([asset.id], kind: .developed, priority: .visible)
             } else { catalog.acceptAutomationMetadata(updated.metadata, assetID: asset.id) }
             await catalog.refresh()
-            state["revision"] = try MCPEditSchema.revision(settings, metadata: updated.metadata)
+            state["revision"] = try MCPEditSchema.revision(settings, metadata: updated.metadata, assetID: asset.id)
+            state["editRevision"] = state["revision"]
             state["editing"] = try MCPEditSchema.state(settings, defaults: renderer.info.defaults)
             state["restored"] = ["id": item.id, "kind": item.kind.rawValue, "summary": item.summary, "createdAt": ISO8601DateFormatter().string(from: item.createdAt)]
             return try MCPTools.result(state)
@@ -331,17 +341,22 @@ extension MCPController {
     private func query(_ args: [String: Any], store: CatalogStore, catalogID: String) async throws -> [String: Any] {
         queryPages = queryPages.filter { $0.value.expires > Date() }
         var criteria = args; criteria.removeValue(forKey: "cursor"); criteria.removeValue(forKey: "limit"); criteria.removeValue(forKey: "catalogId")
-        let signature = try MCPSchema.data(criteria), limit = args["limit"] as? Int ?? 50
+        if let kind = criteria["kind"] as? String {
+            criteria["kind"] = kind.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+        }
+        let limit = args["limit"] as? Int ?? 50
+        var signature = try MCPSchema.data(criteria)
         let items: [[String: Any]], offset: Int
         if let cursor = args["cursor"] as? String {
-            guard let page = queryPages[cursor], page.catalog == catalogID, page.signature == signature else { throw MCPFailure("invalid_cursor", "Cursor expired or query changed. Start a new query.") }
+            guard let page = queryPages[cursor], page.catalog == catalogID, criteria.isEmpty || page.signature == signature else { throw MCPFailure("invalid_cursor", "Cursor expired or query changed. Start a new query.") }
+            signature = page.signature
             items = page.items; offset = page.offset
         } else {
             var filter = CatalogFilter()
             filter.search = args["search"] as? String ?? ""; filter.area = args["trash"] as? Bool ?? false ? .trash : .library
             filter.minimumRating = args["minimumRating"] as? Int ?? 0
             filter.review = (args["review"] as? String).flatMap(ReviewState.init(rawValue:))
-            filter.kind = args["kind"] as? String; filter.captureDay = args["captureDay"] as? String
+            filter.kind = criteria["kind"] as? String; filter.captureDay = args["captureDay"] as? String
             filter.hasLocation = args["hasLocation"] as? Bool
             if let tags = args["tags"] as? [String: Any] {
                 let sources: [CatalogTagSource] = switch tags["source"] as? String {
