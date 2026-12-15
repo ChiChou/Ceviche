@@ -39,6 +39,16 @@ of 2–24 analysis pixels. `NightSkySampleTests/testMeteorWidthSweep`, with `CEV
 output folder, writes synthetic trails and a detection report across Gaussian widths; it does not establish real
 fireball detection accuracy.
 
+`NightSkySampleTests/testRegisteredMeteorExtraction` compares the former sky-matched blend with registered
+extraction using the same analysis and line choices. Use `CEVICHE_NIGHT_SKY_FROM` and `CEVICHE_NIGHT_SKY_LIMIT` to
+choose the range, `CEVICHE_NIGHT_SKY_BASE` for the base filename, `CEVICHE_NIGHT_SKY_STACK` for the sky count and
+`CEVICHE_METEOR_LINES` for comma-separated line IDs. An empty line list deselects every line. The test records the
+RAW and shared development white balances, line endpoints and selections, linear RGB measurements, matched crops
+and full-size DNGs. Set `CEVICHE_METEOR_ENGINE=cpu` for the CPU reference, `CEVICHE_NIGHT_SKY_PREVIEW_ONLY=1` for
+preview measurements alone, or `CEVICHE_METEOR_EXPORT_ONLY=baseline|registered` to time one export per process.
+`NightSkyTests/testMeteorShowerRepairsADeselectedBaseStreak` covers base sky counts of
+one and five, painted overrides and the fallback when the neighboring exposures are excluded.
+
 ## Defringe review
 
 Two `ReviewTools` tests write comparison images for a RAW with fringing:

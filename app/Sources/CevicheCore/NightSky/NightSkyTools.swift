@@ -756,6 +756,7 @@ public final class MeteorShowerMerger: @unchecked Sendable {
             for line in analyzer.lines { plan.skyExclusions[line.frame, default: []].append(line) }
         }
         plan.restore = analysis.lines.filter { settings.includes($0) && analyzer.alignments[$0.frame] != nil }.map { analyzer.lines[$0.id] }
+        plan.meteorExclusions = settings.excluded
         return plan
     }
 

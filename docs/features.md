@@ -245,8 +245,9 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   still at the chosen size, and adds it to Photos. Star Trails and Meteor Shower list the meteors and aircraft found, each aircraft as one row
   across its photos, to choose which stay in the result. Sky Mask tints the sky and brings up the Sky and Ground brushes, which paint what an
   area is, and Mark All as Sky in one step; Deghost paints areas of the result from the base photo alone, for something
-  that moved. Star Trails always has a base, chosen in the strip: One Photo keeps its sky. Meteor Shower matches the sky around each meteor to the base, keeping changes
-  in horizon glow or sky colour from appearing as bright strips around the meteors. Dark frames selected with the
+  that moved. Star Trails always has a base, chosen in the strip: One Photo keeps its sky. Meteor Shower uses the
+  neighboring photos to isolate the light of selected streaks and place it on the base sky. If enough neighboring sky
+  is available, deselecting a streak also removes it from the base photo. Dark frames selected with the
   sequence (shots with the lens capped, found by being black all over) are averaged into a master dark that is
   subtracted from every photo, taking out hot pixels and amp glow; the status line counts them.
 - **Stack.** Blends a sequence by median, mean, clipped mean, lighten or darken: removing people, smoothing water,

@@ -20,9 +20,16 @@ private struct SyntheticNight {
     static let interval = 20.0
     let count: Int
     var meteorGlow: Float = 0
+    var hasMeteor = true
+    var meteorCrossingStar = false
+    var hasCrossingMeteor = false
     let stars: [(position: SIMD2<Double>, flux: Float, color: SIMD3<Float>)]
     let meteorFrame = 2
     let meteor = (start: SIMD2<Double>(200, 150), end: SIMD2<Double>(330, 235))
+    var crossingMeteor: (start: SIMD2<Double>, end: SIMD2<Double>) {
+        let middle = Self.map((meteor.start + meteor.end) / 2, from: meteorFrame, to: meteorFrame + 1)
+        return (middle + SIMD2(-36, 55), middle + SIMD2(36, -55))
+    }
     let aircraftFrames = [4, 5, 6]
     /// A broad glow in the last photo, as from dawn or an aurora: the literal maximum keeps it, trails over one photo's sky don't.
     static let glow = (frame: 6, center: SIMD2<Double>(250, 250), sigma: 60.0, level: Float(0.05))
@@ -84,11 +91,16 @@ private struct SyntheticNight {
             }}
         }
         for star in stars { splat(Self.move(star.position, to: frame), star.flux, star.color) }
+        if meteorCrossingStar {
+            let point = meteor.start + (meteor.end - meteor.start) * 0.4 + SIMD2(-2, 3)
+            splat(Self.map(point, from: meteorFrame, to: frame), 0.75, SIMD3(0.75, 0.9, 1), sigma: 1.4)
+        }
         func line(_ a: SIMD2<Double>, _ b: SIMD2<Double>, _ brightness: Float) {
             let steps = Int(simd_distance(a, b) * 2)
             for k in 0...steps { splat(a + (b - a) * Double(k) / Double(steps), brightness / Float(steps) * Float(simd_distance(a, b)) * 0.5, SIMD3(0.9, 1, 0.8), sigma: 0.9) }
         }
-        if frame == meteorFrame { line(meteor.start, meteor.end, 0.5) }
+        if hasMeteor, frame == meteorFrame { line(meteor.start, meteor.end, 0.5) }
+        if hasCrossingMeteor, frame == meteorFrame + 1 { line(crossingMeteor.start, crossingMeteor.end, 0.35) }
         if let k = aircraftFrames.firstIndex(of: frame) { line(aircraft(k), aircraft(k) + SIMD2(80, -12), 0.4) }
         if frame == flash.frame { splat(flash.center, 0.6, SIMD3(1, 0.9, 0.8), sigma: 2.2) }
         for (x, y) in Self.hotPixels { image[y * w + x] += SIMD3(0.45, 0.4, 0.5) }
@@ -1224,6 +1236,141 @@ final class NightSkyTests: XCTestCase {
         let info = try RawRenderer(sourceURL: file).info
         XCTAssertTrue(info.isRAW)
         XCTAssertEqual([info.width, info.height], [preview.image.width, preview.image.height])
+    }
+
+    func testMeteorShowerRepairsADeselectedBaseStreak() throws {
+        try TestTier.requireSlow()
+        guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal required") }
+        let merger = try MeteorShowerMerger(urls: try photos())
+        let analysis = try merger.analyze()
+        let meteor = try XCTUnwrap(analysis.lines.first { $0.frame == night.meteorFrame && $0.kind == .meteor })
+        let analyzer = merger.internalAnalyzer
+        let middle = (night.meteor.start + night.meteor.end) / 2
+        let x = Int(middle.x.rounded()), y = Int(middle.y.rounded())
+        let p = y * SyntheticNight.width + x
+        var clean = night
+        clean.hasMeteor = false
+        let truth = clean.pixels(night.meteorFrame, noise: false)
+        let recorded = night.pixels(night.meteorFrame, noise: false)
+        var settings = MeteorShowerSettings()
+        settings.base = night.meteorFrame
+        for count in [1, 5] {
+            settings.skyPhotos = count
+            settings.choices = Dictionary(uniqueKeysWithValues: analysis.lines.map { ($0.id, $0.id == meteor.id) })
+            let kept = try merger.previewValues(settings)
+            settings.choices[meteor.id] = false
+            let removed = try merger.previewValues(settings)
+            let gpu = try merger.render(settings, engine: .gpu)
+            let cpu = try merger.render(settings, engine: .cpu)
+            for c in 0..<3 {
+                XCTAssertEqual(kept[p * 3 + c], recorded[p][c], accuracy: 0.04)
+                XCTAssertEqual(removed[p * 3 + c], truth[p][c], accuracy: 0.025)
+                XCTAssertEqual(gpu.rgba[p * 4 + c], cpu.rgba[p * 4 + c], accuracy: 0.001)
+                XCTAssertEqual(gpu.rgba[p * 4 + c], removed[p * 3 + c], accuracy: 0.002)
+            }
+        }
+        // Holding this area to the base photo keeps the original streak.
+        settings.photoRegions = [NightSkyStroke(x: (Double(x) + 0.5) / Double(SyntheticNight.width),
+                                                y: (Double(y) + 0.5) / Double(SyntheticNight.height), radius: 0.02)]
+        XCTAssertGreaterThan(try merger.previewValues(settings)[p * 3 + 1], truth[p].y + 0.1)
+        // With no usable nearby exposures, use the original base.
+        settings.photoRegions = []
+        settings.skyPhotos = 1
+        settings.excluded = Set(analyzer.urls.indices).subtracting([night.meteorFrame])
+        XCTAssertGreaterThan(try merger.previewValues(settings)[p * 3 + 1], truth[p].y + 0.1)
+    }
+
+    func testRegisteredMeteorKeepsColorBesideABrightStar() throws {
+        try TestTier.requireSlow()
+        guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal required") }
+        let directory = Self.directory.appendingPathComponent("meteor-crossing-star")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var scene = SyntheticNight()
+        scene.meteorCrossingStar = true
+        scene.meteorGlow = 0.025
+        let merger = try MeteorShowerMerger(urls: scene.write(to: directory))
+        let analysis = try merger.analyze()
+        let detected = try XCTUnwrap(analysis.lines.first { $0.frame == scene.meteorFrame && $0.kind == .meteor })
+        let analyzer = merger.internalAnalyzer
+        var settings = MeteorShowerSettings()
+        settings.base = 5
+        settings.choices = Dictionary(uniqueKeysWithValues: analysis.lines.map { ($0.id, $0.id == detected.id) })
+        let plan = try merger.plan(settings)
+        var baselinePlan = plan
+        baselinePlan.meteorExclusions = nil
+        var clearPlan = baselinePlan
+        clearPlan.restore = []
+        let plain = try analyzer.render(clearPlan, engine: .gpu, progress: { _, _ in })
+        let baseline = try analyzer.render(baselinePlan, engine: .gpu, progress: { _, _ in })
+        let registered = try analyzer.render(plan, engine: .gpu, progress: { _, _ in })
+        var clean = scene
+        clean.hasMeteor = false
+        let cleanLight = clean.pixels(scene.meteorFrame, noise: false)
+        let recorded = scene.pixels(scene.meteorFrame, noise: false)
+        let light = zip(recorded, cleanLight).flatMap { observed, sky in
+            let rgb = observed - sky
+            return [rgb.x, rgb.y, rgb.z]
+        }
+        let w = plain.width, h = plain.height
+        let path = NightSkyLine(frame: scene.meteorFrame, start: scene.meteor.start, end: scene.meteor.end, width: 2, pixels: 100, peak: 10)
+        var rgb = SIMD3<Float>.zero, expectedRGB = SIMD3<Float>.zero
+        var baselineWingError: Float = 0, registeredWingError: Float = 0
+        light.withUnsafeBufferPointer { light in
+            for y in 115..<255 { for x in 150..<330 {
+                let source = SyntheticNight.map(SIMD2(Double(x), Double(y)), from: plan.base, to: scene.meteorFrame)
+                guard path.distance(source) <= 5, let expected = NightSkyAnalyzer.bilinear(light, w, h, source, channels: 3) else { continue }
+                let q = (y * w + x) * 4
+                let base = SIMD3(plain.rgba[q], plain.rgba[q + 1], plain.rgba[q + 2])
+                let before = SIMD3(baseline.rgba[q], baseline.rgba[q + 1], baseline.rgba[q + 2]) - base
+                let after = SIMD3(registered.rgba[q], registered.rgba[q + 1], registered.rgba[q + 2]) - base
+                if path.distance(source) <= 1.5 {
+                    rgb += after
+                    expectedRGB += expected
+                } else {
+                    baselineWingError += simd_length(before - expected)
+                    registeredWingError += simd_length(after - expected)
+                }
+            }}
+        }
+        XCTAssertGreaterThan(expectedRGB.y, 30)
+        for c in 0..<3 { XCTAssertEqual(rgb[c], expectedRGB[c], accuracy: 0.12 * expectedRGB[c]) }
+        XCTAssertLessThan(registeredWingError, baselineWingError)
+        print("METEOR synthetic RGB \(rgb), truth \(expectedRGB); wing RGB error \(baselineWingError) → \(registeredWingError)")
+    }
+
+    func testRegisteredMeteorsAddAtCrossingsAndKeepOneCopyOfFragments() throws {
+        try TestTier.requireSlow()
+        guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal required") }
+        let directory = Self.directory.appendingPathComponent("crossing-meteors")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        var scene = SyntheticNight()
+        scene.hasCrossingMeteor = true
+        let analyzer = try NightSkyAnalyzer(urls: scene.write(to: directory), space: .sky)
+        try analyzer.analyze { _, _ in }
+        let base = 5
+        var plan = NightSkyAnalyzer.Plan(base: base, ground: [base])
+        plan.meteorExclusions = []
+        func path(_ endpoints: (start: SIMD2<Double>, end: SIMD2<Double>), frame: Int) throws -> NightSkyLine {
+            let alignment = try XCTUnwrap(analyzer.alignments[frame])
+            return NightSkyLine(frame: frame, start: alignment.apply(endpoints.start), end: alignment.apply(endpoints.end),
+                                width: 3, pixels: 120, peak: 20)
+        }
+        let first = try path(scene.meteor, frame: scene.meteorFrame)
+        let second = try path(scene.crossingMeteor, frame: scene.meteorFrame + 1)
+        let middle = analyzer.pointOnBase((first.start + first.end) / 2, base: base)
+        let p = (Int(middle.y.rounded()) * analyzer.previewWidth + Int(middle.x.rounded())) * 3 + 1
+        let sky = try analyzer.preview(plan)[p]
+        plan.restore = [first]
+        let a = try analyzer.preview(plan)[p] - sky
+        plan.restore = [second]
+        let b = try analyzer.preview(plan)[p] - sky
+        plan.restore = [first, second]
+        let combined = try analyzer.preview(plan)[p] - sky
+        plan.restore.append(first)
+        XCTAssertGreaterThan(a, 0.08)
+        XCTAssertGreaterThan(b, 0.06)
+        XCTAssertEqual(combined, a + b, accuracy: 0.002)
+        XCTAssertEqual(try analyzer.preview(plan)[p] - sky, combined, accuracy: 0.0001)
     }
 
     /// Both engines draw the same full-size result for each tool, and the full size matches the preview here, where

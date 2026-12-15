@@ -583,7 +583,8 @@ final class NightSkyGPU {
         float2 a = anchorPoint(gid, p);
         float radius = lines[4];
         float alpha = clamp((radius - lineDistance(a, lines)) / max(0.5f, radius * 0.35f), 0.0f, 1.0f);
-        if (alpha <= 0) return;
+        float2 camera = (float2(gid) + 0.5f) / p[4] - 0.5f;
+        if (alpha <= 0 || sampleMap(valid, camera, p, true) <= 0.8f) return;
         float2 s = sourcePoint(a, p);
         if (sampleMap(valid, s, p, true) <= 0.8f) return;
         float3 sample;

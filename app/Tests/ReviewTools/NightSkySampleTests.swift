@@ -15,13 +15,91 @@ final class NightSkySampleTests: XCTestCase {
         var urls = try FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: folder), includingPropertiesForKeys: nil)
             .filter { ["arw", "cr2", "cr3", "nef", "dng", "raf", "tif", "tiff"].contains($0.pathExtension.lowercased()) }
             .sorted { $0.lastPathComponent < $1.lastPathComponent }
-        if let first = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_FROM"], let start = urls.firstIndex(where: { $0.lastPathComponent == first }) {
+        if let first = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_FROM"] {
+            let start = try XCTUnwrap(urls.firstIndex { $0.lastPathComponent == first }, "No sample named \(first)")
             urls = Array(urls[start...])
         }
         if let limit { urls = Array(urls.prefix(limit)) }
         let output = URL(fileURLWithPath: ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_OUTPUT"] ?? NSTemporaryDirectory() + "NightSkySamples")
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         return (urls, output)
+    }
+
+    /// Matched linear measurements and crops from the shipping compositor and the registered-neighbor experiment.
+    func testRegisteredMeteorExtraction() throws {
+        let (urls, output) = try samples()
+        let env = ProcessInfo.processInfo.environment
+        let merger = try MeteorShowerMerger(urls: urls)
+        let start = Date()
+        let analysis = try merger.analyze()
+        let analyzer = merger.internalAnalyzer
+        var settings = MeteorShowerSettings()
+        settings.excluded = analysis.suggestedExclusions
+        settings.skyPhotos = env["CEVICHE_NIGHT_SKY_STACK"].flatMap(Int.init) ?? 1
+        if let name = env["CEVICHE_NIGHT_SKY_BASE"] {
+            settings.base = try XCTUnwrap(analysis.frames.first { $0.filename == name }?.index, "No base named \(name)")
+        }
+        let detections = analyzer.lines
+        if let requested = env["CEVICHE_METEOR_LINES"] {
+            let ids = try requested.split(separator: ",").map { id in
+                try XCTUnwrap(Int(id).flatMap { detections.indices.contains($0) ? $0 : nil }, "Unknown line \(id)")
+            }
+            settings.choices = Dictionary(uniqueKeysWithValues: detections.indices.map { ($0, ids.contains($0)) })
+        }
+        let plan = try merger.plan(settings)
+        if let base = settings.base, plan.base != base {
+            XCTFail("The requested base could not be aligned")
+            return
+        }
+        var baselinePlan = plan
+        baselinePlan.meteorExclusions = nil
+        var cleanPlan = baselinePlan
+        cleanPlan.restore = []
+        print("EXTRACTION analysis \(Date().timeIntervalSince(start)) s, base \(analysis.frames[plan.base].filename), stack \(settings.skyPhotos)")
+        print("EXTRACTION sky \(plan.sky.sorted().map { analysis.frames[$0].filename }), excluded \(settings.excluded.sorted().map { analysis.frames[$0].filename })")
+        let temperatures = analyzer.metadata.map(\.base.temperature)
+        let tints = analyzer.metadata.map(\.base.tint)
+        print("EXTRACTION RAW white balance \(temperatures.min() ?? 0)…\(temperatures.max() ?? 0) K, tint \(tints.min() ?? 0)…\(tints.max() ?? 0); developed at \(analyzer.whiteBalance.temperature) K, tint \(analyzer.whiteBalance.tint)")
+        for info in analysis.lines {
+            let line = detections[info.id]
+            print("EXTRACTION line \(info.id) \(analysis.frames[info.frame].filename) \(line.start) \(line.end) \(info.kind), selected \(plan.restore.contains(line))")
+        }
+        if let variant = env["CEVICHE_METEOR_EXPORT_ONLY"] {
+            guard ["baseline", "registered"].contains(variant) else {
+                XCTFail("Unknown export variant \(variant)")
+                return
+            }
+            let started = Date()
+            try analyzer.write(variant == "baseline" ? baselinePlan : plan, kind: .meteorShower,
+                               to: output.appendingPathComponent("\(variant).dng"), progress: { _, _ in })
+            print("EXTRACTION \(variant) export \(Date().timeIntervalSince(started)) s")
+            return
+        }
+        let review = MeteorExtractionReview(analyzer: analyzer, plan: plan)
+        let clean = try analyzer.preview(cleanPlan)
+        let before = try analyzer.preview(baselinePlan)
+        let previewStart = Date()
+        let after = try analyzer.preview(plan)
+        print("EXTRACTION registered preview \(Date().timeIntervalSince(previewStart)) s")
+        let previewGrid = MeteorExtractionReview.Grid(width: analyzer.previewWidth, height: analyzer.previewHeight, step: analyzer.previewScale)
+        try review.writeComparison(before: before, after: after, clean: clean, grid: previewGrid, channels: 3, label: "preview", output: output)
+        if env["CEVICHE_NIGHT_SKY_PREVIEW_ONLY"] == "1" { return }
+
+        let engine: NightSkyAnalyzer.Engine = env["CEVICHE_METEOR_ENGINE"] == "cpu" ? .cpu : .gpu
+        let renderStart = Date()
+        let rendered = try analyzer.render(baselinePlan, engine: engine, progress: { _, _ in })
+        print("EXTRACTION baseline render \(Date().timeIntervalSince(renderStart)) s")
+        let background = try analyzer.render(cleanPlan, engine: engine, progress: { _, _ in })
+        let registeredStart = Date()
+        let registered = try analyzer.render(plan, engine: engine, progress: { _, _ in }) {
+            print("EXTRACTION render stage \($0) \($1) s")
+        }
+        print("EXTRACTION registered render \(Date().timeIntervalSince(registeredStart)) s")
+        let fullGrid = MeteorExtractionReview.Grid(width: rendered.width, height: rendered.height, step: 1 / analyzer.scale)
+        try review.writeComparison(before: rendered.rgba, after: registered.rgba, clean: background.rgba, grid: fullGrid, channels: 4, label: "full", output: output)
+        let writer = PanoramaDNGWriter(metadata: analyzer.metadata[plan.base].base.panorama, kind: .meteorShower)
+        try writer.write(rendered, to: output.appendingPathComponent("baseline.dng"))
+        try writer.write(registered, to: output.appendingPathComponent("registered.dng"))
     }
 
     static func save(_ image: CGImage?, _ url: URL) {
@@ -79,7 +157,9 @@ final class NightSkySampleTests: XCTestCase {
         if let name = ProcessInfo.processInfo.environment["CEVICHE_NIGHT_SKY_BASE"] {
             settings.base = try XCTUnwrap(merger.urls.firstIndex { $0.lastPathComponent == name })
         }
-        let plan = try merger.plan(settings), w = analyzer.previewWidth, h = analyzer.previewHeight, k = analyzer.previewScale
+        var plan = try merger.plan(settings)
+        plan.meteorExclusions = nil
+        let w = analyzer.previewWidth, h = analyzer.previewHeight, k = analyzer.previewScale
         var clear = plan; clear.restore = []
         let clean = try analyzer.preview(clear), matched = try analyzer.preview(plan)
         var old = clean, score = [Float](repeating: 0, count: w * h)

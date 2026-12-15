@@ -102,10 +102,13 @@ full-size stack shrunk (42 MP to 4K or 1080p). Each frame is finished in the GPU
 ground it is composed over is kept in a mapped file, so no full-size copy is made. On an M1 iPad Pro a 4K video of 42 MP
 photos went from 5.2 to 2.0 GB, a 1080p one from 4.9 to 1.4 GB.
 
-Meteor Shower restores source pixels after subtracting the local source-minus-composite sky difference. Robust RGB
-profiles measured outside both sides of each line's footprint follow the glow along and across it, excluding other
-selected lines. Preview, CPU and Metal export share the preview-sized estimate; missing samples interpolate from
-supported stations, and a line with no measurable surrounding sky is skipped.
+Meteor Shower estimates the sky behind each streak from the median linear RGB of nearby photos registered to the
+same stars. It uses the shared RAW white balance and exposure gains, masks other detected streaks, and matches
+remaining sky colour changes on both sides of the footprint. A noise threshold along the line feathers the signed
+RGB residual. The compositor repairs streaks in the base with the same estimate, then adds selected light aligned
+to the base sky. Where two neighbors cannot supply a valid estimate, it falls back to the local sky-matched blend.
+Preview and full-size rendering share the extraction code. CPU and Metal exports apply the same sparse correction
+after composition, and full-size sampling batches the neighboring crops within a bounded working set.
 Detection still seeds only streaks with measured width at most 6 analysis pixels, length at least 18 pixels and
 length/width at least 6 (analysis is capped at 3200 pixels on the long edge). Tracing and joining can widen a seed,
 but a broad fireball without a qualifying narrow seed can be missed; sky matching does not remove that limitation.

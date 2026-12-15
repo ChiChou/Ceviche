@@ -50,10 +50,11 @@ extension NightSkyAnalyzer {
             throw PanoramaError.message(L10n.tr("Not enough memory to stack \(w) × \(h) photos."))
         }
         try setSky(plan.skyShape)
+        let extraction = NightSkyMeteorExtraction(analyzer: self, plan: plan)
         var backgrounds: [NightSkyLineBackground?] = []
         if !plan.restore.isEmpty {
             var cleanPlan = plan
-            cleanPlan.restore = []; cleanPlan.regions = []
+            cleanPlan.restore = []; cleanPlan.regions = []; cleanPlan.meteorExclusions = nil
             backgrounds = try lineBackgrounds(plan, clean: preview(cleanPlan))
         }
         let list = contributions(plan)
@@ -126,6 +127,16 @@ extension NightSkyAnalyzer {
                 }
                 lap("restore")
             }
+            if let extraction {
+                let count = w * h * 4
+                let pixels = sums.ground.contents().bindMemory(to: Float.self, capacity: count)
+                let clean = sums.clean?.contents().bindMemory(to: Float.self, capacity: count) ?? pixels
+                try extraction.fullSize(UnsafeMutableBufferPointer(start: pixels, count: count),
+                                        clean: UnsafeBufferPointer(start: clean, count: count)) {
+                    timing("develop extraction crops", $0)
+                }
+                lap("extract meteor light")
+            }
             if !plan.regions.isEmpty {
                 try gpu.applyRegions(sums, map: Self.regionMap(plan.regions, width: analysisWidth, height: analysisHeight), analysis: (analysisWidth, analysisHeight))
             }
@@ -171,7 +182,7 @@ extension NightSkyAnalyzer {
                                    photo: plan.peakOverPhoto == nil ? [] : photo)
             sky = []; ground = []; peak = []; photo = []
             lap("compose")
-            if !restoring.isEmpty {
+            if !restoring.isEmpty || extraction != nil {
                 let clean = out
                 var score = [Float](repeating: -.infinity, count: w * h)
                 for (done, i) in restoring.enumerated() {
@@ -187,6 +198,16 @@ extension NightSkyAnalyzer {
                         }
                     }
                     lap("restore")
+                }
+                if let extraction {
+                    try clean.withUnsafeBufferPointer { reference in
+                        try out.withUnsafeMutableBufferPointer {
+                            try extraction.fullSize($0, clean: reference, channels: 3) {
+                                timing("develop extraction crops", $0)
+                            }
+                        }
+                    }
+                    lap("extract meteor light")
                 }
             }
             if !plan.regions.isEmpty, !regionPhotoPixels.isEmpty {
@@ -503,7 +524,8 @@ extension NightSkyAnalyzer {
                 let p = y * w + x
                 let a = anchorPoint(x, y, base: base)
                 let alpha = line.coverage(a)
-                guard alpha > 0 else { continue }
+                let camera = SIMD2((Double(x) + 0.5) / s - 0.5, (Double(y) + 0.5) / s - 0.5)
+                guard alpha > 0, isSky(camera) else { continue }
                 let source = alignment?.sourcePoint(a) ?? a
                 guard isSky(source), let sample = Self.bilinear(pixels, w, h, (source + 0.5) * s - 0.5, channels: 4) else { continue }
                 let value = sample * gain - correction.value(at: a), background = SIMD3(clean[p * 3], clean[p * 3 + 1], clean[p * 3 + 2])

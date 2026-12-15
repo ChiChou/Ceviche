@@ -39,6 +39,8 @@ extension NightSkyAnalyzer {
         /// Lines restored from their own photos over the result, moved with the stars to the base sky (anchor
         /// analysis pixels).
         var restore: [NightSkyLine] = []
+        /// Frame exclusions for registered local sky sampling in Meteor Shower.
+        var meteorExclusions: Set<Int>?
         /// Averages the sky a second time, leaving out samples far from each pixel's mean.
         var rejectOutliers = false
         /// With `rejectOutliers`, leaves out samples far from the base photo's own pixel instead of from the mean: what the
@@ -374,7 +376,15 @@ extension NightSkyAnalyzer {
         }
         var out = Self.compose(sky: sky, ground: ground, peak: peak, probability: probability, count: w * h,
                                minimumSkyWeight: min(3, plan.sky.reduce(Float(0)) { $0 + weights[$1] }), photo: photo)
-        if !plan.restore.isEmpty { try restorePreview(&out, plan: plan, mapping: mapping) }
+        if !plan.restore.isEmpty || plan.meteorExclusions != nil {
+            let clean = out
+            if !plan.restore.isEmpty { try restorePreview(&out, plan: plan, mapping: mapping) }
+            if let extraction = NightSkyMeteorExtraction(analyzer: self, plan: plan) {
+                try clean.withUnsafeBufferPointer { reference in
+                    try out.withUnsafeMutableBufferPointer { try extraction.preview($0, clean: reference) }
+                }
+            }
+        }
         if !plan.regions.isEmpty, let chosen = plan.regionPhoto {
             let regions = Self.regionMap(plan.regions, width: w, height: h)
             try cache.read { reader in
@@ -430,7 +440,7 @@ extension NightSkyAnalyzer {
                     let alpha = line.coverage(a)
                     // The photo's sky on the anchor's.
                     let sample = reader.bilinear(line.frame, 1, (a + 0.5) / k - 0.5)
-                    guard alpha > 0, let s = sample else { continue }
+                    guard alpha > 0, isSky(camera), let s = sample else { continue }
                     let source = s * g - background.value(at: a), base = SIMD3(clean[p * 3], clean[p * 3 + 1], clean[p * 3 + 2])
                     // A meteor only adds light: a darker sample is the photo's own noise or edge, never restored.
                     let candidate = alpha * simd_dot(source - base, SIMD3(0.2126, 0.7152, 0.0722))
