@@ -1,4 +1,5 @@
 import Foundation
+import Accelerate
 import CoreGraphics
 import simd
 
@@ -12,6 +13,35 @@ enum PanoramaFinishing {
         if settings.autoCrop { return crop(warped) }
         if settings.fillEdges { return try PanoramaEdgeFill.fill(warped, progress: progress, cancelled: cancelled) }
         return warped
+    }
+
+    /// Filter in linear light with premultiplied coverage so empty edges cannot darken the seam.
+    static func compatibleDNG(_ image: consuming PanoramaRaster) throws -> PanoramaRaster {
+        let size = PanoramaSize(width: image.width, height: image.height)
+        let target = size.compatibleDNG
+        guard size != target else { return image }
+        var pixels = [Float](repeating: 0, count: target.width * target.height * 4)
+        let status = image.rgba.withUnsafeMutableBufferPointer { input in
+            for i in stride(from: 0, to: input.count, by: 4) where input[i + 3] != 1 {
+                let alpha = input[i + 3]
+                for c in 0..<3 { input[i + c] *= alpha }
+            }
+            var src = vImage_Buffer(data: input.baseAddress, height: vImagePixelCount(size.height),
+                                    width: vImagePixelCount(size.width), rowBytes: size.width * 16)
+            return pixels.withUnsafeMutableBufferPointer { output in
+                var dst = vImage_Buffer(data: output.baseAddress, height: vImagePixelCount(target.height),
+                                        width: vImagePixelCount(target.width), rowBytes: target.width * 16)
+                return vImageScale_ARGBFFFF(&src, &dst, nil, vImage_Flags(kvImageHighQualityResampling))
+            }
+        }
+        guard status == kvImageNoError else { throw PanoramaError.message(L10n.tr("The panorama is too large for a DNG file.")) }
+        try Task.checkCancellation()
+        for i in stride(from: 0, to: pixels.count, by: 4) where pixels[i + 3] != 1 {
+            let alpha = pixels[i + 3]
+            for c in 0..<3 { pixels[i + c] = alpha > 0.001 ? pixels[i + c] / alpha : 0 }
+            pixels[i + 3] = min(1, max(0, alpha))
+        }
+        return PanoramaRaster(width: target.width, height: target.height, rgba: pixels)
     }
 
     /// The largest axis-aligned rectangle the photos fully cover (histogram stack per row).

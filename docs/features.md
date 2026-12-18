@@ -35,6 +35,7 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
   reopened from the import's entry in the activity center until the app quits.
 - **Camera import.** Select All, Deselect All and Select New also apply to photos that appear as the camera loads.
   Starting the import returns you to the library. Click the activity ring to see progress or stop the transfer.
+- **Develop filmstrip.** Press X to reject the selected photos. Both filmstrip styles show pick and reject flags, including on the open photo.
 - **Organizing.** Ratings, pick and reject flags, color labels, albums and groups. Moving a folded group to the Trash moves all its photos; a photo moved to the Trash leaves its group, and Undo puts it back in. Recently Added lists the last
   imports by day. Search covers text, tags, places and EXIF; the empty search field lists the most used keywords
   and automatic tags, or all of them, to add to the search with a click. The map shows geotagged photos. **Set Location…** in the Info panel's
@@ -223,7 +224,8 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   source photo is missing; a Night Sky one also not once a source has changed.
 - **Merge to Panorama.** Aligns and blends overlapping frames, with a cylindrical, spherical or perspective projection.
   When the frames are brackets, HDR turns on and each position's bracket is merged to HDR before stitching, with
-  its own Deghost setting. The result is a DNG, so a panorama larger than macOS can develop as a DNG opens blank.
+  its own Deghost setting. **Merge to TIFF** saves a full-resolution 16-bit image without carrying over the source edits.
+  For oversized panoramas, **Merge to TIFF** becomes the default. Hover over the warning icon for details or choose **Merge to DNG (downscaled)** from the arrow menu to fit 19,968 px on the longest side after cropping.
 - **Merge to HDR.** Aligns bracketed exposures and merges them in linear light. Moving areas come from the reference exposure.
 - **Focus Stack.** Aligns frames focused at different distances and takes each area from its sharpest frame. A layer
   map shows where each frame is used, and a brush overrides it.

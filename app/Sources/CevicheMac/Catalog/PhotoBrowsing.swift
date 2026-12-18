@@ -3,7 +3,7 @@ import CevicheCore
 
 /// The browsing sequence under the photo in Detail and Compare. Click opens a photo; in Compare,
 /// ⌘-click makes it the second photo of a two-photo comparison. Photo shows one row of the wall: photos edge to edge
-/// at their finished shape, with only the name and file type over a corner. Square shows framed cells with the name, file type and rating.
+/// at their finished shape, with the name, file type and review flag in the corners. Square shows framed cells with the name, file type and rating.
 struct PhotoFilmstrip: View {
     @ObservedObject var catalog: CatalogModel
     /// Not observed: a slider changes the editor many times a second. The strip follows `chrome`.
@@ -55,8 +55,16 @@ struct PhotoFilmstrip: View {
                     .frame(width: rowHeight * aspect, height: rowHeight)
                     .background(Theme.ink.opacity(0.04))
                     .clipped()
+                    // Dim the thumbnail alone. The flag and focus ring stay legible on every reject.
+                    .opacity(asset.review == .rejected ? 0.45 : 1)
                     .overlay(alignment: .topLeading) { FilmstripCaption(filename: asset.filename).padding(3) }
-                    .opacity(asset.review == .rejected && !open ? 0.45 : 1)
+                    .overlay(alignment: .bottomLeading) {
+                        if asset.review != .unreviewed {
+                            ReviewFlag(state: asset.review, active: true, color: .white)
+                                .padding(3).background(.black.opacity(0.65), in: RoundedRectangle(cornerRadius: Theme.Radius.tag))
+                                .padding(3).allowsHitTesting(false)
+                        }
+                    }
                     .selectionRing(open ? Theme.accent : partner ? Theme.ink.opacity(0.7) : selected ? Theme.accent.opacity(0.6) : nil)
                     .groupBadge(catalog.groupBadge(for: asset))
             }
@@ -75,7 +83,8 @@ struct PhotoFilmstrip: View {
         }
         .help(partner ? L10n.tr("\(asset.filename) - comparing") : catalog.viewMode == .compare ? L10n.tr("\(asset.filename) - ⌘-click to compare") : asset.filename)
         .accessibilityAddTraits(.isButton).accessibilityLabel(asset.filename)
-        .accessibilityAddTraits(open ? .isSelected : [])
+        .accessibilityAddTraits(open || selected ? .isSelected : [])
+        .accessibilityValue(asset.review == .rejected ? L10n.tr("Rejected") : asset.review == .accepted ? L10n.tr("Picked") : "")
         .accessibilityAction { Task { await catalog.openPhoto(asset, editor: editor, keepSequence: true) } }
         .accessibilityAction(named: L10n.tr("Compare")) { catalog.compareSource = .twoPhotos; catalog.setCompareAsset(asset, editor: editor); catalog.show(.compare, editor: editor) }
         .contextMenu { PhotoContextMenu(catalog: catalog, editor: editor, asset: asset) }
@@ -148,11 +157,11 @@ private struct FilmstripSquareCell: View {
             FilmstripThumbnail(asset: asset, previews: previews, live: live)
                 .frame(width: aspect >= 1 ? side : side * aspect, height: aspect >= 1 ? side / aspect : side)
                 .clipped()
+                .opacity(rejected && !hovering ? 0.45 : 1)
                 .selectionRing(open ? Theme.accent : nil)
                 .shadow(color: .black.opacity(0.3), radius: 2, y: 1)
                 .groupBadge(group)
                 .frame(height: side)
-                .opacity(rejected && !open && !hovering ? 0.45 : 1)
             HStack(spacing: 3) {
                 if asset.review == .accepted { ReviewFlag(state: .accepted, active: true, size: 9) }
                 if rejected { ReviewFlag(state: .rejected, active: true, size: 9) }

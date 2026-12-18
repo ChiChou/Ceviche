@@ -140,6 +140,28 @@ final class PanoramaTests: XCTestCase {
         XCTAssertEqual(cropped.width, 14); XCTAssertEqual(cropped.height, 6)
     }
 
+    func testPanoramaDNGSizeAfterCropping() throws {
+        let wide = PanoramaSize(width: 20970, height: 4314)
+        XCTAssertEqual(wide.compatibleDNG, PanoramaSize(width: 19968, height: 4108))
+        XCTAssertEqual(PanoramaSize(width: 4314, height: 20970).compatibleDNG, PanoramaSize(width: 4108, height: 19968))
+        XCTAssertEqual(wide.compatibleDNG.compatibleDNG, wide.compatibleDNG)
+        let width = PanoramaSize.dngLimit + 1
+        var pixels = [Float](repeating: 1, count: width * 16 * 4)
+        for i in stride(from: 0, to: pixels.count, by: 4) {
+            pixels[i] = 2.5
+            if (i / 4) % width < 100 { pixels[i + 3] = 0 }
+        }
+        let raster = PanoramaRaster(width: width, height: 16, rgba: pixels)
+        let scaled = try PanoramaFinishing.compatibleDNG(raster)
+        XCTAssertEqual(scaled.width, PanoramaSize.dngLimit)
+        XCTAssertEqual(scaled.rgba[3], 0, accuracy: 0.001)
+        XCTAssertEqual(scaled.rgba[4000], 2.5, accuracy: 0.001)
+        let cropped = PanoramaFinishing.crop(raster)
+        let unchanged = try PanoramaFinishing.compatibleDNG(cropped)
+        XCTAssertEqual(unchanged.width, width - 100)
+        XCTAssertEqual(unchanged.rgba, cropped.rgba)
+    }
+
     func testDNGReopensWithValuesAndHeadroom() throws {
         guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal device unavailable in this execution environment") }
         let width = 300, height = 200

@@ -3505,3 +3505,5 @@
 "Not deleted: the catalog’s copy isn’t on this Mac" = "未刪除：編目中的副本不在這台 Mac 上";
 "Import stopped: the card or folder is gone" = "輸入已停止：記憶卡或資料夾已不在";
 "Not deleted: already in the catalog" = "未刪除：已在編目中";
+"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "裁切前為 %1$@ 像素。在 macOS 上，任一邊超過 %2$@ 像素的 DNG 可能會顯示為空白。裁切後，DNG 會視需要縮小。TIFF 不保留來源照片的調整。";
+"Merge to DNG (downscaled)" = "合併為 DNG（縮小尺寸）";

@@ -217,6 +217,7 @@
 "%1$@ problems" = "%1$@ problems";
 "%1$@ projection can’t show these photos." = "%1$@ projection can’t show these photos.";
 "%1$@ px" = "%1$@ px";
+"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits.";
 "%1$@ ready" = "%1$@ ready";
 "%1$@ rejected" = "%1$@ rejected";
 "%1$@ rejected (%2$@)" = "%1$@ rejected (%2$@)";
@@ -1907,6 +1908,7 @@
 "Merge RAW photos or processed photos, not both. Brackets need to be the same kind of file." = "Merge RAW photos or processed photos, not both. Brackets need to be the same kind of file.";
 "Merge Without Swapping Faces?" = "Merge Without Swapping Faces?";
 "Merge to DNG" = "Merge to DNG";
+"Merge to DNG (downscaled)" = "Merge to DNG (downscaled)";
 "Merge to HDR…" = "Merge to HDR…";
 "Merge to JPEG" = "Merge to JPEG";
 "Merge to Panorama…" = "Merge to Panorama…";

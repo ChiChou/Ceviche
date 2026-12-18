@@ -59,6 +59,21 @@ final class ToolResultTests: XCTestCase {
         ToolResultWriter(dng: PanoramaDNGWriter(metadata: try HDRMergeDecoder.metadata(source).panorama, kind: .stack), source: source, dropsExposure: true)
     }
 
+    func testWidePanoramaTIFFKeepsFullWidthAndReopens() async throws {
+        let source = try photo(.jpeg, ext: "jpg")
+        let width = 20970, height = 128
+        let image = PanoramaRaster(width: width, height: height, rgba: [Float](repeating: 1, count: width * height * 4))
+        let url = directory.appendingPathComponent("panorama.tiff")
+        try writer(source).write(image, to: url)
+        let file = try XCTUnwrap(CGImageSourceCreateWithURL(url as CFURL, nil))
+        let decoded = try XCTUnwrap(CGImageSourceCreateImageAtIndex(file, 0, nil))
+        XCTAssertEqual(decoded.width, width)
+        XCTAssertEqual(decoded.height, height)
+        XCTAssertEqual(decoded.bitsPerComponent, 16)
+        let preview = try await rendered(url)
+        XCTAssertGreaterThan(preview.bytes[(preview.width / 2) * 4], 150)
+    }
+
     func testExtensionFollowsTheSource() {
         XCTAssertEqual(ToolResult.fileExtension(for: URL(fileURLWithPath: "/a/DSC0001.ARW")), "dng")
         XCTAssertEqual(ToolResult.fileExtension(for: URL(fileURLWithPath: "/a/DSC0001.ARW"), format: .tiff), "dng")

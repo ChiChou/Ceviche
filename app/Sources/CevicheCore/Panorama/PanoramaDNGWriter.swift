@@ -30,8 +30,8 @@ struct PanoramaDNGWriter {
     /// token preview.
     var scratch = false
 
-    /// The longest side Apple's decoder develops in a DNG: past it the whole picture comes out transparent (measured on
-    /// macOS 27, between 19968 and 19990, the 78th and 79th 256-pixel tile). Larger merges are kept as TIFF or JPEG.
+    /// Compatibility target for our 256 px tiles. On macOS 27.2.1, a 19,968 × 256 test DNG decoded
+    /// correctly and 19,969 × 256 returned transparent black. Other decoders may differ.
     public static let developableSide = 19968
 
     func write(_ image: PanoramaRaster, to url: URL, progress: (Double) -> Void = { _ in }, cancelled: () -> Bool = { false }) throws {

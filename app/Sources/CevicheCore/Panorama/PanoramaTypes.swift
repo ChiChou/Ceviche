@@ -52,12 +52,27 @@ public struct PanoramaAlignment: Sendable {
     public var excluded: [String] { filenames.indices.filter { !included.contains($0) }.map { filenames[$0] } }
 }
 
+/// The full canvas before Auto Crop, or the actual result after finishing.
+public struct PanoramaSize: Equatable, Sendable {
+    public let width: Int
+    public let height: Int
+    public static let dngLimit = PanoramaDNGWriter.developableSide
+
+    public var compatibleDNG: Self {
+        let longest = max(width, height)
+        guard longest > Self.dngLimit else { return self }
+        func scaled(_ edge: Int) -> Int { max(1, (edge * Self.dngLimit + longest / 2) / longest) }
+        return Self(width: scaled(width), height: scaled(height))
+    }
+}
+
 public struct PanoramaPreview: @unchecked Sendable {
     /// sRGB with transparency where no photo reaches.
     public var image: CGImage
     /// The preview as the result's DNG, for developing it with the first photo's edits; nil before the photos are aligned.
     public let source: MergePreviewSource?
     public let settings: PanoramaSettings
+    public let canvas: PanoramaSize
 }
 
 /// RGBA float raster in linear extended sRGB; alpha is how much of the pixel the photos cover.

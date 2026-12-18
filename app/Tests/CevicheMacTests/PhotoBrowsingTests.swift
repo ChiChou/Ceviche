@@ -42,7 +42,7 @@ final class PhotoBrowsingTests: XCTestCase {
     }
     /// ⌘A in Develop selects the whole filmstrip and keeps the photo open; ⇧⌘A goes back to it alone; a hidden
     /// filmstrip selects nothing.
-    @MainActor func testSelectAllInDevelopFilmstrip() async throws {
+    @MainActor func testRejectSelectionAndSelectAllInDevelopFilmstrip() async throws {
         let (directory, firstURL) = try EditorFixtures.photo()
         defer { try? FileManager.default.removeItem(at: directory) }
         let suite = UUID().uuidString
@@ -61,6 +61,19 @@ final class PhotoBrowsingTests: XCTestCase {
         let opened = await catalog.openPhoto(open, editor: editor)
         XCTAssertTrue(opened); XCTAssertEqual(catalog.browsingAssets.count, 3)
         editor.showFilmstrip = true
+        let second = catalog.browsingAssets[1]
+        catalog.filmstripSelect(second, toggling: true)
+        let pair: Set<String> = [open.id, second.id]
+        let targets = catalog.cullingTargets(editor: editor)
+        XCTAssertEqual(Set(targets.map(\.id)), pair)
+        await catalog.setQuickMetadata(targets, review: .rejected)
+        XCTAssertEqual(editor.catalogAssetID, open.id)
+        XCTAssertEqual(Set(catalog.browsingAssets.filter { $0.review == .rejected }.map(\.id)), pair)
+        let saved = try await store.assets()
+        XCTAssertEqual(Set(saved.filter { $0.review == .rejected }.map(\.id)), pair)
+        await catalog.perform(undo: true)
+        let restored = try await store.assets()
+        XCTAssertTrue(restored.allSatisfy { $0.review == .unreviewed })
         catalog.selectAllInFilmstrip(editor: editor)
         XCTAssertEqual(catalog.selectedIDs, Set(catalog.browsingAssets.map(\.id)))
         XCTAssertEqual(editor.catalogAssetID, open.id)

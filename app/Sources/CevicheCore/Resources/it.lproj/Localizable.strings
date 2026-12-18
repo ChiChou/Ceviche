@@ -3505,3 +3505,5 @@
 "Not deleted: the catalog’s copy isn’t on this Mac" = "Non eliminato: la copia del catalogo non è su questo Mac";
 "Import stopped: the card or folder is gone" = "Importazione interrotta: la scheda o la cartella non c’è più";
 "Not deleted: already in the catalog" = "Non eliminato: già nel catalogo";
+"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "%1$@ px prima del ritaglio. Su macOS i DNG con un lato superiore a %2$@ px possono apparire vuoti. Il DNG viene ridotto dopo il ritaglio se necessario. Il TIFF esclude le modifiche della foto di origine.";
+"Merge to DNG (downscaled)" = "Unisci in DNG (dimensioni ridotte)";

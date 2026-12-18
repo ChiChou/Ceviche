@@ -14,6 +14,7 @@ final class PanoramaMergeModel: ObservableObject {
     @Published private(set) var stage = Stage.preparing(L10n.tr("Reading photos…"), nil)
     @Published private(set) var alignment: PanoramaAlignment?
     @Published private(set) var preview: CGImage?
+    @Published private(set) var canvas: PanoramaSize?
     @Published private(set) var rendering = false
     @Published private(set) var previewError: String?
     @Published var settings = PanoramaSettings() { didSet { if settings != oldValue { remember(); render() } } }
@@ -29,7 +30,7 @@ final class PanoramaMergeModel: ObservableObject {
     private var urls: [URL] = []
     private var access: [URL] = []
     private var task: Task<Void, Never>?
-    private var renderTask: Task<Void, Never>?
+    @Published private var renderTask: Task<Void, Never>?
     private let preferences = UserDefaults.standard
 
     init(request: PanoramaMergeRequest) {
@@ -75,7 +76,7 @@ final class PanoramaMergeModel: ObservableObject {
             } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
         }
     }
-    var canMerge: Bool { stage == .ready && preview != nil && previewError == nil }
+    var canMerge: Bool { stage == .ready && renderTask == nil && canvas != nil && preview != nil && previewError == nil }
     /// Brackets of two positions need four photos at least.
     var canUseHDR: Bool { request.assets.count >= 4 }
 
@@ -130,7 +131,7 @@ final class PanoramaMergeModel: ObservableObject {
     /// Groups the brackets when HDR is on and they haven't been, merges them, aligns, and draws the first preview. A
     /// position whose bracket is short is merged from what it has, and the status says so.
     private func prepare(catalog: CatalogModel) async throws {
-        merger = nil; alignment = nil; preview = nil; previewError = nil
+        merger = nil; alignment = nil; preview = nil; canvas = nil; previewError = nil
         let progress: @Sendable (Double, String) -> Void = { fraction, message in
             Task { @MainActor in
                 guard case .preparing = self.stage else { return }
@@ -183,6 +184,7 @@ final class PanoramaMergeModel: ObservableObject {
     /// Draws the preview for the current options. Renders run one at a time; a newer request replaces a waiting one.
     func render(immediately: Bool = false) {
         guard merger != nil else { return }
+        // Keep the current preview’s format visible but disable merging through the debounce.
         let previous = renderTask
         previous?.cancel()
         let settings = self.settings
@@ -201,19 +203,22 @@ final class PanoramaMergeModel: ObservableObject {
             }
             self.rendering = false
             switch result {
-            case .success(let preview): self.preview = developed ?? preview.image; self.previewError = nil
-            case .failure(let error): self.previewError = error.localizedDescription
+            case .success(let preview):
+                self.preview = developed ?? preview.image; self.previewError = nil
+                self.canvas = preview.canvas
+            case .failure(let error): self.canvas = nil; self.previewError = error.localizedDescription
             }
+            self.renderTask = nil
             if case .preparing = self.stage { self.stage = .ready }
         }
     }
 
     /// Hands the merge to the catalog's background jobs; the originals stay open until it finishes.
-    func merge(catalog: CatalogModel) {
+    func merge(catalog: CatalogModel, tiff: Bool = false) {
         guard canMerge, let merger, let alignment else { return }
         let access = self.access
         self.access = []
-        catalog.startPanoramaMerge(merger, alignment: alignment, settings: settings, hdr: hdr,
+        catalog.startPanoramaMerge(merger, alignment: alignment, settings: settings, hdr: hdr, tiff: tiff,
                                    editsFrom: developer.asset(for: merger.urls[alignment.included.first ?? 0]), access: access)
         keepLatent(catalog: catalog, output: true)
         close(catalog: catalog)
@@ -252,11 +257,26 @@ struct PanoramaMergeView: View {
         self.catalog = catalog; _model = StateObject(wrappedValue: PanoramaMergeModel(request: request))
     }
     var body: some View {
+        let oversized = model.canvas.map { $0 != $0.compatibleDNG } ?? false
         ToolWorkspace(title: L10n.tr("Panorama Merge"),
                       status: status, statusIsWarning: statusIsWarning, statusHelp: alignmentHelp,
-                      primary: L10n.tr("Merge"), primaryDisabled: !model.canMerge,
-                      cancel: { model.close(catalog: catalog) }, action: { model.merge(catalog: catalog) },
-                      toolbar: { options.disabled(model.alignment == nil) }, content: { canvas })
+                      primary: oversized ? L10n.tr("Merge to TIFF") : L10n.tr("Merge"),
+                      primaryDisabled: !model.canMerge,
+                      primaryOptions: [(oversized ? L10n.tr("Merge to DNG (downscaled)") : L10n.tr("Merge to TIFF"),
+                                        { model.merge(catalog: catalog, tiff: !oversized) })],
+                      cancel: { model.close(catalog: catalog) },
+                      action: { model.merge(catalog: catalog, tiff: oversized) },
+                      toolbar: { options.disabled(model.alignment == nil) }, content: { canvas },
+                      actions: {
+                          if oversized, let size = model.canvas {
+                              let pixels = "\(size.width.formatted()) × \(size.height.formatted())"
+                              let warning = L10n.tr("\(pixels) px before cropping. DNGs over \(PanoramaSize.dngLimit.formatted()) px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits.")
+                              Image(systemName: "exclamationmark.triangle.fill")
+                                  .font(.system(size: 13)).foregroundStyle(Theme.warning)
+                                  .frame(width: 20, height: 28).contentShape(Rectangle())
+                                  .accessibilityLabel(warning).help(warning)
+                          }
+                      })
             .onAppear { model.start(catalog: catalog) }
             .onDisappear { model.stop() }
     }
