@@ -302,6 +302,8 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
 
 ## Output
 
+- **File › Set Desktop Picture** exports the selected or open photo with its edits to `~/Pictures` and sets it on the window’s display. The Display P3 JPEG keeps the photo’s aspect ratio and targets at least a 4K long edge when the source allows. macOS handles the crop.
+
 - **Export.** JPEG, PNG, TIFF, HEIF, AVIF, WebP and JPEG XL. Bit depth and HDR options depend on the format, including 10-bit HEIF and AVIF and 32-bit linear HDR TIFF; HDR is offered when a photo is developed in HDR, and in a Library export the photos without HDR edits go out in SDR. Resize, color profile,
   metadata, GPS, watermark and AI noise reduction at the output size. Settings can be saved as presets. GPS is the
   location the catalog has for the photo, so one set or removed in Ceviche is what the file carries.

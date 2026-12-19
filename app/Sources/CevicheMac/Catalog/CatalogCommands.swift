@@ -103,11 +103,14 @@ struct CatalogCommands: Commands {
                     .disabled(targets.isEmpty || catalog.filter.area != .library || !catalog.canStartJob)
                 Button(targets.count > 1 ? L10n.tr("Export \(targets.count) Originals with XMP…") : L10n.tr("Export Original with XMP…")) { catalog.exportOriginals(targets) }
                     .disabled(targets.isEmpty || catalog.filter.area != .library || !catalog.canStartJob)
+                Button(L10n.tr("Set Desktop Picture")) { if let asset = targets.first { catalog.setDesktopPicture(asset) } }
+                    .disabled(targets.count != 1 || targets.first?.isLatent == true || catalog.filter.area != .library || !catalog.canStartJob)
                 EditInMenu { catalog.editIn(targets, app: $0, editor: editor) }
                     .disabled(targets.isEmpty || catalog.filter.area != .library || !catalog.canStartJob)
             } else {
                 Button(L10n.tr("Export…")) { editor.prepareExport() }.keyboardShortcut("e", modifiers: [.command, .shift]).disabled(!editor.hasImage || editor.busy)
                 Menu(L10n.tr("Export Using Preset")) { ExportPresetItems(export: { editor.export(preset: $0) }, share: editor.share) }.disabled(!editor.hasImage || editor.busy)
+                Button(L10n.tr("Set Desktop Picture"), action: editor.setDesktopPicture).disabled(!editor.hasImage || editor.busy)
                 EditInMenu { catalog.editInOpenPhoto(app: $0, editor: editor) }.disabled(!editor.hasImage || editor.busy)
             }
             Divider()

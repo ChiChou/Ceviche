@@ -183,7 +183,7 @@ extension CatalogModel {
 
     /// Returns nil when the policy skips a photo whose file already exists.
     static func exportFile(_ asset: CatalogAsset, store: CatalogStore, settings: ExportSettings, profile: RGBProfile? = nil, to folder: URL, existing: ExistingFilePolicy = .rename, suffix: String = "",
-                           name: String? = nil, filters: CreativeFilterStack? = nil, denoise: DenoiseRun? = nil) async throws -> URL? {
+                           name: String? = nil, filters: CreativeFilterStack? = nil, denoise: DenoiseRun? = nil, desktop: CGSize? = nil) async throws -> URL? {
         let current = try await store.asset(asset.id)
         let source = CatalogImporter.sourceURL(for: current, root: store.root)
         let access = source.startAccessingSecurityScopedResource(); defer { if access { source.stopAccessingSecurityScopedResource() } }
@@ -191,6 +191,11 @@ extension CatalogModel {
         let adjustments = try await store.savedAdjustments(of: current) ?? defaults
         // HDR is kept for a photo developed in HDR; any other goes out in SDR.
         var output = settings
+        if let desktop {
+            let size = try GeometryPlan(size: CGSize(width: renderer.info.width, height: renderer.info.height),
+                                        settings: adjustments.geometry, quarterTurns: adjustments.quarterTurns).outputSize
+            output = DesktopPicture.settings(source: size, target: desktop)
+        }
         if output.hdr && !adjustments.hdr.enabled { output.setHDR(false) }
         output.location = ExportGPS(latitude: current.latitude, longitude: current.longitude)
         // An ICC profile chosen for the export (the proof's printer profile) is already in the settings.

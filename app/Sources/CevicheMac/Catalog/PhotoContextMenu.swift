@@ -124,6 +124,9 @@ struct PhotoContextMenu: View {
             }
             Divider()
             Button(single ? L10n.tr("Export…") : L10n.tr("Export \(targets.count) Photos…")) { catalog.requestExport(targets) }
+            if single, let photo = targets.first, !photo.isLatent {
+                Button(L10n.tr("Set Desktop Picture")) { catalog.setDesktopPicture(photo) }.disabled(!catalog.canStartJob)
+            }
             Menu(L10n.tr("Edit In")) { EditInItems { catalog.editIn(targets, app: $0, editor: editor) } }.disabled(!catalog.canStartJob)
             Menu(L10n.tr("XMP")) {
                 Button(single ? L10n.tr("Export Original with XMP…") : L10n.tr("Export \(targets.count) Originals with XMP…")) { catalog.exportOriginals(targets) }
