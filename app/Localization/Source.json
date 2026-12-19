@@ -316,12 +316,16 @@
   {
     "key": "%1$@ already in Trash",
     "source": "\"\\(inTrash.formatted()) already in Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:196"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:261"
   },
   {
     "key": "%1$@ already in the catalog",
-    "source": "\"\\(duplicates.formatted()) already in the catalog\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:195"
+    "source": "\"\\(result.skipped.formatted()) already in the catalog\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:61",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:61",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:260"
+    ]
   },
   {
     "key": "%1$@ already in the folder",
@@ -523,10 +527,11 @@
   },
   {
     "key": "%1$@ failed",
-    "source": "\"\\(failures.count.formatted()) failed\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:202",
+    "source": "\"\\(result.failures.count.formatted()) failed\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:63",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:202",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:63",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:267",
       "Sources/CevicheMac/Export/CatalogExport.swift:113",
       "Sources/CevicheMac/Export/CatalogExport.swift:177",
       "Sources/CevicheMac/Export/EditIn.swift:173"
@@ -535,12 +540,12 @@
   {
     "key": "%1$@ file couldn’t be imported.\n",
     "source": "\"\\(failures.count) file couldn’t be imported.\\n\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:199"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:264"
   },
   {
     "key": "%1$@ files couldn’t be imported.\n",
     "source": "\"\\(failures.count) files couldn’t be imported.\\n\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:199"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:264"
   },
   {
     "key": "%1$@ folders",
@@ -831,6 +836,7 @@
     "context": "Sources/CevicheMac/App/ModelManagerView.swift:160",
     "uses": [
       "Sources/CevicheMac/App/ModelManagerView.swift:160",
+      "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:41",
       "Sources/CevicheMac/Tools/BestFacesView.swift:241",
       "Sources/CevicheMac/Tools/ExposureRampDialog.swift:434",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:702",
@@ -841,9 +847,9 @@
   {
     "key": "%1$@ of %2$@ - %3$@",
     "source": "\"\\(index + 1) of \\(items.count) - \\(name)\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:98",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:163",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:98",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:163",
       "Sources/CevicheMac/Export/CatalogExport.swift:98",
       "Sources/CevicheMac/Export/CatalogExport.swift:137",
       "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:41",
@@ -950,7 +956,7 @@
   {
     "key": "%1$@ originals couldn’t be deleted",
     "source": "\"\\(kept.formatted()) originals couldn’t be deleted\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:197"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:262"
   },
   {
     "key": "%1$@ originals deleted",
@@ -1008,8 +1014,12 @@
   },
   {
     "key": "%1$@ photo imported",
-    "source": "\"\\(imported.formatted()) photo imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:201"
+    "source": "\"\\(count.formatted()) photo imported\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:59",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:59",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:266"
+    ]
   },
   {
     "key": "%1$@ photos",
@@ -1158,8 +1168,12 @@
   },
   {
     "key": "%1$@ photos imported",
-    "source": "\"\\(imported.formatted()) photos imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:201"
+    "source": "\"\\(count.formatted()) photos imported\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:59",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:59",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:266"
+    ]
   },
   {
     "key": "%1$@ photos in %2$@",
@@ -1480,6 +1494,11 @@
       "Sources/CevicheMac/Culling/CullingAssistantView.swift:360",
       "Sources/CevicheMac/Tools/FaceCheckView.swift:489"
     ]
+  },
+  {
+    "key": "%1$@ updated",
+    "source": "\"\\(result.updated.count.formatted()) updated\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:60"
   },
   {
     "key": "%1$@ value",
@@ -1804,7 +1823,7 @@
   {
     "key": "1 original couldn’t be deleted",
     "source": "\"1 original couldn’t be deleted\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:197"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:262"
   },
   {
     "key": "1 pair in %1$@",
@@ -2219,9 +2238,9 @@
   {
     "key": "AI Noise Reduction…",
     "source": "\"AI Noise Reduction…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:367",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:367",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:269",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:77",
       "Sources/CevicheMac/Editor/EditorInspector.swift:299"
@@ -2393,9 +2412,9 @@
   {
     "key": "Add to Album",
     "source": "\"Add to Album\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:262",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:264",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:262",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:264",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:598",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:35",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:44"
@@ -2648,9 +2667,9 @@
   {
     "key": "All Photos",
     "source": "\"All Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:421",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:423",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:421",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:423",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:511",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:31",
@@ -2945,7 +2964,7 @@
   {
     "key": "Apply Look File…",
     "source": "\"Apply Look File…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:307"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:309"
   },
   {
     "key": "Apply XMP settings to the current photo. Missing fields retain current values.",
@@ -2965,6 +2984,11 @@
       "Sources/CevicheMac/Tools/ChartProfileDialog.swift:218",
       "Sources/CevicheMac/Tools/ChartProfileDialog.swift:219"
     ]
+  },
+  {
+    "key": "Apply to All",
+    "source": "\"Apply to All\"",
+    "context": "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:57"
   },
   {
     "key": "Applying camera profile",
@@ -3023,7 +3047,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:50",
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:67",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:424",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:426",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:155",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:36",
@@ -3223,9 +3247,9 @@
   {
     "key": "Back Up Catalog with Originals…",
     "source": "\"Back Up Catalog with Originals…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:126",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:128",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:126",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:128",
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:66",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:167"
     ]
@@ -3233,9 +3257,9 @@
   {
     "key": "Back Up Catalog…",
     "source": "\"Back Up Catalog…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:125",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:127",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:125",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:127",
       "Sources/CevicheMac/Catalog/CatalogOverviewPanel.swift:65",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:166"
     ]
@@ -3840,9 +3864,9 @@
   {
     "key": "Busy, try again in a moment",
     "source": "\"Busy, try again in a moment\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:23",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:88",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:23",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:88",
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:171",
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:399",
       "Sources/CevicheMac/Catalog/CatalogModel+Trash.swift:13",
@@ -4242,9 +4266,9 @@
   {
     "key": "Catalog Info",
     "source": "\"Catalog Info\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:124",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:126",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:124",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:126",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:165"
     ]
   },
@@ -4367,9 +4391,9 @@
   {
     "key": "Chart Profile…",
     "source": "\"Chart Profile…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:371",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:373",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:371",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:373",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:281",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:82"
     ]
@@ -4399,9 +4423,9 @@
   {
     "key": "Check Faces…",
     "source": "\"Check Faces…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:408",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:410",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:408",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:410",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:314",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:96"
     ]
@@ -4425,6 +4449,11 @@
     "key": "Checking for camera movement…",
     "source": "\"Checking for camera movement…\"",
     "context": "Sources/CevicheMac/Tools/TimelapseFilmstrip.swift:62"
+  },
+  {
+    "key": "Checking for duplicates",
+    "source": "\"Checking for duplicates\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:14"
   },
   {
     "key": "Checking for movement",
@@ -4484,7 +4513,11 @@
   {
     "key": "Choose a Ceviche catalog.",
     "source": "\"Choose a Ceviche catalog.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:921"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:12",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:12",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:921"
+    ]
   },
   {
     "key": "Choose a PNG, TIFF, HEIC, WebP, AVIF or JPEG XL image; watermarks need a format with transparency.",
@@ -4500,6 +4533,15 @@
     "key": "Choose a camera card or folder to scan.",
     "source": "\"Choose a camera card or folder to scan.\"",
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:391"
+  },
+  {
+    "key": "Choose a different catalog.",
+    "source": "\"Choose a different catalog.\"",
+    "context": "Sources/CevicheCore/Catalog/CatalogMerge.swift:20",
+    "uses": [
+      "Sources/CevicheCore/Catalog/CatalogMerge.swift:20",
+      "Sources/CevicheCore/Catalog/CatalogMerge.swift:38"
+    ]
   },
   {
     "key": "Choose a different export destination; the original image cannot be overwritten.",
@@ -4573,7 +4615,7 @@
   {
     "key": "Choose an XMP file to apply. The current settings stay in History.",
     "source": "\"Choose an XMP file to apply. The current settings stay in History.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:251"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:316"
   },
   {
     "key": "Choose an export size of 200 megapixels or less.",
@@ -4627,7 +4669,7 @@
   {
     "key": "Choose photos or folders to import.",
     "source": "\"Choose photos or folders to import.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:15"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:80"
   },
   {
     "key": "Choose the %1$@ model: a release .aar, an .mlpackage, an .mlmodel or a compiled .mlmodelc.",
@@ -4760,9 +4802,9 @@
   {
     "key": "Clear Filters",
     "source": "\"Clear Filters\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:178",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:180",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:178",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:180",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:374",
       "Sources/CevicheMac/Catalog/CatalogView.swift:94"
     ]
@@ -4936,9 +4978,9 @@
   {
     "key": "Close Catalog",
     "source": "\"Close Catalog\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:120",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:122",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:120",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:122",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:162",
       "Sources/CevicheMac/Catalog/CatalogView.swift:25",
       "Sources/CevicheMac/Catalog/CatalogView.swift:36"
@@ -4947,16 +4989,16 @@
   {
     "key": "Close Folders",
     "source": "\"Close Folders\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:120",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:122",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:120",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:122",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:162"
     ]
   },
   {
     "key": "Close Window",
     "source": "\"Close Window\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:119"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:121"
   },
   {
     "key": "Close location photos",
@@ -5017,9 +5059,9 @@
   {
     "key": "Collapse Group",
     "source": "\"Collapse Group\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:317",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:317",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:86",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:87",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:198"
@@ -5163,9 +5205,9 @@
   {
     "key": "Compare",
     "source": "\"Compare\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:194",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:196",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:194",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:196",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:403",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:89",
       "Sources/CevicheMac/Editor/CompareView.swift:31",
@@ -5184,9 +5226,9 @@
   {
     "key": "Compare with Original",
     "source": "\"Compare with Original\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:291",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:291",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:293",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:187"
     ]
   },
@@ -5327,9 +5369,9 @@
   {
     "key": "Convert Negative…",
     "source": "\"Convert Negative…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:370",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:370",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:278",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:81"
     ]
@@ -5407,9 +5449,9 @@
   {
     "key": "Copy Changed Edits",
     "source": "\"Copy Changed Edits\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:274",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:276",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:274",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:276",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:63",
       "Sources/CevicheMac/Editor/EditClipboard.swift:240",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:166"
@@ -5423,9 +5465,9 @@
   {
     "key": "Copy Edits",
     "source": "\"Copy Edits\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:272",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:274",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:272",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:274",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:58",
       "Sources/CevicheMac/Editor/EditClipboard.swift:122",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:165"
@@ -5459,9 +5501,9 @@
   {
     "key": "Copy Selected Edits…",
     "source": "\"Copy Selected Edits…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:276",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:278",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:276",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:278",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:64",
       "Sources/CevicheMac/Editor/EditClipboard.swift:241",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:167"
@@ -5521,7 +5563,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:22",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:22",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:343",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:345",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:162"
     ]
   },
@@ -5727,9 +5769,9 @@
   {
     "key": "Couldn’t Export XMP",
     "source": "\"Couldn’t Export XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:303",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:368",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:303",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:368",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:196"
     ]
   },
@@ -5746,14 +5788,19 @@
   {
     "key": "Couldn’t Import",
     "source": "\"Couldn’t Import\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:35"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:31",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:31",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:69",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:100"
+    ]
   },
   {
     "key": "Couldn’t Import XMP",
     "source": "\"Couldn’t Import XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:276",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:341",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:276",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:341",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:171"
     ]
   },
@@ -5988,9 +6035,9 @@
   {
     "key": "Create Live Photo…",
     "source": "\"Create Live Photo…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:403",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:403",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:260",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:122"
     ]
@@ -6003,9 +6050,9 @@
   {
     "key": "Create Timelapse Video…",
     "source": "\"Create Timelapse Video…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:399",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:399",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:401",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:258",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:121"
     ]
@@ -6088,9 +6135,9 @@
   {
     "key": "Creative Filters…",
     "source": "\"Creative Filters…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:366",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:366",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:273",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:76"
     ]
@@ -6219,6 +6266,11 @@
       "Sources/CevicheMac/Editor/EditorViewControls.swift:198",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:264"
     ]
+  },
+  {
+    "key": "Current",
+    "source": "\"Current\"",
+    "context": "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:78"
   },
   {
     "key": "Curve",
@@ -6606,9 +6658,9 @@
   {
     "key": "Deselect All",
     "source": "\"Deselect All\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:172",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:174",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:172",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:174",
       "Sources/CevicheMac/Import/CardImportView.swift:264"
     ]
   },
@@ -7110,9 +7162,9 @@
   {
     "key": "Duplicate",
     "source": "\"Duplicate\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:322",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:322",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:156",
       "Sources/CevicheMac/Editor/MaskPanel.swift:108",
       "Sources/CevicheMac/Tools/IDPhotoTemplates.swift:342"
@@ -7121,9 +7173,9 @@
   {
     "key": "Duplicate %1$@ Photos",
     "source": "\"Duplicate \\(targets.count) Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:322",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:322",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:324",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:156"
     ]
   },
@@ -7440,9 +7492,9 @@
   {
     "key": "Empty Trash…",
     "source": "\"Empty Trash…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:362",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:362",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:272"
     ]
   },
@@ -7678,9 +7730,9 @@
   {
     "key": "Expand Group",
     "source": "\"Expand Group\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:317",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:317",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:319",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:86",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:87",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:198"
@@ -7742,9 +7794,9 @@
   {
     "key": "Export %1$@ Originals with XMP…",
     "source": "\"Export \\(targets.count) Originals with XMP…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:104",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:106",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:104",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:106",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:79",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:132"
     ]
@@ -7752,9 +7804,9 @@
   {
     "key": "Export %1$@ Photos…",
     "source": "\"Export \\(targets.count) Photos…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:102",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:102",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:126"
     ]
   },
@@ -7771,9 +7823,9 @@
   {
     "key": "Export Original with XMP…",
     "source": "\"Export Original with XMP…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:104",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:106",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:104",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:106",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:132"
     ]
   },
@@ -7819,18 +7871,18 @@
   {
     "key": "Export Using Preset",
     "source": "\"Export Using Preset\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:102",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:104",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:102",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:112"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:104",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:114"
     ]
   },
   {
     "key": "Export XMP…",
     "source": "\"Export XMP…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:304",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:306",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:304",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:306",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:137"
     ]
   },
@@ -7893,7 +7945,7 @@
   {
     "key": "Exported ",
     "source": "\"Exported \"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:302"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:367"
   },
   {
     "key": "Exported %1$@",
@@ -7947,10 +7999,10 @@
   {
     "key": "Export…",
     "source": "\"Export…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:102",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:111",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:102",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:113",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:171",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:596",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:126",
@@ -8235,7 +8287,7 @@
   {
     "key": "Fetching %1$@ from %2$@…",
     "source": "\"Fetching \\(name) from \\(locator.storageDescription)…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:125"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:190"
   },
   {
     "key": "Few stars: cloud, haze or dew",
@@ -8356,9 +8408,9 @@
   {
     "key": "Filmstrip Style",
     "source": "\"Filmstrip Style\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:217",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:219",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:217",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:219",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:29",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:149",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:199",
@@ -8404,9 +8456,9 @@
   {
     "key": "Find Flawed Photos…",
     "source": "\"Find Flawed Photos…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:406",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:408",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:406",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:408",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:313",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:95"
     ]
@@ -8419,7 +8471,7 @@
   {
     "key": "Find Photos",
     "source": "\"Find Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:177"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:179"
   },
   {
     "key": "Find blemishes",
@@ -8582,9 +8634,9 @@
   {
     "key": "Flag",
     "source": "\"Flag\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:253",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:255",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:253",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:255",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:264",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:328",
       "Sources/CevicheMac/Catalog/CatalogView.swift:143",
@@ -8707,9 +8759,9 @@
   {
     "key": "Focus Stack…",
     "source": "\"Focus Stack…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:389",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:391",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:389",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:391",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:224",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:106"
     ]
@@ -9081,7 +9133,7 @@
   {
     "key": "Go",
     "source": "\"Go\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:414"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:416"
   },
   {
     "key": "Go back to the suggested decisions",
@@ -9236,9 +9288,9 @@
   {
     "key": "Group %1$@ Photos",
     "source": "\"Group \\(targets.count) Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:311",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:311",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:201"
     ]
   },
@@ -9255,9 +9307,9 @@
   {
     "key": "Group Photos",
     "source": "\"Group Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:311",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:311",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:36",
       "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:86"
     ]
@@ -9541,12 +9593,12 @@
   {
     "key": "Hide Comparison",
     "source": "\"Hide Comparison\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:291"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:293"
   },
   {
     "key": "Hide Culling Bar",
     "source": "\"Hide Culling Bar\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:215"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:217"
   },
   {
     "key": "Hide Details",
@@ -9560,15 +9612,15 @@
   {
     "key": "Hide Filmstrip",
     "source": "\"Hide Filmstrip\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:213"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:215"
   },
   {
     "key": "Hide Inspector",
     "source": "\"Hide Inspector\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:223",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:225",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:223",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:226"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:225",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:228"
     ]
   },
   {
@@ -9579,9 +9631,9 @@
   {
     "key": "Hide Print Proof",
     "source": "\"Hide Print Proof\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:88"
     ]
   },
@@ -9593,7 +9645,7 @@
   {
     "key": "Hide Sidebar",
     "source": "\"Hide Sidebar\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:210"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:212"
   },
   {
     "key": "Hide the photos",
@@ -9796,9 +9848,9 @@
   {
     "key": "ID Photo…",
     "source": "\"ID Photo…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:371",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:369",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:371",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:290",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:78"
     ]
@@ -9831,9 +9883,10 @@
   {
     "key": "Import",
     "source": "\"Import\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:203",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:66",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:203",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:66",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:268",
       "Sources/CevicheMac/Editor/LooksPanel.swift:284",
       "Sources/CevicheMac/Import/CardImportView.swift:248"
     ]
@@ -9877,9 +9930,9 @@
   {
     "key": "Import XMP…",
     "source": "\"Import XMP…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:302",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:304",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:302",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:304",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:136"
     ]
   },
@@ -9897,6 +9950,11 @@
     "key": "Import from Camera…",
     "source": "\"Import from Camera…\"",
     "context": "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:253"
+  },
+  {
+    "key": "Import from Catalog…",
+    "source": "\"Import from Catalog…\"",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:93"
   },
   {
     "key": "Import from Folder…",
@@ -9921,12 +9979,12 @@
   {
     "key": "Import stopped",
     "source": "\"Import stopped\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:198"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:263"
   },
   {
     "key": "Import stopped: the card or folder is gone",
     "source": "\"Import stopped: the card or folder is gone\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:194"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:259"
   },
   {
     "key": "Import the watermark image into the library before saving it.",
@@ -9951,7 +10009,11 @@
   {
     "key": "Imported development",
     "source": "\"Imported development\"",
-    "context": "Sources/CevicheCore/Catalog/CatalogStore.swift:476"
+    "context": "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:169",
+    "uses": [
+      "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:169",
+      "Sources/CevicheCore/Catalog/CatalogStore.swift:476"
+    ]
   },
   {
     "key": "Imported look",
@@ -9966,14 +10028,19 @@
   {
     "key": "Imported metadata",
     "source": "\"Imported metadata\"",
-    "context": "Sources/CevicheCore/Catalog/CatalogStore.swift:475"
+    "context": "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:162",
+    "uses": [
+      "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:162",
+      "Sources/CevicheCore/Catalog/CatalogStore.swift:475"
+    ]
   },
   {
     "key": "Importing photos",
     "source": "\"Importing photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:27",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:23",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:27",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:23",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:92",
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:400",
       "Sources/CevicheMac/Import/CameraImport.swift:178",
       "Sources/CevicheMac/Import/PhotosImport.swift:75",
@@ -10140,6 +10207,11 @@
     "key": "Includes a copy of every original, referenced ones too.",
     "source": "\"Includes a copy of every original, referenced ones too.\"",
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Maintenance.swift:63"
+  },
+  {
+    "key": "Incoming",
+    "source": "\"Incoming\"",
+    "context": "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:78"
   },
   {
     "key": "Incomplete XMP GPS coordinates.",
@@ -10862,9 +10934,9 @@
   {
     "key": "Label",
     "source": "\"Label\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:260",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:262",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:260",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:262",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:272",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:332",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:421",
@@ -10914,9 +10986,9 @@
   {
     "key": "Larger Thumbnails",
     "source": "\"Larger Thumbnails\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:231",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:233",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:231",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:233",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:180"
     ]
   },
@@ -11427,9 +11499,9 @@
   {
     "key": "Locate Original…",
     "source": "\"Locate Original…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:335",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:337",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:335",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:337",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:111",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:177"
     ]
@@ -11814,9 +11886,9 @@
   {
     "key": "Map",
     "source": "\"Map\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:422",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:424",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:422",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:424",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:167",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:202",
@@ -11905,9 +11977,9 @@
   {
     "key": "Match Series…",
     "source": "\"Match Series…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:377",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:379",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:377",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:379",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:264"
     ]
   },
@@ -12135,9 +12207,9 @@
   {
     "key": "Merge Best Faces…",
     "source": "\"Merge Best Faces…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:392",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:394",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:392",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:394",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:231",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:108"
     ]
@@ -12150,9 +12222,9 @@
   {
     "key": "Merge Pixel Shift…",
     "source": "\"Merge Pixel Shift…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:391",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:393",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:391",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:393",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:228",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:85",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:107"
@@ -12186,9 +12258,9 @@
   {
     "key": "Merge to HDR…",
     "source": "\"Merge to HDR…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:381",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:383",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:381",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:383",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:222",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:104"
     ]
@@ -12201,9 +12273,9 @@
   {
     "key": "Merge to Panorama…",
     "source": "\"Merge to Panorama…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:379",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:381",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:379",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:381",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:220",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:103"
     ]
@@ -12594,7 +12666,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:19",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:19",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:342",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:344",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:161"
     ]
   },
@@ -12604,7 +12676,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:26",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:26",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:350",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:352",
       "Sources/CevicheMac/Catalog/CatalogModel+Folders.swift:270",
       "Sources/CevicheMac/Catalog/CatalogUndo.swift:115",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:83",
@@ -12799,9 +12871,9 @@
   {
     "key": "New Album…",
     "source": "\"New Album…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:263",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:265",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:263",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:265",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:603",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:36",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:45"
@@ -12836,7 +12908,7 @@
   {
     "key": "New Snapshot…",
     "source": "\"New Snapshot…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:294"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:296"
   },
   {
     "key": "New Template",
@@ -12900,7 +12972,7 @@
     "context": "Sources/CevicheMac/App/WelcomeView.swift:61",
     "uses": [
       "Sources/CevicheMac/App/WelcomeView.swift:61",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:417"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:419"
     ]
   },
   {
@@ -12916,9 +12988,9 @@
   {
     "key": "Night Sky",
     "source": "\"Night Sky\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:393",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:395",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:393",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:395",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:115"
     ]
   },
@@ -13476,9 +13548,9 @@
   {
     "key": "None",
     "source": "\"None\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:248",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:250",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:248",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:250",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:80",
       "Sources/CevicheMac/Catalog/CatalogLabelViews.swift:89",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:35",
@@ -13550,7 +13622,7 @@
   {
     "key": "Not deleted: already in the catalog",
     "source": "\"Not deleted: already in the catalog\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:141"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:206"
   },
   {
     "key": "Not deleted: couldn’t compare with the catalog’s copy",
@@ -13714,7 +13786,7 @@
   {
     "key": "Nothing to import.",
     "source": "\"Nothing to import.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:129"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:194"
   },
   {
     "key": "Nothing was imported.",
@@ -14048,9 +14120,9 @@
   {
     "key": "Orientation",
     "source": "\"Orientation\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:195",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:197",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:195",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:197",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:277",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:358",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:359",
@@ -14368,9 +14440,9 @@
   {
     "key": "Paste Edits",
     "source": "\"Paste Edits\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:278",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:280",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:278",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:280",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:59",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:169"
     ]
@@ -14388,9 +14460,9 @@
   {
     "key": "Paste Edits to %1$@ Photos",
     "source": "\"Paste Edits to \\(targets.count) Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:278",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:280",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:278",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:280",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:59"
     ]
   },
@@ -14427,9 +14499,9 @@
   {
     "key": "People",
     "source": "\"People\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:423",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:425",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:423",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:425",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogModel.swift:167",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:203",
@@ -14505,11 +14577,11 @@
   {
     "key": "Photo",
     "source": "\"Photo\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:218",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:220",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:218",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:243",
-      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:56",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:220",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:245",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:121",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:30",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:150",
       "Sources/CevicheMac/Editor/EditClipboard.swift:33",
@@ -14538,6 +14610,16 @@
       "Sources/CevicheMac/Tools/FiltersDialog.swift:653",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:773",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:773"
+    ]
+  },
+  {
+    "key": "Photo changed during import.",
+    "source": "\"Photo changed during import.\"",
+    "context": "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:36",
+    "uses": [
+      "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:36",
+      "Sources/CevicheCore/Catalog/CatalogImportConflicts.swift:146",
+      "Sources/CevicheCore/Catalog/CatalogMerge.swift:77"
     ]
   },
   {
@@ -14572,8 +14654,9 @@
   {
     "key": "Photo not found.",
     "source": "\"Photo not found.\"",
-    "context": "Sources/CevicheCore/Catalog/CatalogStore+Developments.swift:138",
+    "context": "Sources/CevicheCore/Catalog/CatalogMerge.swift:73",
     "uses": [
+      "Sources/CevicheCore/Catalog/CatalogMerge.swift:73",
       "Sources/CevicheCore/Catalog/CatalogStore+Developments.swift:138",
       "Sources/CevicheCore/Catalog/CatalogStore+Developments.swift:171",
       "Sources/CevicheCore/Catalog/CatalogStore.swift:428",
@@ -14651,9 +14734,9 @@
   {
     "key": "Pick",
     "source": "\"Pick\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:254",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:256",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:254",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:256",
       "Sources/CevicheMac/Catalog/CatalogStatusBar.swift:188",
       "Sources/CevicheMac/Catalog/CatalogView.swift:290",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:39",
@@ -14721,9 +14804,9 @@
   {
     "key": "Pick from Bursts…",
     "source": "\"Pick from Bursts…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:404",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:406",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:404",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:406",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:312",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:94"
     ]
@@ -15060,6 +15143,11 @@
     "context": "Sources/CevicheMac/Editor/EditorInspector.swift:210"
   },
   {
+    "key": "Preview unavailable",
+    "source": "\"Preview unavailable\"",
+    "context": "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:116"
+  },
+  {
     "key": "Preview: first 4 of 16",
     "source": "\"Preview: first 4 of 16\"",
     "context": "Sources/CevicheMac/Tools/PixelShiftView.swift:110"
@@ -15070,7 +15158,7 @@
     "context": "Sources/CevicheMac/App/WelcomeView.swift:61",
     "uses": [
       "Sources/CevicheMac/App/WelcomeView.swift:61",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:415"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:417"
     ]
   },
   {
@@ -15099,9 +15187,9 @@
   {
     "key": "Print Proof",
     "source": "\"Print Proof\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:372",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:374",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:287",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:88",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:38"
@@ -15143,9 +15231,9 @@
   {
     "key": "Print…",
     "source": "\"Print…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:132",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:134",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:132",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:134",
       "Sources/CevicheMac/Tools/FiltersDialog.swift:49",
       "Sources/CevicheMac/Tools/IDPhotoDialog.swift:34"
     ]
@@ -15419,9 +15507,9 @@
   {
     "key": "Rating",
     "source": "\"Rating\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:246",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:248",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:246",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:248",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:390",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:391",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:324",
@@ -15601,9 +15689,9 @@
   {
     "key": "Recover",
     "source": "\"Recover\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:347",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:349",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:347",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:349",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:164",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:448",
       "Sources/CevicheMac/Catalog/CatalogUndo.swift:115",
@@ -15675,14 +15763,14 @@
   {
     "key": "Redo",
     "source": "\"Redo\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:138",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:140",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:138",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:143",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:148",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:153",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:158",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:167",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:140",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:145",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:150",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:155",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:160",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:169",
       "Sources/CevicheMac/Catalog/CatalogUndo.swift:12",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:338",
       "Sources/CevicheMac/Editor/EditorView.swift:23",
@@ -15823,9 +15911,9 @@
   {
     "key": "Reject",
     "source": "\"Reject\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:254",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:256",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:254",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:256",
       "Sources/CevicheMac/Catalog/CatalogStatusBar.swift:188",
       "Sources/CevicheMac/Catalog/CatalogView.swift:290",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:40",
@@ -15953,9 +16041,9 @@
   {
     "key": "Remove %1$@ Photos from Library…",
     "source": "\"Remove \\(targets.count) Photos from Library…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:358",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:358",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:187"
     ]
   },
@@ -16065,9 +16153,9 @@
   {
     "key": "Remove from Album",
     "source": "\"Remove from Album\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:354",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:356",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:354",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:356",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:43",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:53"
     ]
@@ -16112,7 +16200,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:30",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:30",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:358",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:360",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:165",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:450",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:82",
@@ -16283,6 +16371,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:362",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:362",
+      "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:64",
       "Sources/CevicheCore/IDPhoto/IDPhotoIssues.swift:13"
     ]
   },
@@ -16294,9 +16383,9 @@
   {
     "key": "Replace Original…",
     "source": "\"Replace Original…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:336",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:338",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:336",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:338",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:112",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:178"
     ]
@@ -16346,7 +16435,7 @@
   {
     "key": "Reset Adjustments",
     "source": "\"Reset Adjustments\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:292"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:294"
   },
   {
     "key": "Reset All Edits",
@@ -16402,9 +16491,9 @@
   {
     "key": "Reset Edits on %1$@ Photos…",
     "source": "\"Reset Edits on \\(targets.count) Photos…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:296",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:298",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:296",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:298",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:72"
     ]
   },
@@ -16416,9 +16505,9 @@
   {
     "key": "Reset Edits…",
     "source": "\"Reset Edits…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:296",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:298",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:296",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:298",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:72"
     ]
   },
@@ -16652,19 +16741,19 @@
   {
     "key": "Rotate Left",
     "source": "\"Rotate Left\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:285",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:287",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:285",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:288"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:287",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:290"
     ]
   },
   {
     "key": "Rotate Right",
     "source": "\"Rotate Right\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:286",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:288",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:286",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:289"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:288",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:291"
     ]
   },
   {
@@ -16808,9 +16897,9 @@
   {
     "key": "Save",
     "source": "\"Save\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:98",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:98",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:100",
       "Sources/CevicheMac/Catalog/CatalogModel+Albums.swift:153",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:71",
       "Sources/CevicheMac/Editor/HistoryPanel.swift:80",
@@ -16834,9 +16923,9 @@
   {
     "key": "Save Preset…",
     "source": "\"Save Preset…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:310",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:308",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:310",
       "Sources/CevicheMac/Editor/LooksPanel.swift:134"
     ]
   },
@@ -17018,7 +17107,7 @@
   {
     "key": "Scopes",
     "source": "\"Scopes\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:202"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:204"
   },
   {
     "key": "Screen",
@@ -17066,7 +17155,7 @@
       "Sources/CevicheMac/App/SecondaryWindow.swift:143",
       "Sources/CevicheMac/App/SecondaryWindow.swift:153",
       "Sources/CevicheMac/App/SecondaryWindow.swift:189",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:200"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:202"
     ]
   },
   {
@@ -17246,10 +17335,10 @@
   {
     "key": "Set Desktop Picture",
     "source": "\"Set Desktop Picture\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:106",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:108",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:106",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:113",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:108",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:115",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:128"
     ]
   },
@@ -17521,12 +17610,12 @@
   {
     "key": "Show Catalog in Finder",
     "source": "\"Show Catalog in Finder\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:128"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:130"
   },
   {
     "key": "Show Culling Bar",
     "source": "\"Show Culling Bar\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:215"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:217"
   },
   {
     "key": "Show Details",
@@ -17540,7 +17629,7 @@
   {
     "key": "Show Filmstrip",
     "source": "\"Show Filmstrip\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:213"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:215"
   },
   {
     "key": "Show Grid",
@@ -17550,10 +17639,10 @@
   {
     "key": "Show Inspector",
     "source": "\"Show Inspector\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:223",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:225",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:223",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:226"
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:225",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:228"
     ]
   },
   {
@@ -17578,9 +17667,9 @@
   {
     "key": "Show Nearby Photos",
     "source": "\"Show Nearby Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:327",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:329",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:327",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:329",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:171"
     ]
   },
@@ -17622,23 +17711,23 @@
   {
     "key": "Show Photos from Same Day",
     "source": "\"Show Photos from Same Day\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:329",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:331",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:329",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:331",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:172"
     ]
   },
   {
     "key": "Show Sidebar",
     "source": "\"Show Sidebar\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:210"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:212"
   },
   {
     "key": "Show Similar Photos",
     "source": "\"Show Similar Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:325",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:327",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:325",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:327",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:170"
     ]
   },
@@ -17679,7 +17768,7 @@
     "uses": [
       "Sources/CevicheMac/App/ModelManagerView.swift:50",
       "Sources/CevicheMac/App/WelcomeView.swift:155",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:333",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:335",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:102",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:102",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:462",
@@ -17887,6 +17976,11 @@
     ]
   },
   {
+    "key": "Skip",
+    "source": "\"Skip\"",
+    "context": "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:61"
+  },
+  {
     "key": "Skip All",
     "source": "\"Skip All\"",
     "context": "Sources/CevicheMac/Culling/CullingAssistantView.swift:324"
@@ -17970,9 +18064,9 @@
   {
     "key": "Smaller Thumbnails",
     "source": "\"Smaller Thumbnails\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:233",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:235",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:233",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:235",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:181"
     ]
   },
@@ -18098,7 +18192,11 @@
   {
     "key": "Some Files Weren’t Imported",
     "source": "\"Some Files Weren’t Imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:199"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:62",
+    "uses": [
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:62",
+      "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:264"
+    ]
   },
   {
     "key": "Some Negatives Weren’t Converted",
@@ -18173,9 +18271,9 @@
   {
     "key": "Sort By",
     "source": "\"Sort By\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:209",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:211",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:209",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:211",
       "Sources/CevicheMac/Catalog/CatalogView.swift:342"
     ]
   },
@@ -18254,9 +18352,9 @@
   {
     "key": "Square",
     "source": "\"Square\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:219",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:221",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:219",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:221",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:31",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:151",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:201",
@@ -18282,9 +18380,9 @@
   {
     "key": "Stack",
     "source": "\"Stack\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:383",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:385",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:383",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:385",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:110",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:222",
       "Sources/CevicheCore/Stack/PhotoStackTypes.swift:109"
@@ -18385,7 +18483,8 @@
     "uses": [
       "Sources/CevicheMac/Catalog/ActivityCenter.swift:244",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:522",
-      "Sources/CevicheMac/Catalog/CatalogSidebar.swift:522"
+      "Sources/CevicheMac/Catalog/CatalogSidebar.swift:522",
+      "Sources/CevicheMac/Catalog/DuplicatePhotoSheet.swift:62"
     ]
   },
   {
@@ -18406,12 +18505,12 @@
   {
     "key": "Stop Export",
     "source": "\"Stop Export\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:95"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:97"
   },
   {
     "key": "Stop Import",
     "source": "\"Stop Import\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:94"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:96"
   },
   {
     "key": "Stop adjusting on the photo (Esc)",
@@ -18497,7 +18596,7 @@
   {
     "key": "Strip Unsupported XMP Settings",
     "source": "\"Strip Unsupported XMP Settings\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:298"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:300"
   },
   {
     "key": "Strokes Only",
@@ -18595,7 +18694,7 @@
   {
     "key": "Swap Sides",
     "source": "\"Swap Sides\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:196"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:198"
   },
   {
     "key": "Swap crop orientation",
@@ -18645,7 +18744,7 @@
   {
     "key": "Sync Edits…",
     "source": "\"Sync Edits…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:280"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:282"
   },
   {
     "key": "Sync Now",
@@ -18660,7 +18759,7 @@
   {
     "key": "Sync with iCloud Now",
     "source": "\"Sync with iCloud Now\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:127"
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:129"
   },
   {
     "key": "Syncing edits",
@@ -19746,7 +19845,8 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:922",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel.swift:922",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:939"
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:939",
+      "Sources/CevicheCore/Catalog/CatalogMerge.swift:17"
     ]
   },
   {
@@ -19865,9 +19965,9 @@
   {
     "key": "Tidy RAW + JPEG Pairs…",
     "source": "\"Tidy RAW + JPEG Pairs…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:410",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:412",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:410",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:412",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:318",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:97"
     ]
@@ -19924,9 +20024,9 @@
   {
     "key": "Timelapse Deflicker…",
     "source": "\"Timelapse Deflicker…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:375",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:377",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:375",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:377",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:262",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:69"
     ]
@@ -20127,9 +20227,9 @@
   {
     "key": "Tools",
     "source": "\"Tools\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:365",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:367",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:365",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:367",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:237"
     ]
   },
@@ -20225,9 +20325,9 @@
   {
     "key": "Trash",
     "source": "\"Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:425",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:427",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:425",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:427",
       "Sources/CevicheMac/Catalog/CatalogDeletionConfirmation.swift:95",
       "Sources/CevicheMac/Catalog/CatalogModel+Viewing.swift:205",
       "Sources/CevicheMac/Catalog/CatalogSidebar.swift:213"
@@ -20345,7 +20445,7 @@
     "context": "Sources/CevicheMac/Catalog/ArchiveViews.swift:16",
     "uses": [
       "Sources/CevicheMac/Catalog/ArchiveViews.swift:16",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:341",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:343",
       "Sources/CevicheMac/Catalog/CatalogModel+Archive.swift:33",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:160"
     ]
@@ -20377,14 +20477,14 @@
   {
     "key": "Undo",
     "source": "\"Undo\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:137",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:139",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:137",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:142",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:147",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:152",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:157",
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:166",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:139",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:144",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:149",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:154",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:159",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:168",
       "Sources/CevicheMac/Catalog/CatalogUndo.swift:11",
       "Sources/CevicheMac/Catalog/CatalogWorkspace.swift:337",
       "Sources/CevicheMac/Editor/EditorView.swift:22",
@@ -20480,9 +20580,9 @@
   {
     "key": "Unflagged",
     "source": "\"Unflagged\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:254",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:256",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:254",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:256",
       "Sources/CevicheMac/Catalog/CatalogSearchBar.swift:263",
       "Sources/CevicheMac/Catalog/CatalogView.swift:141",
       "Sources/CevicheMac/Catalog/InspectorControls.swift:21",
@@ -20494,9 +20594,9 @@
   {
     "key": "Ungroup",
     "source": "\"Ungroup\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:315",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:315",
       "Sources/CevicheMac/Catalog/PeopleView.swift:83",
       "Sources/CevicheMac/Catalog/PeopleView.swift:162",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:204",
@@ -21202,9 +21302,9 @@
   {
     "key": "Wide-Angle Faces…",
     "source": "\"Wide-Angle Faces…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:370",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:368",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:370",
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:271",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:80",
       "Sources/CevicheMac/Editor/EditorInspector.swift:314"
@@ -21375,7 +21475,7 @@
   {
     "key": "XMP settings imported",
     "source": "\"XMP settings imported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:274"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:339"
   },
   {
     "key": "XMP settings imported.",
@@ -21467,9 +21567,9 @@
   {
     "key": "Zones",
     "source": "\"Zones\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:204",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:206",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:204",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:206",
       "Sources/CevicheMac/Editor/ScopeViews.swift:84",
       "Sources/CevicheMac/Editor/ZoneStrip.swift:34"
     ]
@@ -21496,9 +21596,9 @@
   {
     "key": "Zoom In",
     "source": "\"Zoom In\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:236",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:238",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:236",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:238",
       "Sources/CevicheMac/Components/ZoomCanvas.swift:183",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:191"
     ]
@@ -21506,9 +21606,9 @@
   {
     "key": "Zoom Out",
     "source": "\"Zoom Out\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:237",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:239",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:237",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:239",
       "Sources/CevicheMac/Components/ZoomCanvas.swift:177",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:192"
     ]
@@ -21526,9 +21626,9 @@
   {
     "key": "Zoom to Fit",
     "source": "\"Zoom to Fit\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:238",
+    "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:240",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogCommands.swift:238",
+      "Sources/CevicheMac/Catalog/CatalogCommands.swift:240",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:190"
     ]
   },

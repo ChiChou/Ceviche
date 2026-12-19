@@ -3508,3 +3508,13 @@
 "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "%1$@ px antes del recorte. En macOS, los DNG con algún lado de más de %2$@ px pueden abrirse en blanco. El DNG se reduce tras el recorte si hace falta. El TIFF omite los ajustes de origen.";
 "Merge to DNG (downscaled)" = "Combinar en DNG (tamaño reducido)";
 "Set Desktop Picture" = "Establecer como fondo de escritorio";
+"Choose a different catalog." = "Elige otro catálogo.";
+"Import from Catalog…" = "Importar desde un catálogo…";
+"%1$@ updated" = "%1$@ actualizadas";
+"Checking for duplicates" = "Buscando duplicados";
+"Photo changed during import." = "La foto cambió durante la importación.";
+"Current" = "Actual";
+"Incoming" = "Entrante";
+"Preview unavailable" = "Vista previa no disponible";
+"Skip" = "Omitir";
+"Apply to All" = "Aplicar a todo";

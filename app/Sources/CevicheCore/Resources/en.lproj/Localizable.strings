@@ -244,6 +244,7 @@
 "%1$@ to fix" = "%1$@ to fix";
 "%1$@ to pick" = "%1$@ to pick";
 "%1$@ to reject" = "%1$@ to reject";
+"%1$@ updated" = "%1$@ updated";
 "%1$@ value" = "%1$@ value";
 "%1$@ was limited to Ceviche's %2$@…%3$@ range." = "%1$@ was limited to Ceviche's %2$@…%3$@ range.";
 "%1$@ wasn’t taken with Pixel Shift Resolution." = "%1$@ wasn’t taken with Pixel Shift Resolution.";
@@ -478,6 +479,7 @@
 "Apply XMP settings to the current photo. Missing fields retain current values." = "Apply XMP settings to the current photo. Missing fields retain current values.";
 "Apply geometry" = "Apply geometry";
 "Apply to" = "Apply to";
+"Apply to All" = "Apply to All";
 "Applying camera profile" = "Applying camera profile";
 "Applying edits" = "Applying edits";
 "Approximate, from a photo taken around the same time" = "Approximate, from a photo taken around the same time";
@@ -693,6 +695,7 @@
 "Check the spelling or try a new search." = "Check the spelling or try a new search.";
 "Checking %1$@…" = "Checking %1$@…";
 "Checking for camera movement…" = "Checking for camera movement…";
+"Checking for duplicates" = "Checking for duplicates";
 "Checking for movement" = "Checking for movement";
 "Checking the profile" = "Checking the profile";
 "Chin" = "Chin";
@@ -707,6 +710,7 @@
 "Choose a PNG, TIFF, HEIC, WebP, AVIF or JPEG XL image; watermarks need a format with transparency." = "Choose a PNG, TIFF, HEIC, WebP, AVIF or JPEG XL image; watermarks need a format with transparency.";
 "Choose a bitrate from %1$@ to %2$@ Mbps." = "Choose a bitrate from %1$@ to %2$@ Mbps.";
 "Choose a camera card or folder to scan." = "Choose a camera card or folder to scan.";
+"Choose a different catalog." = "Choose a different catalog.";
 "Choose a different export destination; the original image cannot be overwritten." = "Choose a different export destination; the original image cannot be overwritten.";
 "Choose a folder for %1$@ exported photo." = "Choose a folder for %1$@ exported photo.";
 "Choose a folder for %1$@ exported photos." = "Choose a folder for %1$@ exported photos.";
@@ -966,6 +970,7 @@
 "Culling" = "Culling";
 "Culling Assistant" = "Culling Assistant";
 "Culling Bar" = "Culling Bar";
+"Current" = "Current";
 "Curve" = "Curve";
 "Curve points must be ordered, separated, and inside the graph." = "Curve points must be ordered, separated, and inside the graph.";
 "Curve saturation" = "Curve saturation";
@@ -1533,6 +1538,7 @@
 "Import batch - " = "Import batch - ";
 "Import from Camera, Photos, or Folder" = "Import from Camera, Photos, or Folder";
 "Import from Camera…" = "Import from Camera…";
+"Import from Catalog…" = "Import from Catalog…";
 "Import from Folder…" = "Import from Folder…";
 "Import from Photos…" = "Import from Photos…";
 "Import or remove an RGB ICC profile" = "Import or remove an RGB ICC profile";
@@ -1576,6 +1582,7 @@
 "Include this photo in the stack" = "Include this photo in the stack";
 "Included" = "Included";
 "Includes a copy of every original, referenced ones too." = "Includes a copy of every original, referenced ones too.";
+"Incoming" = "Incoming";
 "Incomplete XMP GPS coordinates." = "Incomplete XMP GPS coordinates.";
 "Incomplete XMP crop rectangle." = "Incomplete XMP crop rectangle.";
 "Incomplete gradient mask." = "Incomplete gradient mask.";
@@ -2284,6 +2291,7 @@
 "Photo (9:16)" = "Photo (9:16)";
 "Photo Corners" = "Photo Corners";
 "Photo Date" = "Photo Date";
+"Photo changed during import." = "Photo changed during import.";
 "Photo couldn’t be aligned" = "Photo couldn’t be aligned";
 "Photo is in Trash." = "Photo is in Trash.";
 "Photo is no longer in this catalog." = "Photo is no longer in this catalog.";
@@ -2364,6 +2372,7 @@
 "Preview SDR" = "Preview SDR";
 "Preview size must be 64–4096 pixels." = "Preview size must be 64–4096 pixels.";
 "Preview the SDR rendition that SDR exports, thumbnails and SDR viewers show." = "Preview the SDR rendition that SDR exports, thumbnails and SDR viewers show.";
+"Preview unavailable" = "Preview unavailable";
 "Preview: first 4 of 16" = "Preview: first 4 of 16";
 "Previous Photo" = "Previous Photo";
 "Previous frame" = "Previous frame";
@@ -2793,6 +2802,7 @@
 "Size must be above zero" = "Size must be above zero";
 "Size, head height and rules of this document" = "Size, head height and rules of this document";
 "Skin" = "Skin";
+"Skip" = "Skip";
 "Skip All" = "Skip All";
 "Skip the photo" = "Skip the photo";
 "Sky" = "Sky";

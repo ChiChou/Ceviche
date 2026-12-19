@@ -122,7 +122,7 @@ extension CatalogStore {
         return name
     }
 
-    private static func addToAlbum(_ id: String, assetIDs: [String], db: Database) throws {
+    static func addToAlbum(_ id: String, assetIDs: [String], db: Database) throws {
         guard try CatalogAlbum.fetchOne(db, key: id) != nil else { throw EditorError.invalidDocument(L10n.tr("Album no longer exists.")) }
         var position = (try Int.fetchOne(db, sql: "SELECT MAX(position) FROM albumAsset WHERE albumID = ?", arguments: [id]) ?? -1) + 1
         let now = Date()

@@ -3508,3 +3508,13 @@
 "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "%1$@ px prima del ritaglio. Su macOS i DNG con un lato superiore a %2$@ px possono apparire vuoti. Il DNG viene ridotto dopo il ritaglio se necessario. Il TIFF esclude le modifiche della foto di origine.";
 "Merge to DNG (downscaled)" = "Unisci in DNG (dimensioni ridotte)";
 "Set Desktop Picture" = "Imposta immagine scrivania";
+"Choose a different catalog." = "Scegli un altro catalogo.";
+"Import from Catalog…" = "Importa da catalogo…";
+"%1$@ updated" = "%1$@ aggiornate";
+"Checking for duplicates" = "Ricerca duplicati";
+"Photo changed during import." = "La foto è cambiata durante l’importazione.";
+"Current" = "Attuale";
+"Incoming" = "In arrivo";
+"Preview unavailable" = "Anteprima non disponibile";
+"Skip" = "Ignora";
+"Apply to All" = "Applica a tutti";

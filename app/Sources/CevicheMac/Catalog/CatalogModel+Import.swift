@@ -6,6 +6,71 @@ import CevicheCore
 
 /// Importing photos and XMP sidecars into the open catalog.
 extension CatalogModel {
+    func chooseCatalogImport(editor: EditorModel) {
+        Task { [weak self] in
+            guard let self, let store, let url = await FileChooser.openOne(FileOpenRequest(types: [.cevicheCatalog], folders: true,
+                message: L10n.tr("Choose a Ceviche catalog."))), self.store === store, canImport, !isFolderIndex, !isReadOnly else { return }
+            let access = url.startAccessingSecurityScopedResource()
+            let scan = activity.start(.catalog, title: L10n.tr("Checking for duplicates")) { [weak self] scan in
+                defer { if access { url.stopAccessingSecurityScopedResource() } }
+                guard let self else { return }
+                do {
+                    let plan = try await store.prepareCatalogImport(from: url)
+                    activity.end(scan, keep: false)
+                    guard !Task.isCancelled, self.store === store, canImport,
+                          let choices = await DuplicatePhotoSheet.resolve(plan, store: store),
+                          self.store === store, canImport else { return }
+                    let job = activity.start(.importing, title: L10n.tr("Importing photos")) { [weak self] job in
+                        guard let self else { return }
+                        await runCatalogImport(plan, choices: choices, store: store, editor: editor, job: job)
+                    }
+                    await activity.wait(job)
+                } catch is CancellationError {
+                    activity.end(scan, keep: false)
+                } catch {
+                    failure = Failure(L10n.tr("Couldn’t Import"), error)
+                    activity.finish(scan, outcome: .failed(error.localizedDescription))
+                }
+            }
+            await activity.wait(scan)
+        }
+    }
+
+    private func runCatalogImport(_ plan: CatalogImportPlan, choices: [String: CatalogDuplicateChoice],
+                                  store: CatalogStore, editor: EditorModel, job: UUID) async {
+        do {
+            let result = try await store.importCatalog(plan, choices: choices) { [weak activity] done, total, name in
+                Task { @MainActor in activity?.update(job, completed: done, total: total, detail: name) }
+            }
+            let count = result.imported.count
+            if count > 0 {
+                await showImportBatch(result.batchID, importedAt: result.date, store: store)
+                indexer.workAvailable()
+                placeNamer.workAvailable()
+            }
+            if let id = editor.catalogAssetID, editor.usesCatalog(store), result.updated.contains(id),
+               !editor.dirty, !editor.busy, let asset = try? await store.asset(id) {
+                await editor.open(CatalogImporter.sourceURL(for: asset, root: store.root), catalog: store, asset: asset)
+            }
+            if count > 0 || !result.updated.isEmpty || result.skipped > 0 {
+                await refresh()
+                syncSoon()
+            }
+            var summary = count == 1 ? L10n.tr("\(count.formatted()) photo imported") : L10n.tr("\(count.formatted()) photos imported")
+            if !result.updated.isEmpty { summary += " - " + L10n.tr("\(result.updated.count.formatted()) updated") }
+            if result.skipped > 0 { summary += " - " + L10n.tr("\(result.skipped.formatted()) already in the catalog") }
+            let failed = result.failures.isEmpty ? nil : Failure(L10n.tr("Some Files Weren’t Imported"),
+                summary: L10n.tr("\(result.failures.count.formatted()) failed"), items: result.failures)
+            if let failed { failure = failed }
+            notice = summary
+            activity.finish(job, title: L10n.tr("Import"), outcome: Task.isCancelled ? .stopped :
+                count == 0 && result.updated.isEmpty && failed != nil ? .failed(summary) : .done(summary), result: result.imported.last.map { .photo($0) }, failure: failed)
+        } catch {
+            failure = Failure(L10n.tr("Couldn’t Import"), error)
+            activity.finish(job, outcome: .failed(error.localizedDescription))
+        }
+    }
+
     /// The quick way in: a file panel for photos on this Mac. Reference or copy is chosen in the panel.
     /// The folder imports are copied into: the one shown, while browsing folders. Its photos stay plain files there,
     /// so there is nothing to choose between copying and referencing.

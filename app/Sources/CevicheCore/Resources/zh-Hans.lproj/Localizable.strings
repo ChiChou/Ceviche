@@ -3508,3 +3508,13 @@
 "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "裁剪前为 %1$@ 像素。在 macOS 上，任一边超过 %2$@ 像素的 DNG 可能显示为空白。裁剪后，DNG 会按需缩小。TIFF 不保留源照片的调整。";
 "Merge to DNG (downscaled)" = "合并为 DNG（缩小尺寸）";
 "Set Desktop Picture" = "设为桌面图片";
+"Choose a different catalog." = "请选择其他目录。";
+"Import from Catalog…" = "从目录导入…";
+"%1$@ updated" = "已更新 %1$@ 张";
+"Checking for duplicates" = "正在检查重复照片";
+"Photo changed during import." = "导入期间照片已更改。";
+"Current" = "当前版本";
+"Incoming" = "导入版本";
+"Preview unavailable" = "预览不可用";
+"Skip" = "跳过";
+"Apply to All" = "全部应用";

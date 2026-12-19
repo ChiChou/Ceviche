@@ -10,6 +10,8 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
   the originals. Edits are nondestructive and never touch the original file. Open, close and back up catalogs from
   the File menu; a backup can include the originals. A catalog last opened by a newer version, or whose database
   fails to open or upgrade, can still be opened read-only to browse and export from, with nothing in it changed.
+- **File › Import from Catalog…** brings active photos, edit history, snapshots, metadata, groups and albums into the open catalog. Managed originals are copied and references stay in place.
+- **Duplicate photos.** Compare thumbnails side by side and choose Skip to keep the current edits and metadata or Replace to use the incoming ones. Apply to All repeats the choice for remaining duplicates, and Stop abandons the import.
 - **Welcome screen.** Shown when no catalog is open: one column with import, new and open catalog actions, Browse Folders, recent catalogs and Models, beside a credited photo or looping clip in wide windows, with arrows to step through the others. Return opens the most
   recent one.
 - **iCloud catalogs.** Available in builds configured for iCloud. Ratings, metadata, edits, albums, trash and snapshots sync between Macs. Originals are not

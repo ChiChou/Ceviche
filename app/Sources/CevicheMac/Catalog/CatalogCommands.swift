@@ -90,6 +90,8 @@ struct CatalogCommands: Commands {
             Divider()
             Button(L10n.tr("Import Photos…"), action: catalog.chooseImport).keyboardShortcut("i", modifiers: [.command, .shift])
                 .disabled(catalog.store == nil || !catalog.canStartJob)
+            Button(L10n.tr("Import from Catalog…")) { catalog.chooseCatalogImport(editor: editor) }
+                .disabled(catalog.store == nil || !catalog.canImport || catalog.isFolderIndex || catalog.isReadOnly)
             CardImportItems(catalog: catalog).disabled(catalog.store == nil || !catalog.canStartJob)
             if catalog.importing { Button(L10n.tr("Stop Import"), action: catalog.cancelImport).keyboardShortcut(".", modifiers: .command) }
             if catalog.activity.contains(.exporting) { Button(L10n.tr("Stop Export")) { catalog.activity.cancelAll(.exporting) } }
