@@ -3,7 +3,7 @@ import CevicheCore
 
 /// The browsing sequence under the photo in Detail and Compare. Click opens a photo; in Compare,
 /// ⌘-click makes it the second photo of a two-photo comparison. Photo shows one row of the wall: photos edge to edge
-/// at their finished shape, with the name, file type and review flag in the corners. Square shows framed cells with the name, file type and rating.
+/// up to 2.4:1, with the name, file type and review flag in the corners. Square shows framed cells with the name, file type and rating.
 struct PhotoFilmstrip: View {
     @ObservedObject var catalog: CatalogModel
     /// Not observed: a slider changes the editor many times a second. The strip follows `chrome`.
@@ -52,7 +52,7 @@ struct PhotoFilmstrip: View {
                     .frame(width: max(squareSide + 2 * FilmstripSquareCell.inset, 104), height: rowHeight)
             } else {
                 FilmstripThumbnail(asset: asset, previews: catalog.previews, live: live)
-                    .frame(width: rowHeight * aspect, height: rowHeight)
+                    .frame(width: rowHeight * min(aspect, 2.4), height: rowHeight)
                     .background(Theme.ink.opacity(0.04))
                     .clipped()
                     // Dim the thumbnail alone. The flag and focus ring stay legible on every reject.

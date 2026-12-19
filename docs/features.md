@@ -37,7 +37,7 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
   reopened from the import's entry in the activity center until the app quits.
 - **Camera import.** Select All, Deselect All and Select New also apply to photos that appear as the camera loads.
   Starting the import returns you to the library. Click the activity ring to see progress or stop the transfer.
-- **Develop filmstrip.** Press X to reject the selected photos. Both filmstrip styles show pick and reject flags, including on the open photo.
+- **Develop filmstrip.** Press X to reject the selected photos. Both styles show pick and reject flags, and Photo style center-crops thumbnails wider than 2.4:1.
 - **Organizing.** Ratings, pick and reject flags, color labels, albums and groups. Moving a folded group to the Trash moves all its photos; a photo moved to the Trash leaves its group, and Undo puts it back in. Recently Added lists the last
   imports by day. Search covers text, tags, places and EXIF; the empty search field lists the most used keywords
   and automatic tags, or all of them, to add to the search with a click. The map shows geotagged photos. **Set Location…** in the Info panel's
