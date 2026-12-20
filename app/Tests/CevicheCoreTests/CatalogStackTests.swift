@@ -73,7 +73,9 @@ final class CatalogStackTests: XCTestCase {
         let state = try await store.syncStates([ids[2]])[0]; XCTAssertEqual(state.stackID, ids[0])
 
         // Undo puts the groups back as they were.
-        let grouped = try await store.stackState([ids[2]])
+        let largeSelection = (0..<40_000).map { "absent-\($0)" } + [ids[2], ids[0]]
+        let grouped = try await store.stackState(largeSelection)
+        XCTAssertEqual(grouped.count, 4)
         try await store.unstack([ids[2]])
         result = try await shown(); XCTAssertEqual(result, ids)
         try await store.restoreStacks(grouped)

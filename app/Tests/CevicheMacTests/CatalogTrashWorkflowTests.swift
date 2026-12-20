@@ -1,10 +1,91 @@
 import XCTest
+import Combine
 import AppKit
 import SwiftUI
 import CevicheCore
 @testable import CevicheMac
 
 final class CatalogTrashWorkflowTests: XCTestCase {
+    @MainActor func testLargeSelectionLimitsScansButAllowsCatalogCommands() async throws {
+        let (directory, original) = try EditorFixtures.photo()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let suite = UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = CatalogModel(preferences: defaults)
+        defer { model.stopIndexing() }
+        await model.openCatalog(directory.appendingPathComponent("Catalog"))
+        let store = try XCTUnwrap(model.store)
+        let prepared = try CatalogImporter.prepare(original)
+        let photo = try await store.insert(prepared.0, thumbnail: nil)
+        try await store.updateQuickMetadata(assetIDs: [photo.id], review: .rejected)
+        await model.refresh()
+        await model.requestTrashRejected([])
+        XCTAssertEqual(model.pendingTrash?.map(\.id), [photo.id])
+        model.pendingTrash = nil
+        model.filter.review = .accepted
+        await model.requestTrashRejected([])
+        XCTAssertNil(model.pendingTrash)
+        model.filter.review = nil
+        model.notice = nil
+
+        var selection = (0...CatalogModel.cullingLimit).map { index in
+            var asset = photo
+            asset.id = "photo-\(index)"
+            asset.sourcePath = "/photos/\(index).jpg"
+            return asset
+        }
+        selection[0].review = .rejected
+        await model.requestTrashRejected(selection)
+        XCTAssertEqual(model.pendingTrash?.map(\.id), ["photo-0"])
+        model.pendingTrash = nil
+        await model.groupRawJPEGPairs(selection)
+        XCTAssertNotNil(model.notice)
+        model.notice = nil
+        await model.ungroupRawJPEGPairs(selection)
+        XCTAssertNotNil(model.notice)
+        XCTAssertNil(model.failure)
+        await model.requestProblemPhotos(selection)
+        XCTAssertNotNil(model.failure)
+        XCTAssertNil(model.problemPhotos)
+    }
+
+    @MainActor func testMissingPhotoScanCanStopAndRetryAboveAnalysisLimit() async throws {
+        let (directory, original) = try EditorFixtures.photo()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let suite = UUID().uuidString
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = CatalogModel(preferences: defaults)
+        defer { model.stopIndexing() }
+        await model.openCatalog(directory.appendingPathComponent("Catalog"))
+        let store = try XCTUnwrap(model.store)
+        let prepared = try CatalogImporter.prepare(original)
+        let photo = try await store.insert(prepared.0, thumbnail: nil)
+        var selection = (0...CatalogModel.cullingLimit).map { index in
+            var asset = photo
+            asset.id = "photo-\(index)"
+            return asset
+        }
+        selection[0].bookmark = nil
+        selection[0].sourcePath = directory.appendingPathComponent("gone.jpg").path
+        selection[0].origin = AssetLocator.file(path: selection[0].sourcePath).string
+        let observer = model.activity.$running.sink { rows in
+            if let scan = rows.first(where: { $0.id == model.missingPhotoScan }), scan.completed > 0 {
+                XCTAssertEqual(scan.total, selection.count)
+                model.activity.cancel(scan.id)
+            }
+        }
+        await model.requestTrashMissing(selection)
+        observer.cancel()
+        XCTAssertNil(model.pendingTrash)
+        XCTAssertEqual(model.activity.recent.first?.outcome, .stopped)
+        await model.requestTrashMissing(selection)
+        XCTAssertEqual(model.activity.recent.first?.completed, selection.count)
+        XCTAssertEqual(model.pendingTrash?.map(\.id), ["photo-0"])
+        XCTAssertNil(model.failure)
+    }
+
     @MainActor func testDeletingInDevelopKeepsViewAndAdvancesThenStaysEmpty() async throws {
         let (directory, original) = try EditorFixtures.photo()
         defer { try? FileManager.default.removeItem(at: directory) }

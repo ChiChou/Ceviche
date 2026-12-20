@@ -49,32 +49,33 @@ extension CatalogModel {
     }
     /// Opens Pick from Bursts on the shots `cullingScope` gives.
     func requestCullingAssistant(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets) else { return }
+        guard let request = await cullingScope(targets, for: .analysis) else { return }
         cullingAssistant = request.shots()
     }
     /// Opens Find Flawed Photos on the shots `cullingScope` gives.
     func requestProblemPhotos(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets) else { return }
+        guard let request = await cullingScope(targets, for: .analysis) else { return }
         problemPhotos = request.shots()
     }
     /// Opens Check Faces on the shots `cullingScope` gives.
     func requestFaceCheck(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets) else { return }
+        guard let request = await cullingScope(targets, for: .analysis) else { return }
         faceCheck = request.shots()
     }
     /// Opens Tidy RAW + JPEG Pairs on the photos `cullingScope` gives, or says there are no pairs among them.
     func requestTidyPairs(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets) else { return }
+        guard let request = await cullingScope(targets, for: .analysis) else { return }
         guard !RawJPEGPairs.pairs(request.assets).isEmpty else { notice = L10n.tr("No RAW + JPEG pairs in \(request.title)"); return }
         tidyPairs = request
     }
     /// Puts each RAW + JPEG pair among `cullingScope`'s photos in a group of its own under the RAW, so the library shows
     /// one tile per shot, in one undoable step. Flags and files stay as they are.
     func groupRawJPEGPairs(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets), let store else { return }
-        let pairs = RawJPEGPairs.pairs(request.assets).filter { $0.raw.stackID == nil || $0.raw.stackID != $0.processed.stackID }
+        guard let request = await cullingScope(targets, for: .maintenance), let store else { return }
+        let matches = RawJPEGPairs.pairs(request.assets)
+        let pairs = matches.filter { $0.raw.stackID == nil || $0.raw.stackID != $0.processed.stackID }
         guard !pairs.isEmpty else {
-            notice = RawJPEGPairs.pairs(request.assets).isEmpty ? L10n.tr("No RAW + JPEG pairs in \(request.title)")
+            notice = matches.isEmpty ? L10n.tr("No RAW + JPEG pairs in \(request.title)")
                 : L10n.tr("Every RAW + JPEG pair in \(request.title) is already grouped")
             return
         }
@@ -92,7 +93,7 @@ extension CatalogModel {
     /// Takes apart the groups among `cullingScope`'s photos that hold just a RAW + JPEG pair, so both files show on
     /// their own, in one undoable step. A pair inside a larger group the person made stays in it.
     func ungroupRawJPEGPairs(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets), let store else { return }
+        guard let request = await cullingScope(targets, for: .maintenance), let store else { return }
         do {
             let sizes = try await store.stackSizes()
             let pairs = RawJPEGPairs.pairs(request.assets).filter {
@@ -110,35 +111,58 @@ extension CatalogModel {
         } catch { self.error = error.localizedDescription }
         await refresh()
     }
-    /// Asks before moving the rejected photos among `cullingScope`'s to the Trash, both files of a RAW + JPEG shot
-    /// included; nothing leaves the disk.
+    /// Rejection is already recorded, so fetch only rejects and skip the culling limit.
     func requestTrashRejected(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets) else { return }
-        let rejected = request.assets.filter { $0.review == .rejected }
-        guard !rejected.isEmpty else { notice = L10n.tr("No rejected photos in \(request.title)"); return }
-        pendingTrash = rejected
+        guard let request = await cullingScope(targets, for: .rejected) else { return }
+        guard !request.assets.isEmpty else { notice = L10n.tr("No rejected photos in \(request.title)"); return }
+        pendingTrash = request.assets
     }
     /// Asks before moving the photos among `cullingScope`'s whose original is gone to the Trash. Only a file missing
     /// from storage this Mac can reach counts: a disconnected drive or share, or a copy on another Mac, does not.
     func requestTrashMissing(_ targets: [CatalogAsset]) async {
-        guard let request = await cullingScope(targets) else { return }
-        let root = self.root, photos = request.assets
-        let missing = await Task.detached(priority: .userInitiated) { photos.filter { $0.originalIsMissing(catalog: root) } }.value
-        guard !missing.isEmpty else { notice = L10n.tr("No missing photos in \(request.title)"); return }
-        pendingTrash = missing
+        guard missingPhotoScan == nil, let store else { return }
+        let job = activity.start(.catalog, title: L10n.tr("Checking for missing photos")) { [weak self] job in
+            guard let self else { return }
+            defer { missingPhotoScan = nil }
+            guard !Task.isCancelled, self.store === store,
+                  let request = await cullingScope(targets, for: .maintenance),
+                  !Task.isCancelled, self.store === store else { return }
+            activity.update(job, total: request.assets.count)
+            let missing = await Self.missingPhotos(request.assets, root: root, activity: activity, job: job)
+            guard !Task.isCancelled, self.store === store, pendingTrash == nil else { return }
+            guard !missing.isEmpty else { notice = L10n.tr("No missing photos in \(request.title)"); return }
+            pendingTrash = missing
+        }
+        missingPhotoScan = job
+        await activity.wait(job)
     }
-    /// Most photos a culling tool takes at once. Measuring reads the camera previews: 4,834 shots of a library on a
+    // Keep filesystem calls off the main actor while inheriting the activity's cancellation.
+    private nonisolated static func missingPhotos(_ photos: [CatalogAsset], root: URL?, activity: ActivityCenter, job: UUID) async -> [CatalogAsset] {
+        var missing: [CatalogAsset] = []
+        var nextUpdate = ContinuousClock.now
+        for (index, photo) in photos.enumerated() {
+            if Task.isCancelled { return [] }
+            if photo.originalIsMissing(catalog: root) { missing.append(photo) }
+            if ContinuousClock.now >= nextUpdate || index + 1 == photos.count {
+                await activity.update(job, completed: index + 1, detail: photo.filename)
+                nextUpdate = .now + .milliseconds(100)
+            }
+        }
+        return missing
+    }
+    private enum CullingWork { case analysis, maintenance, rejected }
+    /// Most photos image analysis takes at once. Measuring reads the camera previews: 4,834 shots of a library on a
     /// network share took about four minutes, with memory set by the largest single file rather than the count; the
     /// burst plan for 10,000 takes 0.2 s.
     static let cullingLimit = 10_000
     private func refuseCulling(_ count: Int, title: String) {
         failure = Failure(L10n.tr("Too Many Photos to Cull"),
-                          L10n.tr("\(title) has \(count.formatted()) photos. The culling tools take up to \(Self.cullingLimit.formatted()) at a time: select fewer, or choose a day, a folder or an album first."))
+                          L10n.tr("\(title) has \(count.formatted()) photos. This command takes up to \(Self.cullingLimit.formatted()) at a time. Select fewer, or choose a day, a folder or an album first."))
     }
     /// The selected photos, or with one or none selected every photo the library shows, grouped photos included. A
     /// folded group in `targets` already stands for every photo in it (`withGroups`), so a RAW + JPEG shot brings its
     /// JPEG along, and a group alone is the whole scope.
-    private func cullingScope(_ targets: [CatalogAsset]) async -> CullingAssistantRequest? {
+    private func cullingScope(_ targets: [CatalogAsset], for work: CullingWork) async -> CullingAssistantRequest? {
         guard canCull(targets), let store, await flushMetadata(), self.store === store else { return nil }
         var photos = targets.filter { $0.inLibrary }
         var title = L10n.tr("\(photos.count.formatted()) selected photos")
@@ -150,12 +174,21 @@ extension CatalogModel {
             // The view as filtered: search and the rating and flag filters narrow it as they narrow the grid.
             title = filter.isRefined ? L10n.tr("\(collectionTitle), filtered") : collectionTitle
             do {
-                let count = try await store.count(filter: scope)
-                guard count <= Self.cullingLimit else { refuseCulling(count, title: title); return nil }
+                if work == .rejected {
+                    if let review = scope.review, review != .rejected { return CullingAssistantRequest(assets: [], title: title) }
+                    scope.review = .rejected
+                } else if work == .analysis {
+                    let count = try await store.count(filter: scope)
+                    guard count <= Self.cullingLimit else { refuseCulling(count, title: title); return nil }
+                }
                 photos = try await store.assets(filter: scope)
             } catch { self.error = error.localizedDescription; return nil }
+        } else if work == .rejected {
+            photos = photos.filter { $0.review == .rejected }
         }
+        if work == .rejected { return CullingAssistantRequest(assets: photos, title: title) }
         guard !photos.isEmpty else { notice = L10n.tr("No photos to cull"); return nil }
+        if work == .maintenance { return CullingAssistantRequest(assets: photos, title: title) }
         guard photos.count <= Self.cullingLimit else { refuseCulling(photos.count, title: title); return nil }
         var request = CullingAssistantRequest(assets: photos.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) }, title: title)
         request.oneGroup = oneGroup

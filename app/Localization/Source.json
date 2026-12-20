@@ -281,12 +281,12 @@
   {
     "key": "%1$@ RAW + JPEG pairs grouped",
     "source": "\"\\(pairs.count.formatted()) RAW + JPEG pairs grouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:88"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:89"
   },
   {
     "key": "%1$@ RAW + JPEG pairs ungrouped",
     "source": "\"\\(pairs.count.formatted()) RAW + JPEG pairs ungrouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:109"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:110"
   },
   {
     "key": "%1$@ SELECTED",
@@ -364,7 +364,7 @@
   {
     "key": "%1$@ bursts grouped",
     "source": "\"\\(grouped.formatted()) bursts grouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:189"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:222"
   },
   {
     "key": "%1$@ bursts to group",
@@ -589,9 +589,9 @@
     "context": "Sources/CevicheMac/Tools/TimelapseModel.swift:362"
   },
   {
-    "key": "%1$@ has %2$@ photos. The culling tools take up to %3$@ at a time: select fewer, or choose a day, a folder or an album first.",
-    "source": "\"\\(title) has \\(count.formatted()) photos. The culling tools take up to \\(Self.cullingLimit.formatted()) at a time: select fewer, or choose a day, a folder or an album first.\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:136"
+    "key": "%1$@ has %2$@ photos. This command takes up to %3$@ at a time. Select fewer, or choose a day, a folder or an album first.",
+    "source": "\"\\(title) has \\(count.formatted()) photos. This command takes up to \\(Self.cullingLimit.formatted()) at a time. Select fewer, or choose a day, a folder or an album first.\"",
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:160"
   },
   {
     "key": "%1$@ has a different exposure than %2$@.",
@@ -961,12 +961,12 @@
   {
     "key": "%1$@ originals deleted",
     "source": "\"\\(count) originals deleted\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:322"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:323"
   },
   {
     "key": "%1$@ originals moved",
     "source": "\"\\(count) originals moved\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:325"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:326"
   },
   {
     "key": "%1$@ pairs in %2$@",
@@ -1073,7 +1073,7 @@
   {
     "key": "%1$@ photos archived",
     "source": "\"\\(count) photos archived\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:323"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:324"
   },
   {
     "key": "%1$@ photos are removed from the library and their albums with their edits and history.",
@@ -1093,7 +1093,7 @@
   {
     "key": "%1$@ photos back in the library",
     "source": "\"\\(count) photos back in the library\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:324"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:325"
   },
   {
     "key": "%1$@ photos can’t be stacked with the others",
@@ -1154,12 +1154,12 @@
   {
     "key": "%1$@ photos exported",
     "source": "\"\\(count) photos exported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:317"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:318"
   },
   {
     "key": "%1$@ photos exported with XMP",
     "source": "\"\\(count) photos exported with XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:318"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:319"
   },
   {
     "key": "%1$@ photos from another camera",
@@ -1217,7 +1217,7 @@
   {
     "key": "%1$@ photos moved to Trash",
     "source": "\"\\(count) photos moved to Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:319"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:320"
   },
   {
     "key": "%1$@ photos need more than the ±5 EV Exposure allows; keep more of the change.",
@@ -1250,12 +1250,12 @@
   {
     "key": "%1$@ photos recovered",
     "source": "\"\\(count) photos recovered\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:320"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:321"
   },
   {
     "key": "%1$@ photos removed from the library",
     "source": "\"\\(count) photos removed from the library\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:321"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:322"
   },
   {
     "key": "%1$@ photos still to analyse",
@@ -1403,7 +1403,7 @@
   {
     "key": "%1$@ selected photos",
     "source": "\"\\(photos.count.formatted()) selected photos\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:144"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:168"
   },
   {
     "key": "%1$@ settings not applied",
@@ -1600,7 +1600,7 @@
   {
     "key": "%1$@, filtered",
     "source": "\"\\(collectionTitle), filtered\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:151"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:175"
   },
   {
     "key": "%1$@-bit",
@@ -1733,17 +1733,17 @@
   {
     "key": "1 RAW + JPEG pair grouped",
     "source": "\"1 RAW + JPEG pair grouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:88"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:89"
   },
   {
     "key": "1 RAW + JPEG pair ungrouped",
     "source": "\"1 RAW + JPEG pair ungrouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:109"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:110"
   },
   {
     "key": "1 burst grouped",
     "source": "\"1 burst grouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:189"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:222"
   },
   {
     "key": "1 burst to group",
@@ -3267,7 +3267,7 @@
   {
     "key": "Back in the library",
     "source": "\"Back in the library\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:324"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:325"
   },
   {
     "key": "Back to Map",
@@ -3438,7 +3438,7 @@
   {
     "key": "Before and After",
     "source": "\"Before and After\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:471"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:472"
   },
   {
     "key": "Below black",
@@ -3870,7 +3870,7 @@
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:171",
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:399",
       "Sources/CevicheMac/Catalog/CatalogModel+Trash.swift:13",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:941"
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:942"
     ]
   },
   {
@@ -4456,6 +4456,11 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:14"
   },
   {
+    "key": "Checking for missing photos",
+    "source": "\"Checking for missing photos\"",
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:124"
+  },
+  {
     "key": "Checking for movement",
     "source": "\"Checking for movement\"",
     "context": "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:441"
@@ -4516,7 +4521,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:12",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel+Import.swift:12",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:921"
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:922"
     ]
   },
   {
@@ -4590,7 +4595,7 @@
   {
     "key": "Choose a new folder name for this catalog.",
     "source": "\"Choose a new folder name for this catalog.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:916"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:917"
   },
   {
     "key": "Choose a port from 1024 to 65535.",
@@ -5208,7 +5213,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogCommands.swift:196",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:196",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:403",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:404",
       "Sources/CevicheMac/Catalog/PhotoBrowsing.swift:89",
       "Sources/CevicheMac/Editor/CompareView.swift:31",
       "Sources/CevicheMac/Editor/EditorViewControls.swift:15",
@@ -5704,7 +5709,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:116",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel+Sources.swift:116",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:916"
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:917"
     ]
   },
   {
@@ -5843,11 +5848,11 @@
   {
     "key": "Couldn’t Open the Catalog",
     "source": "\"Couldn’t Open the Catalog\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:872",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:873",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:872",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:922",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:939"
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:873",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:923",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:940"
     ]
   },
   {
@@ -6255,7 +6260,7 @@
   {
     "key": "Culling Assistant",
     "source": "\"Culling Assistant\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:178"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:211"
   },
   {
     "key": "Culling Bar",
@@ -6585,9 +6590,9 @@
   {
     "key": "Deleted",
     "source": "\"Deleted\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:322",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:323",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:322",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:323",
       "Sources/CevicheMac/Import/CardImportView.swift:371"
     ]
   },
@@ -6671,7 +6676,7 @@
     "uses": [
       "Sources/CevicheMac/App/SecondaryWindow.swift:120",
       "Sources/CevicheMac/App/SecondaryWindow.swift:163",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:403",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:404",
       "Sources/CevicheMac/Editor/EditorInspector.swift:137",
       "Sources/CevicheMac/Editor/EditorModel.swift:12",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:7",
@@ -7638,7 +7643,7 @@
   {
     "key": "Every RAW + JPEG pair in %1$@ is already grouped",
     "source": "\"Every RAW + JPEG pair in \\(request.title) is already grouped\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:78"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:79"
   },
   {
     "key": "Every adjustment, crop and mask returns to the camera defaults. Originals are not changed.",
@@ -7936,9 +7941,9 @@
   {
     "key": "Exported",
     "source": "\"Exported\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:317",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:318",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:317",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:318",
       "Sources/CevicheMac/Editor/EditorModel+Documents.swift:310"
     ]
   },
@@ -7969,7 +7974,7 @@
   {
     "key": "Exported with XMP",
     "source": "\"Exported with XMP\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:318"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:319"
   },
   {
     "key": "Exporting",
@@ -8662,7 +8667,7 @@
   {
     "key": "Flags changed on %1$@ photos: %2$@ rejected, %3$@ picked",
     "source": "\"Flags changed on \\(previous.count.formatted()) photos: \\(rejected.formatted()) rejected, \\(picked.formatted()) picked\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:188"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:221"
   },
   {
     "key": "Flash",
@@ -9248,7 +9253,7 @@
     "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:150",
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogModel.swift:150",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:403",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:404",
       "Sources/CevicheMac/Editor/CropTools.swift:8",
       "Sources/CevicheMac/Editor/GeometrySection.swift:118"
     ]
@@ -9311,7 +9316,7 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogCommands.swift:313",
       "Sources/CevicheMac/Catalog/CatalogModel+Stacks.swift:36",
-      "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:86"
+      "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:87"
     ]
   },
   {
@@ -12713,7 +12718,7 @@
   {
     "key": "Moved to Trash",
     "source": "\"Moved to Trash\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:319"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:320"
   },
   {
     "key": "Moves the boundary between sky and ground: right takes more of the skyline as sky, left keeps more of it as ground",
@@ -13182,7 +13187,7 @@
     "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:68",
     "uses": [
       "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:68",
-      "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:77",
+      "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:78",
       "Sources/CevicheMac/Culling/TidyPairsView.swift:297"
     ]
   },
@@ -13341,7 +13346,7 @@
   {
     "key": "No grouped RAW + JPEG pairs in %1$@",
     "source": "\"No grouped RAW + JPEG pairs in \\(request.title)\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:102"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:103"
   },
   {
     "key": "No hardware limitations detected by these checks.",
@@ -13389,7 +13394,7 @@
   {
     "key": "No missing photos in %1$@",
     "source": "\"No missing photos in \\(request.title)\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:127"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:133"
   },
   {
     "key": "No new blemishes found",
@@ -13441,7 +13446,7 @@
   {
     "key": "No photos to cull",
     "source": "\"No photos to cull\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:158"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:190"
   },
   {
     "key": "No photos to put on the sheets: every copy count is 0.",
@@ -13470,7 +13475,7 @@
   {
     "key": "No rejected photos in %1$@",
     "source": "\"No rejected photos in \\(request.title)\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:118"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:117"
   },
   {
     "key": "No shared scene, and taken in other light: left as it is",
@@ -13752,7 +13757,7 @@
   {
     "key": "Nothing changed",
     "source": "\"Nothing changed\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:191"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:224"
   },
   {
     "key": "Nothing is deleted",
@@ -14161,7 +14166,7 @@
   {
     "key": "Original moved",
     "source": "\"Original moved\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:325"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:326"
   },
   {
     "key": "Original photos stay in their current locations and are not uploaded to iCloud.",
@@ -15706,7 +15711,7 @@
   {
     "key": "Recovered",
     "source": "\"Recovered\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:320"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:321"
   },
   {
     "key": "Recovering keeps the edits and history. Deleting permanently removes the photos with their edits; the confirmation asks whether the files go too.",
@@ -16249,7 +16254,7 @@
   {
     "key": "Removed from the library",
     "source": "\"Removed from the library\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:321"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:322"
   },
   {
     "key": "Removes everything the brush painted",
@@ -17861,9 +17866,9 @@
   {
     "key": "Side by Side",
     "source": "\"Side by Side\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:476",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:477",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:476",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:477",
       "Sources/CevicheMac/Tools/DenoiseDialog.swift:164",
       "Sources/CevicheMac/Tools/FiltersModel.swift:69",
       "Sources/CevicheMac/Tools/WideAngleDialog.swift:192"
@@ -19773,7 +19778,7 @@
   {
     "key": "This catalog is open read-only.",
     "source": "\"This catalog is open read-only.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:330"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:331"
   },
   {
     "key": "This catalog syncs through iCloud.",
@@ -19842,10 +19847,10 @@
   {
     "key": "This folder does not contain a Ceviche catalog.",
     "source": "\"This folder does not contain a Ceviche catalog.\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:922",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:923",
     "uses": [
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:922",
-      "Sources/CevicheMac/Catalog/CatalogModel.swift:939",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:923",
+      "Sources/CevicheMac/Catalog/CatalogModel.swift:940",
       "Sources/CevicheCore/Catalog/CatalogMerge.swift:17"
     ]
   },
@@ -20163,7 +20168,7 @@
   {
     "key": "Too Many Photos to Cull",
     "source": "\"Too Many Photos to Cull\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:135"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:159"
   },
   {
     "key": "Too dark",
@@ -20256,7 +20261,7 @@
   {
     "key": "Top and Bottom",
     "source": "\"Top and Bottom\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:476"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:477"
   },
   {
     "key": "Top left",
@@ -20411,7 +20416,7 @@
   {
     "key": "Two Photos",
     "source": "\"Two Photos\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:471"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:472"
   },
   {
     "key": "Two-pass encoding",
@@ -20600,7 +20605,7 @@
       "Sources/CevicheMac/Catalog/PeopleView.swift:83",
       "Sources/CevicheMac/Catalog/PeopleView.swift:162",
       "Sources/CevicheMac/Catalog/PhotoContextMenu.swift:204",
-      "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:107"
+      "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:108"
     ]
   },
   {
@@ -20758,7 +20763,7 @@
   {
     "key": "Updating catalog…",
     "source": "\"Updating catalog…\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:820"
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:821"
   },
   {
     "key": "Updating metadata",
@@ -22018,7 +22023,7 @@
   {
     "key": "one photo was just archived, as a short notice|Archived",
     "source": "\"Archived\"",
-    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:323",
+    "context": "Sources/CevicheMac/Catalog/CatalogModel.swift:324",
     "meaning": "one photo was just archived, as a short notice"
   },
   {
@@ -22129,7 +22134,7 @@
   {
     "key": "the %1$@ group",
     "source": "\"the \\(cover.filename) group\"",
-    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:147"
+    "context": "Sources/CevicheMac/Culling/CatalogModel+Culling.swift:171"
   },
   {
     "key": "the data is damaged",

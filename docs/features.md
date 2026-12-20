@@ -75,8 +75,9 @@ The app uses a porcelain ceviche bowl icon in the Dock, Finder and app switcher,
 
 ## Culling
 
-All culling tools set only Pick and Reject flags, or groups; none deletes or edits. They work on the selection, or on
-the photos shown, up to 10,000 at a time, and measure RAWs from the camera's preview rather than decoding the whole file.
+Culling commands work on the selection or, with fewer than two photos selected, on the photos shown.
+Pick from Bursts, Find Flawed Photos, Check Faces and Tidy RAW + JPEG Pairs
+scan up to 10,000 photos at a time. Image analysis uses the camera preview for RAWs.
 Closing a tool stops measuring the photos it asked for. Their large preview shows the original undeveloped: pinch,
 ⌘-scroll or click to zoom, drag or scroll to move, and once zoomed in it reads the whole file so 100% is actual pixels.
 
@@ -96,9 +97,12 @@ Closing a tool stops measuring the photos it asked for. Their large preview show
   of its faces instead. Photos with people are looked at again more closely, which finds the small faces of a group the
   culling measure misses. The chosen photo stays open beside them with its faces in a strip below; a face or its number
   zooms to it at actual pixels. Pick and Reject are set as you go and applied together.
-- **RAW + JPEG pairs.** Pairs shot together are grouped under the RAW. Tidy RAW + JPEG Pairs decides which file of each shot
-  stays: both, the RAW, the JPEG, or the RAW with the JPEG archived.
-- **Move Rejected Photos to Trash.** Gathers the rejects in scope and moves them to the catalog's Trash.
+- **RAW + JPEG pairs.** Group RAW + JPEG Pairs uses the RAW as the cover. It and Ungroup RAW + JPEG Pairs
+  have no photo limit.
+- **Tidy RAW + JPEG Pairs.** Choose which files to keep for each shot and whether to archive the JPEG.
+- **Move Rejected Photos to Trash.** Asks before moving rejected photos in scope to the catalog's Trash. The 10,000-photo limit doesn’t apply.
+- **Move Missing Photos to Trash.** Checks reachable storage without a photo limit and asks before moving missing photos to the Trash.
+  Open the activity indicator to see progress or stop the scan.
 - **Show Similar Photos.** Lists the photos that look most like the chosen one, nearest first, from Apple's image
   feature prints taken during background analysis.
 - **Duplicates.** The sidebar's Duplicates lists copies and near-identical shots taken in the same second across the

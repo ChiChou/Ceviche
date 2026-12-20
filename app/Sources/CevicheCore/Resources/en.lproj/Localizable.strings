@@ -97,7 +97,7 @@
 "%1$@ frames moved back, %2$@ %% crop" = "%1$@ frames moved back, %2$@ %% crop";
 "%1$@ frames not stabilized" = "%1$@ frames not stabilized";
 "%1$@ frames out of line" = "%1$@ frames out of line";
-"%1$@ has %2$@ photos. The culling tools take up to %3$@ at a time: select fewer, or choose a day, a folder or an album first." = "%1$@ has %2$@ photos. The culling tools take up to %3$@ at a time: select fewer, or choose a day, a folder or an album first.";
+"%1$@ has %2$@ photos. This command takes up to %3$@ at a time. Select fewer, or choose a day, a folder or an album first." = "%1$@ has %2$@ photos. This command takes up to %3$@ at a time. Select fewer, or choose a day, a folder or an album first.";
 "%1$@ has a different exposure than %2$@." = "%1$@ has a different exposure than %2$@.";
 "%1$@ has a sensor Pixel Shift doesn’t support." = "%1$@ has a sensor Pixel Shift doesn’t support.";
 "%1$@ has an unexpected kind of value" = "%1$@ has an unexpected kind of value";
@@ -696,6 +696,7 @@
 "Checking %1$@…" = "Checking %1$@…";
 "Checking for camera movement…" = "Checking for camera movement…";
 "Checking for duplicates" = "Checking for duplicates";
+"Checking for missing photos" = "Checking for missing photos";
 "Checking for movement" = "Checking for movement";
 "Checking the profile" = "Checking the profile";
 "Chin" = "Chin";

@@ -3180,7 +3180,6 @@
 "exported without its edits (%1$@)" = "已导出，但未包含编辑（%1$@）";
 "Group Photo" = "合影";
 "No Faces" = "无人脸";
-"%1$@ has %2$@ photos. The culling tools take up to %3$@ at a time: select fewer, or choose a day, a folder or an album first." = "%1$@ 有 %2$@ 张照片。筛选工具一次最多处理 %3$@ 张：请少选一些，或先选择某一天、某个文件夹或相簿。";
 "Too Many Photos to Cull" = "照片太多，无法筛选";
 "%1$@ photos not analyzed yet" = "%1$@ 张照片尚未分析";
 "1 photo not analyzed yet" = "1 张照片尚未分析";
@@ -3518,3 +3517,5 @@
 "Preview unavailable" = "预览不可用";
 "Skip" = "跳过";
 "Apply to All" = "全部应用";
+"%1$@ has %2$@ photos. This command takes up to %3$@ at a time. Select fewer, or choose a day, a folder or an album first." = "%1$@ 有 %2$@ 张照片。此命令一次最多处理 %3$@ 张：请少选一些，或先选择某一天、某个文件夹或相簿。";
+"Checking for missing photos" = "正在检查丢失的照片";

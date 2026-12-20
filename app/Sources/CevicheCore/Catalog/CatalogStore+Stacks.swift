@@ -48,11 +48,15 @@ extension CatalogStore {
     /// for undoing it with `restoreStacks`.
     public func stackState(_ assetIDs: [String]) throws -> [String: String?] {
         try database.read { db in
-            let ids = Set(assetIDs)
-            let chosen = try CatalogAsset.filter(keys: ids).fetchAll(db)
-            let groups = Set(chosen.compactMap(\.stackID))
-            let others = groups.isEmpty ? [] : try CatalogAsset.filter(groups.contains(Columns.stackID)).fetchAll(db)
-            return Dictionary((chosen + others).map { ($0.id, $0.stackID) }, uniquingKeysWith: { first, _ in first })
+            // A whole catalog of pairs can exceed SQLite's bound parameter limit.
+            let ids = String(decoding: try JSONEncoder().encode(assetIDs), as: UTF8.self)
+            let rows = try Row.fetchAll(db, sql: """
+                WITH chosen AS (SELECT id, stackID FROM asset WHERE id IN (SELECT value FROM json_each(?)))
+                SELECT id, stackID FROM chosen
+                UNION
+                SELECT id, stackID FROM asset WHERE stackID IN (SELECT stackID FROM chosen WHERE stackID IS NOT NULL)
+                """, arguments: [ids])
+            return Dictionary(uniqueKeysWithValues: rows.map { ($0["id"], $0["stackID"]) })
         }
     }
     public func restoreStacks(_ state: [String: String?]) throws {

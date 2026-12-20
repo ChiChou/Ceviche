@@ -3180,7 +3180,6 @@
 "exported without its edits (%1$@)" = "esportato senza le sue modifiche (%1$@)";
 "Group Photo" = "Foto di gruppo";
 "No Faces" = "Nessun volto";
-"%1$@ has %2$@ photos. The culling tools take up to %3$@ at a time: select fewer, or choose a day, a folder or an album first." = "%1$@ contiene %2$@ foto. Gli strumenti di scrematura ne accettano fino a %3$@ alla volta: selezionane meno, oppure scegli prima un giorno, una cartella o un album.";
 "Too Many Photos to Cull" = "Troppe foto da scremare";
 "%1$@ photos not analyzed yet" = "%1$@ foto non ancora analizzate";
 "1 photo not analyzed yet" = "1 foto non ancora analizzata";
@@ -3518,3 +3517,5 @@
 "Preview unavailable" = "Anteprima non disponibile";
 "Skip" = "Ignora";
 "Apply to All" = "Applica a tutti";
+"%1$@ has %2$@ photos. This command takes up to %3$@ at a time. Select fewer, or choose a day, a folder or an album first." = "%1$@ contiene %2$@ foto. Questo comando ne accetta fino a %3$@ alla volta: selezionane meno, oppure scegli prima un giorno, una cartella o un album.";
+"Checking for missing photos" = "Ricerca di foto mancanti";

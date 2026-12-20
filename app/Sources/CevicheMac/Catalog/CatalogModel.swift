@@ -307,6 +307,7 @@ final class CatalogModel: ObservableObject {
     /// A short confirmation of finished work, shown as a toast that goes away by itself.
     @Published var notice: String?
     /// Photos waiting for confirmation before they move to Trash (`requestMoveToTrash`).
+    var missingPhotoScan: UUID?
     @Published var pendingTrash: [CatalogAsset]?
     /// Photos waiting for the reset confirmation, from the Photo menu or a photo's context menu.
     @Published var pendingReset: [CatalogAsset]?
