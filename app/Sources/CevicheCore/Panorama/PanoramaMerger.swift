@@ -268,8 +268,10 @@ public final class PanoramaMerger: @unchecked Sendable {
         return layout
     }
 
-    /// The TIFF keeps the full blend. DNG sizing happens after warp and crop, when the final dimensions are known.
-    public func merge(_ settings: PanoramaSettings, to url: URL, progress: @escaping @Sendable (Double, String) -> Void = { _, _ in }) throws {
+    /// Renders every photo at full size and writes the result. A DNG larger than macOS develops is scaled down to fit,
+    /// once warp and crop have set its size; with `fullSize` it keeps every pixel instead, as `DNGTiles` when it has to,
+    /// to be developed into a TIFF. `progress` reports the fraction done and the current step.
+    public func merge(_ settings: PanoramaSettings, to url: URL, fullSize: Bool = false, progress: @escaping @Sendable (Double, String) -> Void = { _, _ in }) throws {
         let layout = try fullLayout(settings.projection)
         guard let solution else { throw PanoramaError.message(L10n.tr("Align the photos first.")) }
         let order = solution.included, urls = self.urls, compositor = self.compositor, whiteBalance = self.whiteBalance
@@ -297,17 +299,21 @@ public final class PanoramaMerger: @unchecked Sendable {
         var anchor = metadata[solution.anchor]
         anchor.captureTime = PanoramaFrameMetadata.captureTime(after: solution.included.map { metadata[$0].captureTime }) ?? anchor.captureTime
         if Task.isCancelled { throw CancellationError() }
-        let tiff = ["tif", "tiff"].contains(url.pathExtension.lowercased())
-        let result = tiff ? finished : try PanoramaFinishing.compatibleDNG(finished)
+        let dngFile = url.pathExtension.lowercased() == "dng"
+        let result = dngFile && !fullSize ? try PanoramaFinishing.compatibleDNG(finished) : finished
         try Task.checkCancellation()
         let source = urls[solution.anchor]
-        let dng = PanoramaDNGWriter(metadata: anchor, preview: tiff ? nil : PanoramaFinishing.picture(result, maxDimension: 1024),
-                                    source: .merge(source, process: process, exposure: keepsExposure))
+        var dng = PanoramaDNGWriter(metadata: anchor, source: .merge(source, process: process, exposure: keepsExposure))
+        // A full-size DNG is only read once, to develop the TIFF.
+        if fullSize { dng.scratch = true } else if dngFile { dng.preview = PanoramaFinishing.picture(result, maxDimension: 1024) }
         let writer = ToolResultWriter(dng: dng, source: source, dropsExposure: !keepsExposure)
-        let format = tiff ? "TIFF" : "DNG"
-        let step = L10n.tr("Writing \(result.width.formatted()) × \(result.height.formatted()) \(format)")
+        let step = L10n.tr("Writing \(result.width.formatted()) × \(result.height.formatted()) \(url.pathExtension.uppercased())")
         progress(0.82, step)
-        try writer.write(result, to: url, progress: { progress(0.82 + 0.18 * $0, step) }, cancelled: { Task.isCancelled })
+        if dngFile, PanoramaSize(width: result.width, height: result.height) != PanoramaSize(width: result.width, height: result.height).compatibleDNG {
+            try DNGTiles.write(result, with: dng, to: url, progress: { progress(0.82 + 0.18 * $0, step) }, cancelled: { Task.isCancelled })
+        } else {
+            try writer.write(result, to: url, progress: { progress(0.82 + 0.18 * $0, step) }, cancelled: { Task.isCancelled })
+        }
         progress(1, L10n.tr("Saved"))
     }
 }

@@ -73,6 +73,12 @@ public actor RawRenderer {
     /// A second decoder for the camera's own rendering under a film at less than full amount: a `CIRAWFilter`'s output
     /// follows its settings until rendered, so one decoder cannot give both tone responses at once.
     private var cameraRAW: CIRAWFilter?
+    /// A merge too large for one DNG (`DNGTiles`): a decoder for each tile and where it sits in the picture, in pixels
+    /// with rows from the bottom. Empty for one file.
+    private let tiles: [Tile]
+    /// The tiles' second decoders, for the camera's own rendering under a film (`cameraRAW`).
+    private var cameraTiles: [Tile] = []
+    private struct Tile { let decoder: CIRAWFilter, url: URL, rect: CGRect }
 
     /// How far a bitmap's values go above white. Only floating-point samples or a PQ or HLG transfer can exceed it, so
     /// other files are not read for it, and those that can are measured on a small thumbnail: rendering the full
@@ -129,7 +135,8 @@ public actor RawRenderer {
     }
     private static let probeContext = CIContext(options: [.workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!, .workingFormat: CIFormat.RGBAf])
     /// `hdr` is the catalog's answer to `bitmapIsHDR`; nil looks at the file.
-    public init(sourceURL: URL, hdr: Bool? = nil) throws {
+    /// `tiles` and `canvas` open the tiles `DNGTiles` writes as one picture; `sourceURL` is the first.
+    public init(sourceURL: URL, hdr: Bool? = nil, tiles: [(url: URL, rect: CGRect)] = [], canvas: CGSize? = nil) throws {
         let filename = sourceURL.lastPathComponent
         guard let device = MTLCreateSystemDefaultDevice() else { throw EditorError.noGPU }
         gpuName = device.name
@@ -169,8 +176,13 @@ public actor RawRenderer {
         if let aperture { capture.append(String(format: "ƒ/%.1f", aperture)) }
         if let shutter, shutter > 0 { capture.append(shutter < 1 ? L10n.tr("1/\(Int((1 / shutter).rounded())) s") : String(format: "%.1f s", shutter)) }
         if let iso { capture.append("ISO \(iso)") }
+        self.tiles = try tiles.map { tile in
+            guard let decoder = CIRAWFilter(imageURL: tile.url), decoder.nativeSize.width > 0 else { throw EditorError.decode }
+            return Tile(decoder: decoder, url: tile.url, rect: tile.rect)
+        }
         let size: CGSize
         switch source {
+        case _ where canvas != nil: size = canvas!
         case .raw(let raw): size = Self.orientedRAWSize(raw)
         case .bitmap(let bitmap): size = bitmap.extent.size
         }
@@ -186,7 +198,7 @@ public actor RawRenderer {
             ?? (try? sourceURL.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate).map(AnalogTimestamp.wallClock)
         self.info = info
         self.source = source
-        decodeIdentity = raw != nil ? DecodeCache.identity(of: sourceURL) : nil
+        decodeIdentity = raw != nil && tiles.isEmpty ? DecodeCache.identity(of: sourceURL) : nil
     }
     static func makeContext(_ device: MTLDevice, cacheIntermediates: Bool) -> CIContext {
         CIContext(mtlDevice: device, options: [
@@ -230,6 +242,42 @@ public actor RawRenderer {
         decodes.insert((settings, image), at: 0)
         if decodes.count > 3 { decodes.removeLast() }
         return image
+    }
+
+    /// The decoder set for `a`, at `scale` of the file's size; `scene` leaves out Apple's tone response.
+    private static func configure(_ decoder: CIRAWFilter, _ a: Adjustments, scale: Double, scene: Bool) {
+        decoder.scaleFactor = Float(scale)
+        decoder.neutralTemperature = Float(a.temperature)
+        decoder.neutralTint = Float(a.tint)
+        decoder.exposure = Float(a.exposure)
+        decoder.extendedDynamicRangeAmount = a.hdr.enabled ? 1 : 0
+        // Apple's own tone response and noise reduction; nothing here imitates another engine. ACES and the film
+        // take the scene's linear light and are their own tone response.
+        decoder.boostAmount = a.neutralRAW || scene ? 0 : 1
+        if decoder.isLuminanceNoiseReductionSupported { decoder.luminanceNoiseReductionAmount = Float(a.noiseReduction / 100) }
+        if decoder.isColorNoiseReductionSupported { decoder.colorNoiseReductionAmount = Float((a.colorNoiseReduction ?? a.noiseReduction) / 100) }
+        if decoder.isLensCorrectionSupported { decoder.isLensCorrectionEnabled = a.lensCorrection }
+        // A chart profile corrects the decoder's colour in scene-linear light, before the decoder's tone.
+        decoder.linearSpaceFilter = a.cameraProfile.flatMap { $0.enabled ? ChartCalibrationFilter(profile: $0) : nil }
+    }
+
+    /// The tiles decoded alike and put together at `scale`. Their edges are rounded the same way on both sides, so
+    /// neighbours meet without a gap at any size.
+    private func joined(_ tiles: [Tile], _ a: Adjustments, scale: Double, scene: Bool) throws -> CIImage {
+        var picture = CIImage.empty()
+        for tile in tiles {
+            Self.configure(tile.decoder, a, scale: scale, scene: scene)
+            guard let output = tile.decoder.outputImage else { throw EditorError.decode }
+            let r = tile.rect
+            let target = CGRect(x: (r.minX * scale).rounded(), y: (r.minY * scale).rounded(),
+                                width: (r.maxX * scale).rounded() - (r.minX * scale).rounded(), height: (r.maxY * scale).rounded() - (r.minY * scale).rounded())
+            let e = output.extent
+            let placed = output.transformed(by: CGAffineTransform(translationX: -e.minX, y: -e.minY)
+                .concatenating(CGAffineTransform(scaleX: target.width / e.width, y: target.height / e.height))
+                .concatenating(CGAffineTransform(translationX: target.minX, y: target.minY)))
+            picture = placed.cropped(to: target).composited(over: picture)
+        }
+        return picture
     }
 
     /// Where a RAW's development starts: the camera's as-shot white balance and the noise reduction Apple sets for
@@ -348,24 +396,27 @@ public actor RawRenderer {
         case .raw(let raw):
             if cameraRendering, cameraRAW == nil { cameraRAW = CIRAWFilter(imageURL: sourceURL) }
             guard let decoder = cameraRendering ? cameraRAW : raw else { throw EditorError.decode }
-            decoder.scaleFactor = maxDimension.map { wanted in
+            let scale = maxDimension.map { wanted in
                 let scale = wanted / Double(max(info.width, info.height))
-                return Float(directDecode ? min(1, scale) : Self.decodeScale(scale))
+                return directDecode ? min(1, scale) : Self.decodeScale(scale)
             } ?? 1
-            decoder.neutralTemperature = Float(a.temperature)
-            decoder.neutralTint = Float(a.tint)
-            decoder.exposure = Float(a.exposure)
-            decoder.extendedDynamicRangeAmount = a.hdr.enabled ? 1 : 0
-            // Apple's own tone response and noise reduction; nothing here imitates another engine. ACES and the film
-            // take the scene's linear light and are their own tone response.
-            decoder.boostAmount = a.neutralRAW || scene ? 0 : 1
-            if decoder.isLuminanceNoiseReductionSupported { decoder.luminanceNoiseReductionAmount = Float(a.noiseReduction / 100) }
-            if decoder.isColorNoiseReductionSupported { decoder.colorNoiseReductionAmount = Float((a.colorNoiseReduction ?? a.noiseReduction) / 100) }
-            if decoder.isLensCorrectionSupported { decoder.isLensCorrectionEnabled = a.lensCorrection }
-            // A chart profile corrects the decoder's colour in scene-linear light, before the decoder's tone.
-            decoder.linearSpaceFilter = a.cameraProfile.flatMap { $0.enabled ? ChartCalibrationFilter(profile: $0) : nil }
-            guard var output = decoder.outputImage else { throw EditorError.decode }
-            if !directDecode, let cached = cachedDecode(output, decoder: decoder, profile: a.cameraProfile.flatMap { $0.enabled ? $0 : nil }, cameraRendering: cameraRendering) {
+            Self.configure(decoder, a, scale: scale, scene: scene)
+            var output: CIImage
+            if tiles.isEmpty {
+                guard let decoded = decoder.outputImage else { throw EditorError.decode }
+                output = decoded
+            } else {
+                if cameraRendering, cameraTiles.isEmpty {
+                    cameraTiles = try tiles.map { tile in
+                        guard let made = CIRAWFilter(imageURL: tile.url) else { throw EditorError.decode }
+                        return Tile(decoder: made, url: tile.url, rect: tile.rect)
+                    }
+                }
+                output = try joined(cameraRendering ? cameraTiles : tiles, a, scale: scale, scene: scene)
+            }
+            if !tiles.isEmpty {
+                liveDecode = true
+            } else if !directDecode, let cached = cachedDecode(output, decoder: decoder, profile: a.cameraProfile.flatMap { $0.enabled ? $0 : nil }, cameraRendering: cameraRendering) {
                 output = cached
             } else {
                 liveDecode = true

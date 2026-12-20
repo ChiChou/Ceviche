@@ -162,6 +162,44 @@ final class PanoramaTests: XCTestCase {
         XCTAssertEqual(unchanged.rgba, cropped.rgba)
     }
 
+    func testOversizedDNGDevelopsFromTilesWithoutASeam() async throws {
+        guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal device unavailable in this execution environment") }
+        let width = PanoramaSize.dngLimit + 132, height = 48
+        var rgba = [Float](repeating: 1, count: width * height * 4)
+        for p in stride(from: 0, to: rgba.count, by: 4) {
+            rgba[p] = Float((p / 4) % width) / Float(width) * 0.8; rgba[p + 1] = 0.3; rgba[p + 2] = 0.2
+        }
+        let metadata = PanoramaFrameMetadata(filename: "test.ARW", make: "Test", model: "Camera", width: width, height: height,
+                                             focalLength35mm: nil, captureTime: "2023:11:14 17:13:20", temperature: 5600, tint: 0)
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let url = directory.appendingPathComponent("panorama.dng")
+        try DNGTiles.write(PanoramaRaster(width: width, height: height, rgba: rgba), with: PanoramaDNGWriter(metadata: metadata), to: url)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+        let renderer = try DNGTiles.renderer(for: url)
+        XCTAssertEqual(renderer.info.width, width); XCTAssertEqual(renderer.info.height, height)
+        XCTAssertTrue(renderer.info.isRAW)
+        let tiff = directory.appendingPathComponent("panorama.tif")
+        var settings = ExportSettings(); settings.select(.tiff); settings.depth = 16
+        try await renderer.export(to: tiff, adjustments: renderer.info.defaults, settings: settings)
+        let image = try XCTUnwrap(CGImageSourceCreateWithURL(tiff as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, nil) })
+        XCTAssertEqual(image.width, width); XCTAssertEqual(image.height, height)
+        var pixels = [UInt16](repeating: 0, count: width * height * 4)
+        let context = try XCTUnwrap(CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 16, bytesPerRow: width * 8,
+                                              space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder16Little.rawValue))
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+        func red(_ x: Int) -> Double { Double(pixels[(height / 2 * width + x) * 4]) / 65535 }
+        func green(_ x: Int) -> Double { Double(pixels[(height / 2 * width + x) * 4 + 1]) / 65535 }
+        let seam = (width + 1) / 2
+        // Developed, not white where a tile failed: every tile is in the picture, the far edge too.
+        for x in [0, seam - 1, seam, width - 1] { XCTAssertLessThan(green(x), 0.9, "x = \(x)"); XCTAssertGreaterThan(green(x), 0.2, "x = \(x)") }
+        XCTAssertLessThan(red(10), red(width - 10))
+        // The gradient carries on across the tiles' edge as it does beside it.
+        let step = abs(red(seam) - red(seam - 1)), beside = abs(red(seam - 2) - red(seam - 3))
+        XCTAssertLessThan(step, beside + 0.002)
+    }
+
     func testDNGReopensWithValuesAndHeadroom() throws {
         guard MTLCreateSystemDefaultDevice() != nil else { throw XCTSkip("Metal device unavailable in this execution environment") }
         let width = 300, height = 200

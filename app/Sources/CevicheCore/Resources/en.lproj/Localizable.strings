@@ -217,7 +217,7 @@
 "%1$@ problems" = "%1$@ problems";
 "%1$@ projection can’t show these photos." = "%1$@ projection can’t show these photos.";
 "%1$@ px" = "%1$@ px";
-"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits.";
+"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping." = "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping.";
 "%1$@ ready" = "%1$@ ready";
 "%1$@ rejected" = "%1$@ rejected";
 "%1$@ rejected (%2$@)" = "%1$@ rejected (%2$@)";

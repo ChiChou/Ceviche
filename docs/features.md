@@ -230,8 +230,8 @@ Focus Stack, Stack, Merge Best Faces and Wide-Angle Faces; the photos are aligne
   source photo is missing; a Night Sky one also not once a source has changed.
 - **Merge to Panorama.** Aligns and blends overlapping frames, with a cylindrical, spherical or perspective projection.
   When the frames are brackets, HDR turns on and each position's bracket is merged to HDR before stitching, with
-  its own Deghost setting. **Merge to TIFF** saves a full-resolution 16-bit image without carrying over the source edits.
-  For oversized panoramas, **Merge to TIFF** becomes the default. Hover over the warning icon for details or choose **Merge to DNG (downscaled)** from the arrow menu to fit 19,968 px on the longest side after cropping.
+  its own Deghost setting. **Merge to TIFF** saves a full-resolution 16-bit image developed with the first photo's edits.
+  For panoramas larger than macOS develops as a DNG, **Merge to TIFF** becomes the default; the warning icon explains why, and **Merge to DNG (downscaled)** in the arrow menu fits 19,968 px on the longest side after cropping.
 - **Merge to HDR.** Aligns bracketed exposures and merges them in linear light. Moving areas come from the reference exposure.
 - **Focus Stack.** Aligns frames focused at different distances and takes each area from its sharpest frame. A layer
   map shows where each frame is used, and a brush overrides it.

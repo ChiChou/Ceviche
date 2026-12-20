@@ -28,9 +28,12 @@ extension CatalogModel {
     /// the merge is done.
     func startPanoramaMerge(_ merger: PanoramaMerger, alignment: PanoramaAlignment, settings: PanoramaSettings, hdr: Bool = false, tiff: Bool = false, editsFrom base: CatalogAsset? = nil, access: [URL]) {
         let left = alignment.excluded.count
+        let raw = ToolResult.isRAW(merger.urls[alignment.included.first ?? 0])
         runMergeJob(beside: merger.urls[alignment.included.first ?? 0], suffix: (hdr ? MergeOutput.hdrPanorama : .panorama).suffix, title: hdr ? L10n.tr("Merging HDR panorama") : L10n.tr("Merging panorama"),
-                    editsFrom: base, access: access, export: tiff ? .tiff : nil, writesExport: tiff,
-                    merge: { url, progress in try merger.merge(settings, to: url, progress: progress) },
+                    // A RAW panorama is developed with the base photo's edits into the TIFF; processed photos' TIFF
+                    // takes their edits as they are, like their own format would.
+                    editsFrom: base, access: access, export: tiff && raw ? .tiff : nil, format: tiff ? .tiff : .original,
+                    merge: { url, progress in try merger.merge(settings, to: url, fullSize: tiff, progress: progress) },
                     done: left == 0 ? L10n.tr("Panorama merged") : (left == 1 ? L10n.tr("Panorama merged - \(left) photo left out") : L10n.tr("Panorama merged - \(left) photos left out")),
                     detail: left == 0 ? "" : L10n.tr(" - \(left) left out"),
                     stopped: L10n.tr("Panorama merge stopped"), failed: { L10n.tr("The panorama couldn’t be merged. \($0)") })
@@ -126,7 +129,7 @@ extension CatalogModel {
                 try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
                 if let export, rendersExport {
                     ActivityCenter.shared.update(job, progress: 0.82, detail: L10n.tr("Writing \(export.rawValue)"))
-                    let renderer = try await Task.detached(priority: .userInitiated) { try RawRenderer(sourceURL: merged) }.value
+                    let renderer = try await Task.detached(priority: .userInitiated) { try DNGTiles.renderer(for: merged) }.value
                     var settings = ExportSettings(); settings.select(export); settings.quality = 1; settings.profile.preset = .sRGB
                     if settings.depths.contains(16) { settings.depth = 16 }
                     let edit = ((try? await self.mergeDevelopment(from: source, onto: renderer, placed: placed, sourceStore: store, development: .some(development))) ?? nil) ?? renderer.info.defaults

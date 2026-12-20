@@ -3504,7 +3504,6 @@
 "Not deleted: the catalog’s copy isn’t on this Mac" = "No eliminado: la copia del catálogo no está en este Mac";
 "Import stopped: the card or folder is gone" = "Importación detenida: la tarjeta o la carpeta ya no está";
 "Not deleted: already in the catalog" = "No eliminado: ya está en el catálogo";
-"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits." = "%1$@ px antes del recorte. En macOS, los DNG con algún lado de más de %2$@ px pueden abrirse en blanco. El DNG se reduce tras el recorte si hace falta. El TIFF omite los ajustes de origen.";
 "Merge to DNG (downscaled)" = "Combinar en DNG (tamaño reducido)";
 "Set Desktop Picture" = "Establecer como fondo de escritorio";
 "Choose a different catalog." = "Elige otro catálogo.";
@@ -3519,3 +3518,4 @@
 "Apply to All" = "Aplicar a todo";
 "%1$@ has %2$@ photos. This command takes up to %3$@ at a time. Select fewer, or choose a day, a folder or an album first." = "%1$@ tiene %2$@ fotos. Este comando admite hasta %3$@ a la vez: selecciona menos, o elige primero un día, una carpeta o un álbum.";
 "Checking for missing photos" = "Buscando fotos que faltan";
+"%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping." = "%1$@ px antes del recorte. En macOS, los DNG con algún lado de más de %2$@ px pueden abrirse en blanco. El DNG se reduce tras el recorte si hace falta.";

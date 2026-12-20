@@ -46,7 +46,7 @@
   {
     "key": " - %1$@ left out",
     "source": "\" - \\(left) left out\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:35"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:38"
   },
   {
     "key": " - %1$@ pauses",
@@ -425,7 +425,7 @@
   {
     "key": "%1$@ can’t show these photos: they cover too wide a view.",
     "source": "\"\\(missing) can’t show these photos: they cover too wide a view.\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:367"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:381"
   },
   {
     "key": "%1$@ checks passed",
@@ -897,7 +897,7 @@
   {
     "key": "%1$@ of %2$@ photos couldn’t be merged: %3$@",
     "source": "\"\\(left) of \\(total) photos couldn’t be merged: \\(alignment.excluded.joined(separator: \", \"))\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:305"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:319"
   },
   {
     "key": "%1$@ of %2$@ photos have faces",
@@ -926,7 +926,7 @@
   {
     "key": "%1$@ of %2$@ positions couldn’t be merged: %3$@",
     "source": "\"\\(left) of \\(total) positions couldn’t be merged: \\(alignment.excluded.joined(separator: \", \"))\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:302"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:316"
   },
   {
     "key": "%1$@ of 24 patches used",
@@ -1048,8 +1048,8 @@
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:114",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:257",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:363",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:292",
       "Sources/CevicheMac/Tools/PanoramaMergeView.swift:306",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:320",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:242",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:127",
       "Sources/CevicheMac/Tools/TimelapseDialog.swift:49"
@@ -1294,7 +1294,7 @@
   {
     "key": "%1$@ positions - %2$@ photos",
     "source": "\"\\(total) positions - \\(model.request.assets.count) photos\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:303"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:317"
   },
   {
     "key": "%1$@ ppi available",
@@ -1321,9 +1321,9 @@
     "context": "Sources/CevicheMac/Tools/NightSkyObjects.swift:357"
   },
   {
-    "key": "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits.",
-    "source": "\"\\(pixels) px before cropping. DNGs over \\(PanoramaSize.dngLimit.formatted()) px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits.\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:273"
+    "key": "%1$@ px before cropping. DNGs over %2$@ px on either side may open blank on macOS. DNG scales down if needed after cropping.",
+    "source": "\"\\(pixels) px before cropping. DNGs over \\(PanoramaSize.dngLimit.formatted()) px on either side may open blank on macOS. DNG scales down if needed after cropping.\"",
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:279"
   },
   {
     "key": "%1$@ ready",
@@ -1986,7 +1986,7 @@
     "context": "Sources/CevicheCore/Metadata/PhotoMetadata.swift:117",
     "uses": [
       "Sources/CevicheCore/Metadata/PhotoMetadata.swift:117",
-      "Sources/CevicheCore/Rendering/RawRenderer.swift:170"
+      "Sources/CevicheCore/Rendering/RawRenderer.swift:177"
     ]
   },
   {
@@ -2464,7 +2464,7 @@
     "uses": [
       "Sources/CevicheMac/Tools/CatalogModel+Denoise.swift:106",
       "Sources/CevicheMac/Tools/CatalogModel+Negative.swift:103",
-      "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:136",
+      "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:139",
       "Sources/CevicheMac/Tools/CatalogModel+WideAngle.swift:99"
     ]
   },
@@ -2596,7 +2596,7 @@
     "uses": [
       "Sources/CevicheCore/Panorama/PanoramaMerger.swift:242",
       "Sources/CevicheCore/Panorama/PanoramaMerger.swift:260",
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:274"
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:276"
     ]
   },
   {
@@ -2607,7 +2607,7 @@
   {
     "key": "Aligned within %1$@ px (median), %2$@ px (95th percentile)",
     "source": "\"Aligned within \\(String(format: \"%.1f\", locale: Locale.current, $0.medianErrorPixels)) px (median), \\(String(format: \"%.1f\", locale: Locale.current, $0.p95ErrorPixels)) px (95th percentile)\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:285"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:299"
   },
   {
     "key": "Aligning again found other lines. Using them clears the lines you chose.",
@@ -2630,10 +2630,10 @@
   {
     "key": "Aligning photos…",
     "source": "\"Aligning photos…\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:124",
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:129",
     "uses": [
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:124",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:138"
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:129",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:143"
     ]
   },
   {
@@ -3002,7 +3002,7 @@
     "uses": [
       "Sources/CevicheMac/MCP/MCPController.swift:16",
       "Sources/CevicheMac/Tools/CatalogModel+Denoise.swift:120",
-      "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:57",
+      "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:60",
       "Sources/CevicheMac/Tools/CatalogModel+WideAngle.swift:113"
     ]
   },
@@ -3136,7 +3136,7 @@
   {
     "key": "Auto Crop",
     "source": "\"Auto Crop\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:338"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:352"
   },
   {
     "key": "Auto Frame",
@@ -3448,7 +3448,7 @@
   {
     "key": "Bends the edges out to fill the frame",
     "source": "\"Bends the edges out to fill the frame\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:335"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:349"
   },
   {
     "key": "Best",
@@ -3610,7 +3610,7 @@
   {
     "key": "Blending photo %1$@ of %2$@",
     "source": "\"Blending photo \\($0) of \\(order.count)\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:289"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:291"
   },
   {
     "key": "Bloom",
@@ -3738,7 +3738,7 @@
   {
     "key": "Boundary Warp",
     "source": "\"Boundary Warp\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:332"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:346"
   },
   {
     "key": "Bright",
@@ -4133,8 +4133,8 @@
       "Sources/CevicheMac/Tools/BestFacesView.swift:225",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:143",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:228",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:231",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:320",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:236",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:334",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:77",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:151"
     ]
@@ -5817,7 +5817,7 @@
       "Sources/CevicheMac/Tools/FiltersModel.swift:34",
       "Sources/CevicheMac/Tools/FocusStackView.swift:128",
       "Sources/CevicheMac/Tools/NegativeDialog.swift:608",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:76",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:81",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:121"
     ]
   },
@@ -5829,7 +5829,7 @@
   {
     "key": "Couldn’t Merge the Photos",
     "source": "\"Couldn’t Merge the Photos\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:168"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:171"
   },
   {
     "key": "Couldn’t Move the Folder to Trash",
@@ -5966,7 +5966,7 @@
   {
     "key": "Couldn’t Start the Merge",
     "source": "\"Couldn’t Start the Merge\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:80"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:83"
   },
   {
     "key": "Couldn’t Strip Unsupported Settings",
@@ -6101,8 +6101,8 @@
       "Sources/CevicheMac/Tools/NightSkyModel.swift:361",
       "Sources/CevicheMac/Tools/NightSkyModel.swift:372",
       "Sources/CevicheMac/Tools/NightSkyView.swift:146",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:174",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:321",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:179",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:335",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:122",
       "Sources/CevicheMac/Tools/PhotoStackView.swift:273",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:48"
@@ -6210,7 +6210,7 @@
   {
     "key": "Cropping",
     "source": "\"Cropping\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:293"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:295"
   },
   {
     "key": "Crops to the area every included photo covers",
@@ -6220,7 +6220,7 @@
   {
     "key": "Crops to the largest rectangle the photos cover",
     "source": "\"Crops to the largest rectangle the photos cover\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:340"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:354"
   },
   {
     "key": "Cross Processing",
@@ -6340,7 +6340,7 @@
   {
     "key": "Cylindrical keeps verticals straight in wide panoramas; Spherical suits tall and whole-sky ones; Perspective keeps every straight line straight, for narrower ones.",
     "source": "\"Cylindrical keeps verticals straight in wide panoramas; Spherical suits tall and whole-sky ones; Perspective keeps every straight line straight, for narrower ones.\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:369"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:383"
   },
   {
     "key": "DNG compression failed.",
@@ -6440,8 +6440,8 @@
       "Sources/CevicheMac/Tools/HDRMergeView.swift:265",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:266",
       "Sources/CevicheMac/Tools/NightSkyView.swift:287",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:352",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:353"
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:366",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:367"
     ]
   },
   {
@@ -6746,7 +6746,7 @@
       "Sources/CevicheCore/HDRMerge/HDRMerger+Rendering.swift:201",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:71",
       "Sources/CevicheCore/NightSky/NightSkyRenderer.swift:262",
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:282",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:284",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:533"
     ]
   },
@@ -8338,7 +8338,7 @@
   {
     "key": "Fill Edges",
     "source": "\"Fill Edges\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:341"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:355"
   },
   {
     "key": "Fill Gaps",
@@ -8348,12 +8348,12 @@
   {
     "key": "Filling edges",
     "source": "\"Filling edges\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:295"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:297"
   },
   {
     "key": "Fills the empty edges with AI fill",
     "source": "\"Fills the empty edges with AI fill\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:345"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:359"
   },
   {
     "key": "Film",
@@ -9377,7 +9377,7 @@
       "Sources/CevicheMac/Editor/EditorInspector.swift:202",
       "Sources/CevicheMac/Editor/HistogramView.swift:73",
       "Sources/CevicheMac/Export/ExportOptions.swift:44",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:349",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:363",
       "Sources/CevicheCore/Adjustments/EditSummary.swift:38",
       "Sources/CevicheCore/Adjustments/EditTransfer.swift:17"
     ]
@@ -12200,7 +12200,7 @@
       "Sources/CevicheMac/Tools/HDRMergeView.swift:174",
       "Sources/CevicheMac/Tools/NightSkyToolViews.swift:179",
       "Sources/CevicheMac/Tools/NightSkyView.swift:37",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:263",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:269",
       "Sources/CevicheMac/Tools/PixelShiftView.swift:101"
     ]
   },
@@ -12258,7 +12258,7 @@
   {
     "key": "Merge to DNG (downscaled)",
     "source": "\"Merge to DNG (downscaled)\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:265"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:271"
   },
   {
     "key": "Merge to HDR…",
@@ -12294,8 +12294,8 @@
       "Sources/CevicheMac/Tools/FocusStackView.swift:321",
       "Sources/CevicheMac/Tools/HDRMergeView.swift:175",
       "Sources/CevicheMac/Tools/NightSkyView.swift:109",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:263",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:265"
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:269",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:271"
     ]
   },
   {
@@ -12319,7 +12319,7 @@
   {
     "key": "Merges each position’s bracket to HDR, then stitches",
     "source": "\"Merges each position’s bracket to HDR, then stitches\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:350"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:364"
   },
   {
     "key": "Merging %1$@ photos",
@@ -12339,7 +12339,7 @@
   {
     "key": "Merging HDR panorama",
     "source": "\"Merging HDR panorama\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:31"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:32"
   },
   {
     "key": "Merging Pixel Shift",
@@ -12354,7 +12354,7 @@
   {
     "key": "Merging panorama",
     "source": "\"Merging panorama\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:31"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:32"
   },
   {
     "key": "Merging photos %1$@–%2$@ of 16",
@@ -14363,28 +14363,28 @@
     "uses": [
       "Sources/CevicheMac/Catalog/CatalogInspector.swift:220",
       "Sources/CevicheMac/Catalog/LatentDetailView.swift:77",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:261"
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:267"
     ]
   },
   {
     "key": "Panorama merge stopped",
     "source": "\"Panorama merge stopped\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:36"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:39"
   },
   {
     "key": "Panorama merged",
     "source": "\"Panorama merged\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:34"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:37"
   },
   {
     "key": "Panorama merged - %1$@ photo left out",
     "source": "\"Panorama merged - \\(left) photo left out\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:34"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:37"
   },
   {
     "key": "Panorama merged - %1$@ photos left out",
     "source": "\"Panorama merged - \\(left) photos left out\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:34"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:37"
   },
   {
     "key": "Paper",
@@ -15016,12 +15016,12 @@
   {
     "key": "Position %1$@ has %2$@ photos, most have %3$@",
     "source": "\"Position \\(odd + 1) has \\(grouping.groups[odd].count) photos, most have \\(grouping.usualSize)\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:300"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:314"
   },
   {
     "key": "Positions %1$@ and %2$@ show the same view",
     "source": "\"Positions \\(repeated) and \\(repeated + 1) show the same view\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:297"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:311"
   },
   {
     "key": "Possible",
@@ -15299,7 +15299,7 @@
   {
     "key": "Projection",
     "source": "\"Projection\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:328"
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:342"
   },
   {
     "key": "Proof",
@@ -15549,7 +15549,7 @@
       "Sources/CevicheCore/HDRMerge/HDRMerger.swift:85",
       "Sources/CevicheCore/Panorama/HDRPanoramaMerger.swift:154",
       "Sources/CevicheCore/Panorama/PanoramaMerger.swift:94",
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:385",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:391",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:145",
       "Sources/CevicheCore/PixelShift/PixelShiftMultiShot.swift:53",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:75"
@@ -16972,7 +16972,7 @@
       "Sources/CevicheCore/FocusStack/FocusStacker+Rendering.swift:139",
       "Sources/CevicheCore/HDRMerge/HDRMerger+Rendering.swift:180",
       "Sources/CevicheCore/NightSky/NightSkyTools.swift:274",
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:311",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:317",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:364",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:402",
       "Sources/CevicheCore/Stack/PhotoStacker.swift:515"
@@ -18964,9 +18964,9 @@
   {
     "key": "The %1$@ model is not installed. Install it in Settings › Models.",
     "source": "\"The \\(BundledModel.inpaint.feature) model is not installed. Install it in Settings › Models.\"",
-    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:346",
+    "context": "Sources/CevicheMac/Tools/PanoramaMergeView.swift:360",
     "uses": [
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:346",
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:360",
       "Sources/CevicheMac/Tools/TimelapseModel.swift:137",
       "Sources/CevicheCore/Analysis/BundledModels.swift:61",
       "Sources/CevicheCore/Analysis/BundledModels.swift:72",
@@ -19341,7 +19341,7 @@
   {
     "key": "The panorama couldn’t be merged. %1$@",
     "source": "\"The panorama couldn’t be merged. \\($0)\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:36"
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:39"
   },
   {
     "key": "The panorama is too large for a DNG file.",
@@ -21100,7 +21100,7 @@
   {
     "key": "Warping edges",
     "source": "\"Warping edges\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:292"
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:294"
   },
   {
     "key": "Water",
@@ -21216,7 +21216,7 @@
     "context": "Sources/CevicheMac/Tools/HDRMergeView.swift:267",
     "uses": [
       "Sources/CevicheMac/Tools/HDRMergeView.swift:267",
-      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:355"
+      "Sources/CevicheMac/Tools/PanoramaMergeView.swift:369"
     ]
   },
   {
@@ -21374,9 +21374,9 @@
   {
     "key": "Writing %1$@",
     "source": "\"Writing \\(export.rawValue)\"",
-    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:128",
+    "context": "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:131",
     "uses": [
-      "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:128",
+      "Sources/CevicheMac/Tools/CatalogModel+Panorama.swift:131",
       "Sources/CevicheCore/BestFaces/BestFacesMerger.swift:230"
     ]
   },
@@ -21398,10 +21398,10 @@
   },
   {
     "key": "Writing %1$@ × %2$@ %3$@",
-    "source": "\"Writing \\(result.width.formatted()) × \\(result.height.formatted()) \\(format)\"",
-    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:308",
+    "source": "\"Writing \\(result.width.formatted()) × \\(result.height.formatted()) \\(url.pathExtension.uppercased())\"",
+    "context": "Sources/CevicheCore/Panorama/PanoramaMerger.swift:310",
     "uses": [
-      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:308",
+      "Sources/CevicheCore/Panorama/PanoramaMerger.swift:310",
       "Sources/CevicheCore/PixelShift/PixelShiftMerger.swift:373"
     ]
   },

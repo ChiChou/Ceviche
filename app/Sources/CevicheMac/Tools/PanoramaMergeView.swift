@@ -15,6 +15,11 @@ final class PanoramaMergeModel: ObservableObject {
     @Published private(set) var alignment: PanoramaAlignment?
     @Published private(set) var preview: CGImage?
     @Published private(set) var canvas: PanoramaSize?
+    /// Whether the result is a DNG, which macOS develops only up to `PanoramaSize.dngLimit`.
+    var oversizedDNG: Bool {
+        guard let canvas, let first = merger?.urls.first, ToolResult.isRAW(first) else { return false }
+        return canvas != canvas.compatibleDNG
+    }
     @Published private(set) var rendering = false
     @Published private(set) var previewError: String?
     @Published var settings = PanoramaSettings() { didSet { if settings != oldValue { remember(); render() } } }
@@ -253,11 +258,12 @@ final class PanoramaMergeModel: ObservableObject {
 struct PanoramaMergeView: View {
     @ObservedObject var catalog: CatalogModel
     @StateObject private var model: PanoramaMergeModel
+    @State private var showsSizeWarning = false
     init(catalog: CatalogModel, request: PanoramaMergeRequest) {
         self.catalog = catalog; _model = StateObject(wrappedValue: PanoramaMergeModel(request: request))
     }
     var body: some View {
-        let oversized = model.canvas.map { $0 != $0.compatibleDNG } ?? false
+        let oversized = model.oversizedDNG
         ToolWorkspace(title: L10n.tr("Panorama Merge"),
                       status: status, statusIsWarning: statusIsWarning, statusHelp: alignmentHelp,
                       primary: oversized ? L10n.tr("Merge to TIFF") : L10n.tr("Merge"),
@@ -270,11 +276,19 @@ struct PanoramaMergeView: View {
                       actions: {
                           if oversized, let size = model.canvas {
                               let pixels = "\(size.width.formatted()) × \(size.height.formatted())"
-                              let warning = L10n.tr("\(pixels) px before cropping. DNGs over \(PanoramaSize.dngLimit.formatted()) px on either side may open blank on macOS. DNG scales down if needed after cropping. TIFF omits source edits.")
-                              Image(systemName: "exclamationmark.triangle.fill")
-                                  .font(.system(size: 13)).foregroundStyle(Theme.warning)
-                                  .frame(width: 20, height: 28).contentShape(Rectangle())
-                                  .accessibilityLabel(warning).help(warning)
+                              let warning = L10n.tr("\(pixels) px before cropping. DNGs over \(PanoramaSize.dngLimit.formatted()) px on either side may open blank on macOS. DNG scales down if needed after cropping.")
+                              Button { showsSizeWarning.toggle() } label: {
+                                  Image(systemName: "exclamationmark.triangle.fill")
+                                      .font(.system(size: 13)).foregroundStyle(Theme.warning)
+                                      .frame(width: 20, height: 28).contentShape(Rectangle())
+                              }
+                              .buttonStyle(.plain)
+                              .onHover { if $0 { showsSizeWarning = true } }
+                              .accessibilityLabel(warning)
+                              .popover(isPresented: $showsSizeWarning, arrowEdge: .bottom) {
+                                  Text(warning).font(.callout).fixedSize(horizontal: false, vertical: true)
+                                      .frame(width: 280, alignment: .leading).padding(12)
+                              }
                           }
                       })
             .onAppear { model.start(catalog: catalog) }
