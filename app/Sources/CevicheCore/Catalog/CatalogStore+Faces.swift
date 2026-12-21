@@ -100,12 +100,7 @@ extension CatalogStore {
         return result
     }
     /// Intersection over union.
-    static func overlap(_ a: CGRect, _ b: CGRect) -> Double {
-        let i = a.intersection(b)
-        guard !i.isNull, i.width > 0, i.height > 0 else { return 0 }
-        let shared = i.width * i.height
-        return Double(shared / (a.width * a.height + b.width * b.height - shared))
-    }
+    static func overlap(_ a: CGRect, _ b: CGRect) -> Double { ImagePrimitives.iou(a, b) }
     static func face(_ row: Row) -> CatalogFace {
         CatalogFace(bounds: CGRect(x: row["x"] as Double, y: row["y"] as Double, width: row["width"] as Double, height: row["height"] as Double),
                     landmarks: row["landmarks"], quality: row["quality"], leftEye: row["leftEye"], rightEye: row["rightEye"])
@@ -116,7 +111,7 @@ extension CatalogStore {
         guard !assetIDs.isEmpty else { return [:] }
         return try database.read { db in
             var found: [String: [CatalogFace]] = [:]
-            let list = String(decoding: try JSONEncoder().encode(assetIDs), as: UTF8.self)
+            let list = try Self.jsonList(assetIDs)
             for row in try Row.fetchAll(db, sql: "SELECT * FROM assetFace WHERE assetID IN (SELECT value FROM json_each(?)) ORDER BY assetID, idx", arguments: [list]) {
                 found[row["assetID"], default: []].append(Self.face(row))
             }
@@ -128,7 +123,7 @@ extension CatalogStore {
     public func faceEntries(filter: CatalogFilter, minimumWidth: Double = CatalogFace.wallWidth) throws -> [CatalogFaceEntry] {
         try database.read { db in
             let ids = try Self.query(filter).select(Columns.id, as: String.self).order(Self.ordering(filter)).fetchAll(db)
-            let list = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+            let list = try Self.jsonList(ids)
             // The photos' order is the list's; `key` keeps it through the join.
             return try Row.fetchAll(db, sql: """
                 SELECT f.*, a.captureDay FROM json_each(?) j JOIN assetFace f ON f.assetID = j.value JOIN asset a ON a.id = f.assetID

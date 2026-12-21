@@ -88,9 +88,7 @@ extension RawRenderer {
     /// floor), a square 1.5 times the face around each, as the upstream pipeline crops them.
     /// `only`, when given, keeps the layers of those faces (Vision face boxes).
     public func skinToneFaces(_ settings: Adjustments, only: [CGRect]? = nil) throws -> [SkinTone.Face] {
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.masks = []; base.postCropVignette = PostCropVignette(); base.skinTone = nil
-        let input = try pipeline(base, maxDimension: 6000)
+        let input = try pipeline(settings.forRetouchAnalysis(clearSkinTone: true), maxDimension: 6000)
         guard let photo = context.createCGImage(input, from: input.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)) else { throw EditorError.render }
         let W = Double(photo.width), H = Double(photo.height), full = Double(info.width) / W
         // Faces on a 2400 px copy: Vision misses faces on large frames.
@@ -98,7 +96,7 @@ extension RawRenderer {
         let small = CIImage(cgImage: photo).transformed(by: CGAffineTransform(scaleX: scale, y: scale), highQualityDownsample: true)
         guard let preview = context.createCGImage(small, from: small.extent) else { throw EditorError.render }
         let observations = try FaceDetection.faces(cgImage: preview)
-        let model = try VNCoreMLModel(for: BundledModelCache.shared.model(.skinTone))
+        let model = try BundledModelCache.shared.visionModel(.skinTone)
         var faces: [SkinTone.Face] = []
         for observation in observations {
             try Task.checkCancellation()

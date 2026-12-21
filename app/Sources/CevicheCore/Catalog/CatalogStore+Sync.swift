@@ -257,6 +257,7 @@ extension CatalogStore {
             guard let asset = try CatalogAsset.fetchOne(db, key: assetID), asset.updatedAt <= deletedAt else { return }
             try Self.rememberDeletedImports([assetID], db)
             try CatalogAsset.deleteOne(db, key: assetID)
+            if let group = asset.stackID { try Self.tidyStacks([group], db: db) }
             try Self.analysisChanged(db)
         }
         try? await previews.remove(assetIDs: [assetID])

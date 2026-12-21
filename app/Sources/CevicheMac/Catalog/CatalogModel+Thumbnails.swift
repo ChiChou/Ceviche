@@ -29,7 +29,7 @@ extension CatalogModel {
         thumbnailJob?.progress[ticket] = (0, ticket.total)
         showThumbnailJob()
         _ = await store.thumbnails.wait(ticket) { [weak self] done, total in
-            await MainActor.run {
+            await MainActor.run { [weak self] in
                 guard let self, self.thumbnailJob?.progress[ticket] != nil else { return }
                 self.thumbnailJob?.progress[ticket] = (done, total); self.showThumbnailJob()
             }

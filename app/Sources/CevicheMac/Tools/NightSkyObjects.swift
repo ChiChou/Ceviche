@@ -298,7 +298,7 @@ struct NightSkyObjectsPanel<Settings: NightSkyLineChoosing, Accessory: View>: Vi
     private func rowView(_ chooser: Chooser, _ row: Row) -> some View {
         let state = chooser.state(row.ids)
         let lit = isLit(row), pointed = row.ids.contains { selection.isPointed($0) }
-        let first = row.lines[0], frame = chooser.frames[first.frame]
+        let first = row.lines[0]
         let reason = chooser.unavailable(first)
         let piece = row.kind == .piece
         return HStack(spacing: 10) {

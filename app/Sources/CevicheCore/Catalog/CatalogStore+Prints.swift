@@ -111,7 +111,7 @@ extension CatalogStore {
         let place = Dictionary(uniqueKeysWithValues: involved.map { (index.ids[$0], $0) })
         let stored = try database.read { db in
             try CatalogExif.fetchAll(db, sql: "SELECT * FROM assetExif WHERE assetID IN (SELECT value FROM json_each(?))",
-                                     arguments: [String(decoding: try JSONEncoder().encode(Array(place.keys)), as: UTF8.self)])
+                                     arguments: [try Self.jsonList(Array(place.keys))])
         }
         var fraction: [Int: String] = [:]
         for exif in stored {

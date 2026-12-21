@@ -17,16 +17,17 @@ struct WideAngleSource {
     init(_ url: URL, retouch: [RetouchStroke] = []) throws {
         self.url = url
         self.retouch = retouch
-        let type = CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { CGImageSourceGetType($0) }.flatMap { UTType($0 as String) }
+        let source = CGImageSourceCreateWithURL(url as CFURL, nil)
+        let type = source.flatMap { CGImageSourceGetType($0) }.flatMap { UTType($0 as String) }
+        let properties = source.flatMap { CGImageSourceCopyPropertiesAtIndex($0, 0, nil) as? [String: Any] }
         isRAW = CatalogImporter.rawExtensions.contains(url.pathExtension.lowercased()) || type?.conforms(to: .rawImage) == true
         if isRAW {
-            let metadata = try PanoramaDecoder.metadata(url)
+            let metadata = try PanoramaDecoder.metadata(url, properties: properties)
             raw = metadata
             focalLength = metadata.focalLength35mm.flatMap { $0 > 0 ? $0 : nil }
         } else {
             raw = nil
-            guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                  let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any] else {
+            guard let properties else {
                 throw PanoramaError.message(L10n.tr("\(url.lastPathComponent) can’t be decoded."))
             }
             focalLength = PanoramaDecoder.focalLength35mm(properties).flatMap { $0 > 0 ? $0 : nil }

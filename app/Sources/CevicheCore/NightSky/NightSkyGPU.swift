@@ -16,13 +16,16 @@ final class NightSkyGPU {
     private let regionsPipeline: MTLComputePipelineState
 
     init(device: MTLDevice) {
-        let queue = device.makeCommandQueue()!
-        // Fixed source: a kernel that doesn't compile is a bug.
-        let library = try! device.makeLibrary(source: Self.source, options: nil)
-        func pipeline(_ name: String) -> MTLComputePipelineState { try! device.makeComputePipelineState(function: library.makeFunction(name: name)!) }
-        self.device = device; self.queue = queue
-        accumulatePipeline = pipeline("night_accumulate"); composePipeline = pipeline("night_compose"); restorePipeline = pipeline("night_restore")
-        boxPipeline = pipeline("night_box"); regionsPipeline = pipeline("night_regions")
+        self.device = device
+        self.queue = try! MetalRuntime.queue(for: device)
+        let pipelines = try! MetalRuntime.computePipelines(
+            for: device, name: "NightSkyGPU", source: { Self.source },
+            functions: ["night_accumulate", "night_compose", "night_restore", "night_box", "night_regions"])
+        accumulatePipeline = pipelines["night_accumulate"]!
+        composePipeline = pipelines["night_compose"]!
+        restorePipeline = pipelines["night_restore"]!
+        boxPipeline = pipelines["night_box"]!
+        regionsPipeline = pipelines["night_regions"]!
     }
 
     final class Sums {
@@ -331,14 +334,11 @@ final class NightSkyGPU {
     }
 
     private func finish(_ commands: MTLCommandBuffer) throws {
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
     }
 
     private func dispatch(_ encoder: MTLComputeCommandEncoder, _ pipeline: MTLComputePipelineState, width: Int, height: Int) {
-        let w = pipeline.threadExecutionWidth, h = max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
     }
 
     /// A homography and the morph's polynomial, shared with the analysis kernels.

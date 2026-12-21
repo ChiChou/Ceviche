@@ -134,7 +134,7 @@ extension RawRenderer {
     /// low-level steps repeat ID Photo's on purpose: the two flows may part ways. Nil without a face or when the
     /// balance doesn't respond.
     public func faceLightBalance(_ settings: Adjustments, region: CGRect?) throws -> Adjustments? {
-        var base = settings
+        let base = settings
         guard let found = try region ?? detectedPortraitRegion(base, fitCheeks: false) else { return nil }
         let box = found.intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
         guard !box.isEmpty else { return nil }
@@ -200,9 +200,7 @@ extension RawRenderer {
         guard kind.isDetail else { return nil }
         let people = try peopleInPhoto()
         guard !people.isEmpty else { return nil }
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.masks = []; base.postCropVignette = PostCropVignette()
-        let photo = try pipeline(base, maxDimension: 1600)
+        let photo = try pipeline(settings.forRetouchAnalysis(), maxDimension: 1600)
         let groups: [[PersonPart]] = kind == .eyes ? [[.sclera], [.iris]] : [[kind == .teeth ? .teeth : kind == .lips ? .lips : .eyebrows]]
         // Each face with the person it belongs to; without faces given, the largest person, untagged.
         let targets: [(person: PersonCandidate, face: CGRect?)] = faces.map { faces in
@@ -279,8 +277,7 @@ extension RawRenderer {
 
     /// CIE L*a*b* (D65) of encoded sRGB.
     static func lab(_ r: Double, _ g: Double, _ b: Double) -> (Double, Double, Double) {
-        func linear(_ v: Double) -> Double { v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4) }
-        let R = linear(r), G = linear(g), B = linear(b)
+        let R = Double(ImagePrimitives.srgbDecode(Float(r))), G = Double(ImagePrimitives.srgbDecode(Float(g))), B = Double(ImagePrimitives.srgbDecode(Float(b)))
         let x = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, y = 0.2126 * R + 0.7152 * G + 0.0722 * B, z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883
         func f(_ t: Double) -> Double { t > 0.008856 ? pow(t, 1.0 / 3) : 7.787 * t + 16.0 / 116 }
         return (116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z)))
@@ -302,16 +299,12 @@ public struct PortraitFace: Identifiable, Sendable {
 extension RawRenderer {
     /// Every face Vision finds, left to right.
     func portraitFaceBoxes(_ settings: Adjustments) throws -> [CGRect] {
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.faceLiquify = nil; base.masks = []
-        let image = try pipeline(base, maxDimension: 1600)
+        let image = try pipeline(settings.forRetouchAnalysis(keepVignette: true, clearFaceLiquify: true), maxDimension: 1600)
         return try FaceDetection.faces(ciImage: image).map(\.boundingBox).sorted { $0.minX < $1.minX }
     }
     /// Every face with a small square picture of it, for Portrait's people row.
     public func portraitFaces(_ settings: Adjustments) throws -> [PortraitFace] {
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.faceLiquify = nil; base.masks = []
-        let image = try pipeline(base, maxDimension: 1600)
+        let image = try pipeline(settings.forRetouchAnalysis(keepVignette: true, clearFaceLiquify: true), maxDimension: 1600)
         let e = image.extent
         let boxes = try FaceDetection.faces(ciImage: image).map(\.boundingBox).sorted { $0.minX < $1.minX }
         return boxes.enumerated().compactMap { index, box in

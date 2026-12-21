@@ -159,12 +159,7 @@ enum PeopleFinder {
     static func pixelRect(_ r: CGRect, _ w: Int, _ h: Int) -> CGRect {
         CGRect(x: r.minX * Double(w), y: (1 - r.maxY) * Double(h), width: r.width * Double(w), height: r.height * Double(h))
     }
-    static func iou(_ a: CGRect, _ b: CGRect) -> Double {
-        let i = a.intersection(b)
-        guard !i.isNull else { return 0 }
-        let ia = i.width * i.height
-        return ia / (a.width * a.height + b.width * b.height - ia)
-    }
+    static func iou(_ a: CGRect, _ b: CGRect) -> Double { ImagePrimitives.iou(a, b) }
 
     /// Every person in the photo, with masks; `scene` adds those only the scene model sees.
     static func people(in image: CGImage, scene: MLModel?) throws -> [Person] {
@@ -359,13 +354,17 @@ enum PeopleFinder {
     /// Connected regions of the scene model's "person" class over 1024 px tiles. One grid: a second, moved by half a
     /// tile, agrees on a region entirely or not at all, and drops about half of the small defocused people with the
     /// false ones. False ones (lights, rocks, bokeh) are pins to delete; big ones are checked again in `people`.
-    static func personRegions(_ image: CGImage, model: MLModel) throws -> [Mask] {
-        let W = image.width, H = image.height
+    private static func personClassIndex(in model: MLModel) throws -> Int? {
         let metadata = model.modelDescription.metadata[.creatorDefinedKey] as? [String: String]
         guard let json = metadata?["com.apple.coreml.model.preview.params"]?.data(using: .utf8),
-              let labels = (try JSONSerialization.jsonObject(with: json) as? [String: Any])?["labels"] as? [String],
-              let person = labels.firstIndex(of: "person") else { return [] }
-        let vision = try VNCoreMLModel(for: model)
+              let labels = (try JSONSerialization.jsonObject(with: json) as? [String: Any])?["labels"] as? [String] else { return nil }
+        return labels.firstIndex(of: "person")
+    }
+
+    static func personRegions(_ image: CGImage, model: MLModel) throws -> [Mask] {
+        let W = image.width, H = image.height
+        guard let person = try personClassIndex(in: model) else { return [] }
+        let vision = try BundledModelCache.shared.visionModel(for: model)
         let t = Double(min(1024, min(W, H)))
         var cell = 0.0, gw = 0, gh = 0
         var grid: [UInt8] = []
@@ -433,11 +432,8 @@ enum PeopleFinder {
         guard !r.isNull else { return false }
         let t = Double(min(min(W, H), max(1024, Int(max(r.width, r.height) * 1.5))))
         let crop = CGRect(x: min(max(0, r.midX - t / 2), Double(W) - t), y: min(max(0, r.midY - t / 2), Double(H) - t), width: t, height: t).integral
-        let metadata = model.modelDescription.metadata[.creatorDefinedKey] as? [String: String]
-        guard let piece = image.cropping(to: crop), let json = metadata?["com.apple.coreml.model.preview.params"]?.data(using: .utf8),
-              let labels = (try JSONSerialization.jsonObject(with: json) as? [String: Any])?["labels"] as? [String],
-              let person = labels.firstIndex(of: "person") else { return true }
-        let request = VNCoreMLRequest(model: try VNCoreMLModel(for: model))
+        guard let piece = image.cropping(to: crop), let person = try personClassIndex(in: model) else { return true }
+        let request = VNCoreMLRequest(model: try BundledModelCache.shared.visionModel(for: model))
         request.imageCropAndScaleOption = .scaleFill
         try VNImageRequestHandler(cgImage: piece, options: [:]).perform([request])
         guard let observation = request.results?.first as? VNCoreMLFeatureValueObservation, let array = observation.featureValue.multiArrayValue,
@@ -601,8 +597,7 @@ extension RawRenderer {
 
     /// As `distractingPeople`, the strokes kept apart by person, left to right, so each can be kept or removed alone.
     public func distractions(_ settings: Adjustments) throws -> (people: Int, distractions: [[RetouchStroke]]) {
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.masks = []; base.postCropVignette = PostCropVignette()
+        var base = settings.forRetouchAnalysis()
         base.retouch.removeAll { $0.group == .people }
         // Full resolution: the scene model's tiles see distant people at the size they have in the photo.
         let input = try pipeline(base, maxDimension: nil)

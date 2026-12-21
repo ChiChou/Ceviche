@@ -382,11 +382,8 @@ public final class PixelShiftMerger: @unchecked Sendable {
             return context.createCGImage(image, from: image.extent, format: format == .tiff ? .RGBA16 : .RGBA8, colorSpace: srgb)
         }
         // Opaque: the same pixels without an alpha channel.
-        guard let rendered, let provider = rendered.dataProvider,
-              let opaque = CGImage(width: rendered.width, height: rendered.height, bitsPerComponent: rendered.bitsPerComponent,
-                                   bitsPerPixel: rendered.bitsPerPixel, bytesPerRow: rendered.bytesPerRow, space: srgb,
-                                   bitmapInfo: CGBitmapInfo(rawValue: (rendered.bitmapInfo.rawValue & ~CGBitmapInfo.alphaInfoMask.rawValue) | CGImageAlphaInfo.noneSkipLast.rawValue),
-                                   provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
+        guard let rendered,
+              let opaque = ImagePrimitives.stripAlpha(from: rendered, colorSpace: srgb),
               let destination = CGImageDestinationCreateWithURL(url as CFURL, format.typeIdentifier as CFString, 1, nil) else {
             throw PanoramaError.message(L10n.tr("Can’t write to \(url.deletingLastPathComponent().path)."))
         }
@@ -486,25 +483,10 @@ public final class PixelShiftMerger: @unchecked Sendable {
                 }
             }
         }
-        func pass(_ source: [Float], radius: Int, horizontal: Bool, maximum: Bool) -> [Float] {
-            var destination = [Float](repeating: 0, count: w * h)
-            destination.withUnsafeMutableBufferPointer { d in source.withUnsafeBufferPointer { s in
-                let d = d
-                DispatchQueue.concurrentPerform(iterations: h) { y in
-                    for x in 0..<w {
-                        var v: Float = 0
-                        for t in -radius...radius {
-                            let xx = horizontal ? min(max(x + t, 0), w - 1) : x, yy = horizontal ? y : min(max(y + t, 0), h - 1)
-                            v = maximum ? max(v, s[yy * w + xx]) : v + s[yy * w + xx]
-                        }
-                        d[y * w + x] = maximum ? v : v / Float(2 * radius + 1)
-                    }
-                }
-            } }
-            return destination
-        }
-        mask = pass(pass(mask, radius: Self.dilate + 1, horizontal: true, maximum: true), radius: Self.dilate + 1, horizontal: false, maximum: true)
-        mask = pass(pass(mask, radius: Self.blur, horizontal: true, maximum: false), radius: Self.blur, horizontal: false, maximum: false)
+        mask = ImagePrimitives.separableFilter(ImagePrimitives.separableFilter(mask, width: w, height: h, radius: Self.dilate + 1, horizontal: true, maximum: true),
+                                               width: w, height: h, radius: Self.dilate + 1, horizontal: false, maximum: true)
+        mask = ImagePrimitives.separableFilter(ImagePrimitives.separableFilter(mask, width: w, height: h, radius: Self.blur, horizontal: true, maximum: false),
+                                               width: w, height: h, radius: Self.blur, horizontal: false, maximum: false)
 
         if Task.isCancelled { throw CancellationError() }
         progress(0.45, L10n.tr("Combining 16 photos"))

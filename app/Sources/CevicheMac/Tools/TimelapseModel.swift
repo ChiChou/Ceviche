@@ -88,37 +88,27 @@ final class TimelapseModel: ObservableObject {
     private var shifts: [String: CGVector?] = [:]
     init(request: TimelapseRequest, key: String? = nil) {
         self.request = request
+        self.latentSaver = LatentSaver(type: LatentImage.timelapse, assetID: request.latent?.assetID, saved: request.latent?.saved)
         output = request.output; keyID = key
         var settings = TimelapseSettings.remembered(request.output.preferenceKey) ?? request.output.defaults
         // The framing belongs to the photos it was made for.
         settings.crop = TimelapseCrop()
         self.settings = request.latent?.saved.settings ?? settings
         removed = Set(request.latent?.saved.removed ?? [])
-        latentAssetID = request.latent?.assetID; savedLatent = request.latent?.saved
     }
 
     /// The latent image this window opened, or the one its video left.
-    private(set) var latentAssetID: String?
-    private var savedLatent: TimelapseLatent?
+    private let latentSaver: LatentSaver<TimelapseLatent>
+    var latentAssetID: String? { latentSaver.assetID }
     /// Keeps the settings and the photos left out in the latent image: a new one only for a video with Keep Latent
     /// Image ticked, which closing updates.
     func keepLatent(catalog: CatalogModel, output: Bool) {
+        guard stage == .ready, let picture = image(at: 0) ?? thumbnail else { return }
         let state = TimelapseLatent(settings: settings, removed: removed)
-        guard output && LatentPreference.keeps(LatentImage.timelapse) || latentAssetID != nil, stage == .ready, state != savedLatent, let picture = image(at: 0) ?? thumbnail,
-              let store = catalog.store else { return }
-        savedLatent = state
-        let sources = request.assets, into = latentAssetID, size = outputSize
+        let sources = request.assets, size = outputSize
         let stem = ((frames.first ?? sources[0]).filename as NSString).deletingPathExtension
-        Task {
-            do {
-                var references: [LatentImage.Source] = []
-                for asset in sources { references.append(try await catalog.latentSource(asset)) }
-                let latent = try LatentImage(catalogID: store.manifest.id, sources: references, timelapse: state,
-                                             width: Int(size.width.rounded()), height: Int(size.height.rounded()))
-                latentAssetID = try await catalog.storeLatent(latent, pictures: try LatentImage.pictures(picture), name: "\(stem)-Timelapse",
-                                                              sources: sources, into: latentAssetID ?? into, store: store)
-            } catch is CancellationError {
-            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
+        latentSaver.save(catalog: catalog, output: output, state: state, picture: picture, sources: sources, name: "\(stem)-Timelapse") {
+            try LatentImage(catalogID: $0, sources: $1, timelapse: state, width: Int(size.width.rounded()), height: Int(size.height.rounded()))
         }
     }
 

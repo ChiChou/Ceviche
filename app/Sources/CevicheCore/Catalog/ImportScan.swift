@@ -205,9 +205,9 @@ extension CatalogImporter {
         var reason: String?
         for asset in matches {
             let url = sourceURL(for: asset, root: root)
+            let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
             if sameFile(original, url) { reason = L10n.tr("Not deleted: the catalog uses this file"); continue }
             guard FileManager.default.fileExists(atPath: url.path), isDownloaded(url) else { reason = reason ?? L10n.tr("Not deleted: the catalog’s copy isn’t on this Mac"); continue }
-            let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
             do {
                 guard try sameContents(original, url) else { continue }
                 if case .catalog = asset.locator { return .inCatalog }

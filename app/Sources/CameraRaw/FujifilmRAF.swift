@@ -20,7 +20,9 @@ public struct FujifilmShot: Sendable, Equatable {
     public var isPixelShift: Bool { bracketing == 6 && shots > 1 && (1...shots).contains(sequence) && offset != nil }
     public init() {}
     public static func == (a: FujifilmShot, b: FujifilmShot) -> Bool {
-        a.model == b.model && a.serial == b.serial && a.sequence == b.sequence && a.shots == b.shots
+        a.make == b.make && a.model == b.model && a.serial == b.serial && a.orientation == b.orientation
+            && a.exposure == b.exposure && a.bracketing == b.bracketing
+            && a.sequence == b.sequence && a.shots == b.shots
             && a.offset?.x == b.offset?.x && a.offset?.y == b.offset?.y
     }
 }

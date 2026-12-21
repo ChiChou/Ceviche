@@ -426,7 +426,6 @@ struct ExposureRampDialog: View {
     @ViewBuilder private var selectedFrame: some View {
         let index = model.selected
         if let ramp = model.ramp, model.frames.indices.contains(index) {
-            let change = corrections[index]
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(model.frames[index].filename).font(.system(size: 12, weight: .semibold)).lineLimit(1).truncationMode(.middle)

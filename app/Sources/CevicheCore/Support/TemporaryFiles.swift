@@ -3,6 +3,14 @@ import Foundation
 /// Working files a merge, export or decode left in the temporary folder when the app was stopped before it could remove
 /// them (quit from the app switcher, killed for memory, replaced by a new build). A night-sky merge's alone can be gigabytes.
 public enum TemporaryFiles {
+    /// A unique path in the system temporary folder carrying the `"ceviche-"` prefix so `sweepLeftovers()` cleans up
+    /// interrupted work on macOS as well as iOS.
+    public static func makeURL(name: String, extension ext: String? = nil, isDirectory: Bool = false) -> URL {
+        let base = "ceviche-\(name)-\(UUID().uuidString)"
+        let filename = ext.map { "\($0.isEmpty ? base : "\(base).\($0)")" } ?? base
+        return FileManager.default.temporaryDirectory.appendingPathComponent(filename, isDirectory: isDirectory)
+    }
+
     /// Removes what earlier runs left, and trims the decode cache, off the main thread; call once when the app starts, before any work begins.
     ///
     /// On iPad and iPhone the temporary folder is the app's own, so all of it goes but the system's folders

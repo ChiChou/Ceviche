@@ -55,14 +55,6 @@ public enum PhotoDenoiser {
     /// The photo's Exposure in stops, as far as the network is shown it: noise in shadows a brightened photo shows is
     /// treated at the level it is seen.
     static func gain(_ exposure: Double) -> Double { min(4, max(-2, exposure.isFinite ? exposure : 0)) }
-    /// `image` denoised at `strength`, seen by the network at `exposure` stops (see `gain`). Values brighter than white
-    /// after the change keep theirs.
-    static func denoised(_ image: CIImage, strength: Double, exposure: Double) throws -> CIImage {
-        let gain = gain(exposure)
-        let lifted = gain == 0 ? image : image.applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: gain])
-        let result = try NAFNetDenoiseKernel.denoised(lifted, amount: strength)
-        return gain == 0 ? result : result.applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: -gain])
-    }
     static func context() -> CIContext {
         CIContext(options: [.workingColorSpace: PanoramaDecoder.space, .workingFormat: CIFormat.RGBAf, .cacheIntermediates: false])
     }
@@ -103,11 +95,9 @@ public enum PhotoDenoiser {
         // Quarter-level bins over 0–64 levels; a larger difference is an edge, counted in the last bin.
         let bins = 256, perLevel: Float = 4
         var histogram = [Int](repeating: 0, count: bins)
-        func encoded(_ v: Float) -> Float {
-            let v = min(1, max(0, v))
-            return v <= 0.0031308 ? 12.92 * v : 1.055 * pow(v, 1 / 2.4) - 0.055
+        func luma(_ r: Float, _ g: Float, _ b: Float) -> Float {
+            255 * (0.2126 * ImagePrimitives.srgbEncode(r) + 0.7152 * ImagePrimitives.srgbEncode(g) + 0.0722 * ImagePrimitives.srgbEncode(b))
         }
-        func luma(_ r: Float, _ g: Float, _ b: Float) -> Float { 255 * (0.2126 * encoded(r) + 0.7152 * encoded(g) + 0.0722 * encoded(b)) }
         var count = 0
         for p in stride(from: 0, to: min(before.count, after.count) - 3, by: 4 * 7) {
             let a = luma(Float(before[p]), Float(before[p + 1]), Float(before[p + 2])), b = luma(after[p], after[p + 1], after[p + 2])

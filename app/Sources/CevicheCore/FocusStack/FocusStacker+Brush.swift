@@ -151,10 +151,7 @@ extension FocusStacker {
             let (px, py) = layout.priorPoint(x, y)
             bytes[y * layout.width + x] = UInt8(max(0, min(1, HDRMerger.sampleMap(plane, analysisWidth, analysisHeight, x: px, y: py))) * 255)
         } }
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData),
-              let image = CGImage(width: layout.width, height: layout.height, bitsPerComponent: 8, bitsPerPixel: 8, bytesPerRow: layout.width,
-                                  space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGBitmapInfo(rawValue: 0), provider: provider, decode: nil,
-                                  shouldInterpolate: true, intent: .defaultIntent) else {
+        guard let image = ImagePrimitives.grayImage(bytes, width: layout.width, height: layout.height) else {
             throw PanoramaError.message(L10n.tr("The preview could not be drawn."))
         }
         return image

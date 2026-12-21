@@ -277,7 +277,7 @@ public actor CatalogStore {
             if let limit { page = page.limit(limit, offset: offset) }
             let ids = try page.fetchAll(db)
             // One JSON argument, since a page can hold more IDs than SQLite takes parameters.
-            let list = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+            let list = try Self.jsonList(ids)
             let rows = Dictionary(uniqueKeysWithValues: try CatalogAsset.filter(sql: "id IN (SELECT value FROM json_each(?))", arguments: [list])
                 .fetchAll(db).map { ($0.id, $0) })
             return ids.compactMap { rows[$0] }
@@ -286,7 +286,7 @@ public actor CatalogStore {
     /// Which of `ids` match `filter`, wherever they fall in its order, so a selection outlives the page loaded into the grid.
     public func matching(_ ids: [String], filter: CatalogFilter) throws -> Set<String> {
         guard !ids.isEmpty else { return [] }
-        let list = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+        let list = try Self.jsonList(ids)
         return try database.read { db in
             Set(try Self.query(filter).filter(sql: "id IN (SELECT value FROM json_each(?))", arguments: [list])
                 .select(Columns.id, as: String.self).fetchAll(db))
@@ -380,12 +380,16 @@ public actor CatalogStore {
         }
         return query
     }
+    /// Encodes a list of string keys as a JSON array for SQLite `json_each(?)`, avoiding SQLite's bound-parameter limit.
+    nonisolated static func jsonList(_ values: [String]) throws -> String {
+        String(decoding: try JSONEncoder().encode(values), as: UTF8.self)
+    }
     /// `tag` in `assetTag` compares without case, as the column is declared.
     nonisolated static func filter(_ query: QueryInterfaceRequest<CatalogAsset>, tags: CatalogTagFilter) -> QueryInterfaceRequest<CatalogAsset> {
         func clean(_ list: [String]) -> [String] { list.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty } }
-        let sources = String(decoding: (try? JSONEncoder().encode(tags.sources.map(\.rawValue))) ?? Data("[]".utf8), as: UTF8.self)
+        let sources = (try? jsonList(tags.sources.map(\.rawValue))) ?? "[]"
         func having(_ list: [String]) -> SQLExpression {
-            let json = String(decoding: (try? JSONEncoder().encode(list)) ?? Data("[]".utf8), as: UTF8.self)
+            let json = (try? jsonList(list)) ?? "[]"
             return SQL("id IN (SELECT assetID FROM assetTag WHERE tag IN (SELECT value FROM json_each(\(json))) AND source IN (SELECT value FROM json_each(\(sources))))").sqlExpression
         }
         var query = query
@@ -477,11 +481,8 @@ public actor CatalogStore {
         }
         let asset = photo.asset
         if let thumbnail {
-            try await installThumbnail(thumbnail, assetID: asset.id, renderKey: asset.renderKey)
-            if photo.xmpData != nil {
-                // The embedded camera preview has not been developed with imported XMP settings.
-                _ = try database.writeSync { try CatalogAsset.filter(key: asset.id).updateAll($0, Columns.thumbnailRenderKey.set(to: nil)) }
-            }
+            // The embedded camera preview has not been developed with imported XMP settings.
+            try await installThumbnail(thumbnail, assetID: asset.id, renderKey: asset.renderKey, developed: photo.xmpData == nil)
         }
         return try self.asset(asset.id)
     }

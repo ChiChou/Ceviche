@@ -93,6 +93,7 @@ final class FocusStackModel: ObservableObject {
 
     init(request: FocusStackRequest) {
         self.request = request
+        self.latentSaver = LatentSaver(type: LatentImage.focusStack, assetID: request.latent?.assetID, saved: request.latent?.saved)
         smartSelection = UserDefaults.standard.object(forKey: "focusStackSmartSelection") as? Bool ?? true
         let diameter = UserDefaults.standard.double(forKey: "focusStackBrushDiameter")
         brushDiameter = diameter > 0 ? NightSkyBrushSize.clamped(diameter) : 40
@@ -103,29 +104,21 @@ final class FocusStackModel: ObservableObject {
         history.current = { [weak self] in self?.settings.strokes }
         history.apply = { [weak self] in self?.settings.strokes = $0 }
         // Set beneath the observer: the strokes it opens with are where Undo starts, not a step of it.
-        if let latent = request.latent { _settings = Published(initialValue: latent.saved); latentAssetID = latent.assetID; savedLatent = latent.saved }
+        if let latent = request.latent { _settings = Published(initialValue: latent.saved) }
     }
 
     /// The latent image this window opened, or the one its merge left.
-    private(set) var latentAssetID: String?
-    private var savedLatent: FocusStackSettings?
+    private let latentSaver: LatentSaver<FocusStackSettings>
+    var latentAssetID: String? { latentSaver.assetID }
     /// Keeps the settings and the brush strokes in the latent image: a new one only for a merge with Keep
     /// Latent Image ticked, which closing updates.
     func keepLatent(catalog: CatalogModel, output: Bool) {
+        guard stage == .ready, let image = preview?.image else { return }
         let state = settings
-        guard output && LatentPreference.keeps(LatentImage.focusStack) || latentAssetID != nil, stage == .ready, state != savedLatent, let image = preview?.image, let store = catalog.store else { return }
-        savedLatent = state
-        let sources = request.assets, into = latentAssetID
+        let sources = request.assets
         let stem = (sources[0].filename as NSString).deletingPathExtension
-        Task {
-            do {
-                var references: [LatentImage.Source] = []
-                for asset in sources { references.append(try await catalog.latentSource(asset)) }
-                let latent = try LatentImage(catalogID: store.manifest.id, sources: references, focusStack: state, width: image.width, height: image.height)
-                latentAssetID = try await catalog.storeLatent(latent, pictures: try LatentImage.pictures(image), name: "\(stem)-Focus",
-                                                              sources: sources, into: latentAssetID ?? into, store: store)
-            } catch is CancellationError {
-            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
+        latentSaver.save(catalog: catalog, output: output, state: state, picture: image, sources: sources, name: "\(stem)-Focus") {
+            try LatentImage(catalogID: $0, sources: $1, focusStack: state, width: image.width, height: image.height)
         }
     }
     var canMerge: Bool {
@@ -303,9 +296,6 @@ struct FocusStackView: View {
     @StateObject private var model: FocusStackModel
     /// Raised by the inspection controls' Fit button.
     @State private var fit = 0
-    @State private var keyMonitor: Any?
-    @State private var host = HostWindow()
-    @State private var hoveredLayer: Int?
     private var inspectionMode: FocusStackInspectionMode { model.inspectionMode }
     @State private var relief: Float = 0.22
     @State private var inspectionOpacity: Float = 0.65
@@ -378,8 +368,10 @@ struct FocusStackView: View {
                         if plain {
                             if model.showSources { Image(decorative: preview.sources, scale: 1).resizable().interpolation(.none).opacity(0.5) }
                             highlight
-                            FocusStackBrush(mode: model.brush == .repair || model.selectedLayer != nil ? model.brush : nil, diameter: model.brushDiameter,
-                                            color: model.selectedLayer.flatMap(layerColor) ?? Theme.accent) { model.paint($0) }
+                            let brushMode = model.brush == .repair || model.selectedLayer != nil ? model.brush : nil
+                            let brushColor = model.selectedLayer.flatMap(layerColor) ?? Theme.accent
+                            BrushCanvas(mode: brushMode, diameter: model.brushDiameter,
+                                        fillColor: brushMode != .remove ? brushColor.opacity(0.35) : .black.opacity(0.5)) { model.paint($0) }
                         } else {
                             FocusStackInspectionCanvas(preview: preview, mode: inspectionMode, opacity: inspectionOpacity)
                         }
@@ -395,20 +387,16 @@ struct FocusStackView: View {
             }
         }
         .overlay(alignment: .bottomTrailing) { if model.preview != nil, !plain { inspectionControls } }
-        .background(HostWindowReader(host: host))
-        .onAppear { watchBrushKeys() }
-        .onDisappear { if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }; keyMonitor = nil }
+        .brushSizeKeys(diameter: $model.brushDiameter, isActive: { inspectionMode == .image || inspectionMode == .sources }) { event in
+            guard model.analysis != nil else { return false }
+            return MergeLayersPanel.handleKey(event, indices: layerFrames.map(\.index), selectedLayer: &model.selectedLayer, leaveOut: leaveOut)
+        }
     }
 
     /// The selected layer in its color, and everything else dimmed.
     @ViewBuilder private var highlight: some View {
         if let layer = model.selectedLayer, let mask = model.layerMask, mask.photo == layer {
-            ZStack {
-                Color.black.opacity(0.55)
-                    .mask(Image(decorative: mask.image, scale: 1).resizable().interpolation(.high).colorInvert().luminanceToAlpha())
-                (layerColor(layer) ?? Theme.accent).opacity(0.3)
-                    .mask(Image(decorative: mask.image, scale: 1).resizable().interpolation(.high).luminanceToAlpha())
-            }.allowsHitTesting(false)
+            LayerMaskHighlight(mask: mask.image, color: layerColor(layer) ?? Theme.accent)
         }
     }
 
@@ -435,20 +423,6 @@ struct FocusStackView: View {
         .help(inspectionMode == .relief ? L10n.tr("Drag to orbit; scroll to zoom. Gaps mark missing focus evidence or depth jumps.") :
               (inspectionMode == .depth ? L10n.tr("Focus position in capture order, not physical distance. Hatching marks missing focus evidence.") :
                L10n.tr("Focus evidence from sharpness and agreement. Hatching marks missing focus evidence.")))
-    }
-
-    /// [ and ] make the brush smaller and larger, and the arrows and ⌫ work the layers, unless a text field is being typed in.
-    private func watchBrushKeys() {
-        guard keyMonitor == nil else { return }
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard host.owns(event) else { return event }
-            guard inspectionMode == .image || inspectionMode == .sources else { return event }
-            if layerKey(event) { return nil }
-            guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty, let key = event.charactersIgnoringModifiers,
-                  key == "[" || key == "]", !(event.window?.firstResponder is NSText) else { return event }
-            model.brushDiameter = NightSkyBrushSize.stepped(model.brushDiameter, larger: key == "]")
-            return nil
-        }
     }
 
     // MARK: Toolbar
@@ -493,13 +467,9 @@ struct FocusStackView: View {
     /// the night-sky tools. A brush icon clicked again puts the brush down.
     @ViewBuilder private var paintControls: some View {
         let layer = model.selectedLayer
-        HStack(spacing: 2) {
-            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
-                .help(L10n.tr("Undoes the last brush stroke or reset (⌘Z)"))
-            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
-                .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
-        }
-        NightSkyBrushSize(diameter: $model.brushDiameter)
+        ToolUndoRedoButtons(canUndo: !model.history.undoStack.isEmpty, canRedo: !model.history.redoStack.isEmpty,
+                            undo: model.history.undo, redo: model.history.redo)
+        BrushSizeControl(diameter: $model.brushDiameter)
         ToolIconButton(icon: "bandage", label: L10n.tr("Repair Edge"), on: model.brush == .repair) { use(.repair) }
             .help(L10n.tr("Paint over a halo to repair it from an aligned source. No layer selection needed."))
         HStack(spacing: 2) {
@@ -524,71 +494,27 @@ struct FocusStackView: View {
 
     /// Each included photo is a layer: the areas the result takes from it. Click one to highlight it and paint it.
     private var layers: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text(L10n.tr("Layers")).font(.headline)
-                Spacer()
-                Menu {
-                    Button(L10n.tr("Reset All Layers")) { model.resetPainting(nil) }.disabled(model.settings.strokes.isEmpty)
-                } label: { Image(systemName: "ellipsis.circle") }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-            }.padding(.horizontal, 12).frame(height: 36)
-            Rule()
-            ScrollViewReader { reader in
-                ScrollView {
-                    VStack(spacing: 4) {
-                        ForEach(layerFrames) { frame in layerRow(frame).id(frame.index) }
-                    }.padding(8)
-                }
-                .onChange(of: model.selectedLayer) { _, layer in
-                    if let layer { withAnimation(.easeOut(duration: 0.15)) { reader.scrollTo(layer) } }
-                }
-            }
-        }
-        .frame(width: 260).background(Theme.statusBar)
-        .overlay(alignment: .leading) { Rule(.vertical) }
+        MergeLayersPanel(
+            items: layerFrames.map { frame in
+                MergeLayerItem(index: frame.index, filename: frame.filename, thumbnail: frame.thumbnail, subtitle: nil,
+                               share: model.preview?.contributions[frame.index] ?? 0, isBase: frame.index == model.reference,
+                               isPainted: model.settings.strokes.contains { $0.photo == frame.index },
+                               color: layerColor(frame.index) ?? .gray)
+            },
+            selectedLayer: $model.selectedLayer,
+            hasStrokes: !model.settings.strokes.isEmpty,
+            dimThreshold: 0,
+            leaveOutHelp: L10n.tr("Leave this photo out of the stack (⌫)"),
+            leaveOutMenuTitle: L10n.tr("Leave Out of Stack"),
+            canLeaveOut: canLeaveOut,
+            leaveOut: leaveOut,
+            resetAll: { model.resetPainting(nil) }
+        )
     }
 
     /// Included photos in capture order, as in the strip, so rows stay put while painting changes their shares.
     private var layerFrames: [FocusStackFrameInfo] {
         (model.analysis?.frames ?? []).filter { !model.settings.excluded.contains($0.index) }
-    }
-
-    private func layerRow(_ frame: FocusStackFrameInfo) -> some View {
-        let selected = model.selectedLayer == frame.index
-        let share = model.preview?.contributions[frame.index] ?? 0
-        let painted = model.settings.strokes.contains { $0.photo == frame.index }
-        return HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: Theme.Radius.tag).fill(layerColor(frame.index) ?? .gray).frame(width: 4, height: 38)
-            Group {
-                if let thumbnail = frame.thumbnail { Image(decorative: thumbnail, scale: 1).resizable().scaledToFill() } else { Color.black }
-            }
-            .frame(width: 56, height: 38).clipped()
-            VStack(alignment: .leading, spacing: 2) {
-                Text(frame.filename).font(.system(size: 11, weight: .medium)).lineLimit(1).truncationMode(.middle)
-                HStack(spacing: 4) {
-                    Text(L10n.tr("\(Int((share * 100).rounded()))%")).monospacedDigit()
-                    if frame.index == model.reference { Text(L10n.tr("- Base")) }
-                    if painted { Image(systemName: "paintbrush.pointed.fill").help(L10n.tr("Painted with the layer brushes")) }
-                }.font(.system(size: 10)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-            if selected || hoveredLayer == frame.index {
-                Button { leaveOut(frame.index) } label: { Image(systemName: "minus.circle") }
-                    .buttonStyle(.borderless).disabled(!canLeaveOut(frame.index))
-                    .help(L10n.tr("Leave this photo out of the stack (⌫)"))
-            }
-        }
-        .padding(5)
-        .onHover { hoveredLayer = $0 ? frame.index : (hoveredLayer == frame.index ? nil : hoveredLayer) }
-        .contextMenu {
-            Button(L10n.tr("Leave Out of Stack")) { leaveOut(frame.index) }.disabled(!canLeaveOut(frame.index))
-        }
-        .background(selected ? Theme.accent.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(selected ? Theme.accent : .clear, lineWidth: 1.5))
-        .opacity(share > 0 || painted || selected ? 1 : 0.55)
-        .contentShape(Rectangle())
-        .onTapGesture { model.selectedLayer = selected ? nil : frame.index }
-        .help(L10n.tr("Highlight the areas the result takes from \(frame.filename)"))
     }
 
     /// The reference stays, and so do the last two photos.
@@ -598,36 +524,7 @@ struct FocusStackView: View {
     /// Leaves a photo out of the stack; when it was selected, the next layer is selected instead.
     private func leaveOut(_ index: Int) {
         guard canLeaveOut(index) else { return }
-        let frames = layerFrames
-        if model.selectedLayer == index, let position = frames.firstIndex(where: { $0.index == index }) {
-            let rest = frames.filter { $0.index != index }
-            model.selectedLayer = rest[min(position, rest.count - 1)].index
-        }
-        model.toggle(index)
-    }
-    /// ↑ and ↓ select the layer above or below, ⌫ leaves the selected one out, unless a text field is being typed in.
-    private func layerKey(_ event: NSEvent) -> Bool {
-        guard model.analysis != nil, event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-              !(event.window?.firstResponder is NSText) else { return false }
-        let frames = layerFrames
-        switch event.keyCode {
-        case 125, 126:
-            guard !frames.isEmpty else { return false }
-            let position = model.selectedLayer.flatMap { layer in frames.firstIndex { $0.index == layer } }
-            let next = switch (position, event.keyCode == 125) {
-            case (nil, true): 0
-            case (nil, false): frames.count - 1
-            case (let p?, true): min(frames.count - 1, p + 1)
-            case (let p?, false): max(0, p - 1)
-            }
-            model.selectedLayer = frames[next].index
-            return true
-        case 51, 117:
-            guard let layer = model.selectedLayer else { return false }
-            leaveOut(layer)
-            return true
-        default: return false
-        }
+        MergeLayersPanel.leaveOut(index, from: layerFrames.map(\.index), selectedLayer: &model.selectedLayer, toggle: model.toggle)
     }
 
     private func layerColor(_ index: Int) -> Color? {
@@ -678,59 +575,4 @@ struct FocusStackView: View {
     }
 }
 
-/// Painting the selected layer over the preview: each drag lays dabs half a radius apart, committed when the drag ends so
-/// the preview redraws once per stroke. The stroke being drawn shows in the layer's color; the redrawn highlight then
-/// shows what changed.
-struct FocusStackBrush: View {
-    let mode: FocusStackBrushMode?
-    /// The brush's width on screen in points, whatever the zoom, so a zoomed preview paints finer.
-    let diameter: CGFloat
-    let color: Color
-    /// The dabs of one stroke, in fractions of the preview's width and height, with radii in fractions of its width.
-    let commit: ([(x: Double, y: Double, radius: Double)]) -> Void
-    @State private var pending: [(x: Double, y: Double, radius: Double)] = []
-    /// Where the stroke being drawn began; a drag starting elsewhere is a new stroke, so dabs a cancelled drag left
-    /// behind are dropped rather than committed with it.
-    @State private var strokeStart: CGPoint?
-    @State private var pointer: CGPoint?
-    var body: some View {
-        GeometryReader { geometry in
-            let size = geometry.size
-            Canvas { context, size in
-                guard let mode else { return }
-                var path = Path()
-                for dab in pending {
-                    let r = dab.radius * size.width
-                    path.addEllipse(in: CGRect(x: dab.x * size.width - r, y: dab.y * size.height - r, width: 2 * r, height: 2 * r))
-                }
-                context.fill(path, with: .color(mode != .remove ? color.opacity(0.35) : .black.opacity(0.5)))
-                if let pointer {
-                    let ring = Path(ellipseIn: CGRect(x: pointer.x - diameter / 2, y: pointer.y - diameter / 2, width: diameter, height: diameter))
-                    context.stroke(ring, with: .color(.black.opacity(0.6)), lineWidth: 3)
-                    context.stroke(ring, with: .color(.white.opacity(0.9)), lineWidth: 1)
-                }
-            }
-            .contentShape(Rectangle())
-            .onContinuousHover { phase in if case .active(let location) = phase { pointer = location } else { pointer = nil } }
-            .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    pointer = value.location
-                    if strokeStart != value.startLocation { strokeStart = value.startLocation; pending = [] }
-                    let radius = Double(diameter / 2 / max(1, size.width))
-                    let point = (x: Double(max(0, min(1, value.location.x / size.width))), y: Double(max(0, min(1, value.location.y / size.height))), radius: radius)
-                    guard let last = pending.last else { pending.append(point); return }
-                    let step = radius * size.width / 2, distance = hypot((point.x - last.x) * size.width, (point.y - last.y) * size.height)
-                    guard distance >= step else { return }
-                    let count = Int((distance / step).rounded(.up))
-                    for i in 1...count {
-                        let t = Double(i) / Double(count)
-                        pending.append((x: last.x + (point.x - last.x) * t, y: last.y + (point.y - last.y) * t, radius: radius))
-                    }
-                }
-                .onEnded { _ in commit(pending); pending = []; strokeStart = nil })
-            .allowsHitTesting(mode != nil)
-            // Putting the brush down or switching it cancels a drag without ending it; its dabs aren't a stroke.
-            .onChange(of: mode) { pending = []; strokeStart = nil }
-        }
-    }
-}
+

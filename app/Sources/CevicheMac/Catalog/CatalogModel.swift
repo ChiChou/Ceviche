@@ -72,11 +72,13 @@ final class CatalogModel: ObservableObject {
     var canStartJob: Bool { !interactionBusy && maintenance == nil }
     /// Imports need somewhere to go: the catalog, or the folder shown. The index of browsed folders is neither.
     var canImport: Bool { canStartJob && (!isFolderIndex || filter.folder != nil) }
-    /// A photo tool fills the window (a merge, stack, night sky, timelapse, deflicker, noise reduction or negative):
-    /// the others wait until it closes.
+    /// A full-window tool, culling workspace, or importer fills the window: other tools wait until it closes.
     var toolOpen: Bool {
-        panoramaMerge != nil || hdrMerge != nil || photoStack != nil || nightSky != nil || focusStack != nil || pixelShift != nil || bestFaces != nil || matchSeries != nil || chartProfile != nil || filters != nil
+        panoramaMerge != nil || hdrMerge != nil || photoStack != nil || nightSky != nil || focusStack != nil
+            || pixelShift != nil || bestFaces != nil || matchSeries != nil || chartProfile != nil || filters != nil
             || timelapse != nil || exposureRamp != nil || denoise != nil || negative != nil || wideAngle != nil
+            || idPhoto != nil || cullingAssistant != nil || problemPhotos != nil || tidyPairs != nil
+            || faceCheck != nil || cardImport != nil || showingCameraImport
     }
     let activity = ActivityCenter.shared
     /// What the menu bar observes in place of the whole model.
@@ -905,7 +907,8 @@ final class CatalogModel: ObservableObject {
         cameraImporter.stopDiscovery()
         folderFailures = [:]; isFolderIndex = false; folderEditsTask?.cancel(); folderEditsTask = nil; libraryRoot = nil
         showingPhotosImport = false
-        cardImport = nil; panoramaMerge = nil; hdrMerge = nil; photoStack = nil; pixelShift = nil; bestFaces = nil; matchSeries = nil; chartProfile = nil; filters = nil; nightSky = nil; focusStack = nil; cullingAssistant = nil; problemPhotos = nil; tidyPairs = nil; faceCheck = nil; cullingScanner.reset(); timelapse = nil; exposureRamp = nil
+        cardImport = nil; panoramaMerge = nil; hdrMerge = nil; photoStack = nil; pixelShift = nil; bestFaces = nil; matchSeries = nil; chartProfile = nil; filters = nil; nightSky = nil; focusStack = nil; negative = nil; cullingAssistant = nil; problemPhotos = nil; tidyPairs = nil; faceCheck = nil; cullingScanner.reset(); timelapse = nil; exposureRamp = nil
+        nightSkyHistory = nil; focusStackHistory = nil; hdrMergeHistory = nil; photoStackHistory = nil; negativeHistory = nil
         preferences.removeObject(forKey: "catalogRoot")
         preferences.set(true, forKey: "catalogClosed")
     }

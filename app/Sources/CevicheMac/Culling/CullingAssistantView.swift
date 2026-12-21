@@ -60,7 +60,7 @@ final class CullingAssistantModel: ObservableObject {
                 reports.merge(try await store.cullingReports(assets.map(\.id))) { landed, _ in landed }
                 guard !Task.isCancelled else { return }
                 replan()
-                let pending = assets.filter { reports[$0.id] == nil }
+                let pending = assets.filter { reports[$0.id] == nil && unmeasured[$0.id] == nil }
                 updateStage()
                 if !pending.isEmpty { scanner.urgent = true; added = scanner.enqueue(pending, store: store, root: root, first: true) }
             } catch { abort(catalog: catalog, error) }

@@ -21,7 +21,11 @@ struct RetouchSlider: View {
             HStack(spacing: 6) {
                 Text(title); Spacer()
                 EditableValue(label: label ?? "\(Int((value.wrappedValue * 100).rounded()))%", value: value.wrappedValue, range: range, scale: 100,
-                              title: title, width: 56, size: 12) { value.wrappedValue = $0 }.foregroundStyle(.secondary)
+                              title: title, width: 56, size: 12,
+                              editing: { active in
+                                  guard gesture else { return }
+                                  if active { model.beginGesture() } else { model.endGesture(); ended?() }
+                              }) { value.wrappedValue = $0 }.foregroundStyle(.secondary)
                 if let measure {
                     Button(action: measure) { Image(systemName: "wand.and.stars").font(.system(size: 11)) }
                         .buttonStyle(.plain).foregroundStyle(.secondary).help(L10n.tr("Measure Again")).accessibilityLabel(L10n.tr("Measure Again"))

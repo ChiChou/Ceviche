@@ -62,7 +62,7 @@ enum PixelShiftAligner {
 
         var sumReference = 0.0, sumFrame = 0.0
         for (x, y) in points { sumReference += Double(reference.block(x, y)); sumFrame += Double(frame.block(x, y)) }
-        var gain = Float(sumReference / max(sumFrame, 1e-9))
+        let gain = Float(sumReference / max(sumFrame, 1e-9))
 
         if let known {
             return measured(reference: reference, frame: frame, points: points, gain: gain, dx: known.dx, dy: known.dy, tx: Float(known.dx), ty: Float(known.dy))

@@ -47,23 +47,10 @@ public enum LivePhoto {
         var properties: [CFString: Any] = [kCGImagePropertyOrientation: 1, kCGImageDestinationLossyCompressionQuality: 0.9,
                                           // Apple's maker note tag 17 is the identifier the movie repeats.
                                           kCGImagePropertyMakerAppleDictionary: ["17": identifier]]
-        if let source, let file = CGImageSourceCreateWithURL(source as CFURL, nil),
-           let original = CGImageSourceCopyPropertiesAtIndex(file, 0, nil) as? [String: Any] {
-            if let exif = original[kCGImagePropertyExifDictionary as String] as? [String: Any] {
-                let keys: [CFString] = [kCGImagePropertyExifExposureTime, kCGImagePropertyExifFNumber, kCGImagePropertyExifISOSpeedRatings,
-                                        kCGImagePropertyExifDateTimeOriginal, kCGImagePropertyExifDateTimeDigitized, kCGImagePropertyExifSubsecTimeOriginal,
-                                        kCGImagePropertyExifOffsetTimeOriginal, kCGImagePropertyExifFocalLength, kCGImagePropertyExifLensModel, kCGImagePropertyExifLensMake]
-                var clean: [String: Any] = [:]
-                for key in keys { clean[key as String] = exif[key as String] }
-                clean[kCGImagePropertyExifPixelXDimension as String] = still.width
-                clean[kCGImagePropertyExifPixelYDimension as String] = still.height
-                properties[kCGImagePropertyExifDictionary] = clean
-            }
-            if let tiff = original[kCGImagePropertyTIFFDictionary as String] as? [String: Any] {
-                var clean: [String: Any] = [:]
-                for key in [kCGImagePropertyTIFFMake, kCGImagePropertyTIFFModel, kCGImagePropertyTIFFDateTime] { clean[key as String] = tiff[key as String] }
-                properties[kCGImagePropertyTIFFDictionary] = clean
-            }
+        if let source, let original = PanoramaDecoder.imageProperties(source) {
+            let capture = ImagePrimitives.captureMetadata(from: original, width: still.width, height: still.height)
+            if let exif = capture.exif { properties[kCGImagePropertyExifDictionary] = exif }
+            if !capture.tiff.isEmpty { properties[kCGImagePropertyTIFFDictionary] = capture.tiff }
         }
         guard let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.heic.identifier as CFString, 1, nil) else {
             throw EditorError.invalidDocument(L10n.tr("The installed system cannot encode HEIF."))

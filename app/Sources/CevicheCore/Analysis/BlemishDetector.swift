@@ -21,7 +21,12 @@ public enum BlemishDetector {
             regions = (request.results ?? []).map { ($0.boundingBox, $0.landmarks) }
         }
         guard !regions.isEmpty else { return (0, []) }
-        let model = try VNCoreMLModel(for: MLModel(contentsOf: modelURL))
+        let model: VNCoreMLModel
+        if modelURL.standardizedFileURL == BundledModel.blemishes.url?.standardizedFileURL {
+            model = try BundledModelCache.shared.visionModel(.blemishes)
+        } else {
+            model = try VNCoreMLModel(for: MLModel(contentsOf: modelURL))
+        }
         let frame = CGRect(x: 0, y: 0, width: image.width, height: image.height)
         func search(_ b: CGRect, features: VNFaceLandmarks2D?, contextScale: Double) throws -> [Candidate] {
             var found: [Candidate] = []
@@ -101,9 +106,7 @@ public enum BlemishDetector {
 extension RawRenderer {
     /// `faces`, when given, keeps only spots on those faces (Vision face boxes, a little grown).
     public func blemishStrokes(_ settings: Adjustments, modelURL: URL, sensitivity: Double, region: CGRect? = nil, faces only: [CGRect]? = nil) throws -> (faces: Int, strokes: [RetouchStroke]) {
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.masks = []; base.postCropVignette = PostCropVignette()
-        let input = try pipeline(base, maxDimension: 4000)
+        let input = try pipeline(settings.forRetouchAnalysis(), maxDimension: 4000)
         guard let image = context.createCGImage(input, from: input.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)) else { throw EditorError.render }
         let (faces, spots) = try BlemishDetector.candidates(in: image, modelURL: modelURL, sensitivity: sensitivity, region: region)
         let w = Double(image.width), h = Double(image.height), side = min(w, h)

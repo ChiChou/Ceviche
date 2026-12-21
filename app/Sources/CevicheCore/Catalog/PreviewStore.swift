@@ -85,7 +85,7 @@ public actor PreviewStore {
         try await pool.write { db in
             for chunk in Self.chunks(assetIDs) {
                 try CatalogPreview.filter(chunk.contains(Columns.assetID)).deleteAll(db)
-                let list = String(decoding: try JSONEncoder().encode(chunk), as: UTF8.self)
+                let list = try CatalogStore.jsonList(chunk)
                 try db.execute(sql: "DELETE FROM faceTile WHERE assetID IN (SELECT value FROM json_each(?))", arguments: [list])
             }
         }

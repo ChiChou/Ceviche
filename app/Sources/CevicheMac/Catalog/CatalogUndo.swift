@@ -46,22 +46,34 @@ extension CatalogModel {
         })
     }
 
+    /// Copies only the metadata fields that differ between `old` and `new` from `source` onto `value`, preserving
+    /// unrelated fields edited since.
+    private static func carryMetadata(_ source: CatalogMetadata, from old: CatalogMetadata, to new: CatalogMetadata, onto value: inout CatalogMetadata) {
+        let text: [WritableKeyPath<CatalogMetadata, String>] = [\.title, \.caption, \.keywords, \.captureDay]
+        for path in text where old[keyPath: path] != new[keyPath: path] { value[keyPath: path] = source[keyPath: path] }
+        if old.rating != new.rating { value.rating = source.rating }
+        if old.review != new.review { value.review = source.review }
+        if old.label != new.label { value.label = source.label }
+        if old.latitude != new.latitude || old.longitude != new.longitude || old.locationSource != new.locationSource {
+            value.latitude = source.latitude; value.longitude = source.longitude; value.locationSource = source.locationSource
+        }
+    }
+
     /// Inspector edits restore only the fields that changed, so later ratings are kept.
     func registerMetadataUndo(assetID: String, from old: CatalogMetadata, to new: CatalogMetadata) {
         let fields: [(String, WritableKeyPath<CatalogMetadata, String>)] = [(L10n.tr("Title"), \.title), (L10n.tr("Caption"), \.caption), (L10n.tr("Keywords"), \.keywords), (L10n.tr("Capture Date"), \.captureDay)]
         let changed = fields.filter { old[keyPath: $0.1] != new[keyPath: $0.1] }
         let ratingChanged = old.rating != new.rating, reviewChanged = old.review != new.review, labelChanged = old.label != new.label
-        guard !changed.isEmpty || ratingChanged || reviewChanged || labelChanged else { return }
-        let culling = [ratingChanged, reviewChanged, labelChanged].filter { $0 }.count
-        let name = changed.count == 1 && culling == 0 ? changed[0].0
-            : changed.isEmpty && culling == 1 ? (ratingChanged ? L10n.tr("Rating") : reviewChanged ? L10n.tr("Review") : L10n.tr("Label")) : L10n.tr("Metadata")
+        let locationChanged = old.latitude != new.latitude || old.longitude != new.longitude || old.locationSource != new.locationSource
+        guard !changed.isEmpty || ratingChanged || reviewChanged || labelChanged || locationChanged else { return }
+        let other = [ratingChanged, reviewChanged, labelChanged, locationChanged].filter { $0 }.count
+        let name = changed.count == 1 && other == 0 ? changed[0].0
+            : changed.isEmpty && other == 1 ? (ratingChanged ? L10n.tr("Rating") : reviewChanged ? L10n.tr("Review") : labelChanged ? L10n.tr("Label") : L10n.tr("Metadata"))
+            : L10n.tr("Metadata")
         func apply(_ source: CatalogMetadata) -> (CatalogStore) async throws -> Void {
             { store in
                 var value = try await store.asset(assetID).metadata
-                for (_, path) in changed { value[keyPath: path] = source[keyPath: path] }
-                if ratingChanged { value.rating = source.rating }
-                if reviewChanged { value.review = source.review }
-                if labelChanged { value.label = source.label }
+                Self.carryMetadata(source, from: old, to: new, onto: &value)
                 try await store.updateMetadata(value, assetID: assetID)
             }
         }
@@ -72,22 +84,12 @@ extension CatalogModel {
     /// changed on each photo, so edits made since in other fields are kept.
     func registerBatchMetadataUndo(_ changes: [(id: String, old: CatalogMetadata, new: CatalogMetadata)], name: String = L10n.tr("AI Changes")) {
         guard !changes.isEmpty else { return }
-        func carry(_ source: CatalogMetadata, from old: CatalogMetadata, to new: CatalogMetadata, onto value: inout CatalogMetadata) {
-            let text: [WritableKeyPath<CatalogMetadata, String>] = [\.title, \.caption, \.keywords, \.captureDay]
-            for path in text where old[keyPath: path] != new[keyPath: path] { value[keyPath: path] = source[keyPath: path] }
-            if old.rating != new.rating { value.rating = source.rating }
-            if old.review != new.review { value.review = source.review }
-            if old.label != new.label { value.label = source.label }
-            if old.latitude != new.latitude || old.longitude != new.longitude || old.locationSource != new.locationSource {
-                value.latitude = source.latitude; value.longitude = source.longitude; value.locationSource = source.locationSource
-            }
-        }
         func apply(undo: Bool) -> (CatalogStore) async throws -> Void {
             { store in
                 var values: [String: CatalogMetadata] = [:]
                 for change in changes {
                     var value = try await store.asset(change.id).metadata
-                    carry(undo ? change.old : change.new, from: change.old, to: change.new, onto: &value)
+                    Self.carryMetadata(undo ? change.old : change.new, from: change.old, to: change.new, onto: &value)
                     values[change.id] = value
                 }
                 try await store.updateMetadata(values)

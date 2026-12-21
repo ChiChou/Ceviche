@@ -14,16 +14,20 @@ final class PhotoStackGPU {
     private var texture: MTLTexture?
 
     init(device: MTLDevice) throws {
-        guard let queue = device.makeCommandQueue() else { throw EditorError.noGPU }
-        // The thresholds are PhotoStackReduce's, so both paths reduce alike.
-        let constants = """
-        constant float CLIP = \(PhotoStackReduce.clip)f, CLIP_FLOOR = \(PhotoStackReduce.clipFloor)f, CLIP_ABSOLUTE = \(PhotoStackReduce.clipAbsolute)f;
-        """
-        let source = Self.source.replacingOccurrences(of: "// CONSTANTS", with: constants)
-        let library = try device.makeLibrary(source: source, options: nil)
-        func pipeline(_ name: String) throws -> MTLComputePipelineState { try device.makeComputePipelineState(function: library.makeFunction(name: name)!) }
-        self.device = device; self.queue = queue
-        storePipeline = try pipeline("stack_store"); reducePipeline = try pipeline("stack_reduce")
+        self.device = device
+        self.queue = try MetalRuntime.queue(for: device)
+        let pipelines = try MetalRuntime.computePipelines(
+            for: device, name: "PhotoStackGPU",
+            source: {
+                // The thresholds are PhotoStackReduce's, so both paths reduce alike.
+                let constants = """
+                constant float CLIP = \(PhotoStackReduce.clip)f, CLIP_FLOOR = \(PhotoStackReduce.clipFloor)f, CLIP_ABSOLUTE = \(PhotoStackReduce.clipAbsolute)f;
+                """
+                return Self.source.replacingOccurrences(of: "// CONSTANTS", with: constants)
+            },
+            functions: ["stack_store", "stack_reduce"])
+        storePipeline = pipelines["stack_store"]!
+        reducePipeline = pipelines["stack_reduce"]!
     }
 
     /// Mirrors `StoreParameters` in the shader.
@@ -41,16 +45,10 @@ final class PhotoStackGPU {
     func store(_ image: CIImage, into buffer: MTLBuffer, offset: Int, width: Int, height: Int, context: CIContext,
                inverse: HDRSimilarity, gain: Float) throws {
         let sourceWidth = Int(image.extent.width.rounded(.down)), sourceHeight = Int(image.extent.height.rounded(.down))
-        if texture == nil || texture!.width != sourceWidth || texture!.height != sourceHeight {
-            // Half floats: the photo is stored as Float16.
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: sourceWidth, height: sourceHeight, mipmapped: false)
-            descriptor.usage = [.shaderRead, .shaderWrite, .renderTarget]; descriptor.storageMode = .private
-            texture = device.makeTexture(descriptor: descriptor)
+        guard let commands = queue.makeCommandBuffer(),
+              let texture = MetalRuntime.renderFlipped(image, into: &texture, device: device, commands: commands, context: context, width: sourceWidth, height: sourceHeight) else {
+            throw PanoramaError.message(L10n.tr("The GPU couldn’t stack these photos."))
         }
-        guard let texture, let commands = queue.makeCommandBuffer() else { throw PanoramaError.message(L10n.tr("The GPU couldn’t stack these photos.")) }
-        let flipped = image.transformed(by: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(sourceHeight)))
-        context.render(flipped, to: texture, commandBuffer: commands, bounds: CGRect(x: 0, y: 0, width: sourceWidth, height: sourceHeight),
-                       colorSpace: PanoramaDecoder.space)
         let l = inverse.linear
         var parameters = StoreParameters(width: UInt32(width), height: UInt32(height), sourceWidth: UInt32(sourceWidth), sourceHeight: UInt32(sourceHeight),
                                          m00: Float(l[0][0]), m01: Float(l[1][0]), m10: Float(l[0][1]), m11: Float(l[1][1]),
@@ -60,11 +58,9 @@ final class PhotoStackGPU {
         encoder.setTexture(texture, index: 0)
         encoder.setBuffer(buffer, offset: offset, index: 0)
         encoder.setBytes(&parameters, length: MemoryLayout<StoreParameters>.stride, index: 1)
-        dispatch(encoder, storePipeline, width: width, height: height)
+        MetalRuntime.dispatch2D(encoder, storePipeline, width: width, height: height)
         encoder.endEncoding()
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
     }
 
     /// Reduces the stored photos band by band: each band's rows of every photo are gathered into one buffer (photo-major),
@@ -73,6 +69,9 @@ final class PhotoStackGPU {
                 progress: (Double) -> Void, cancelled: () -> Bool) throws -> PanoramaRaster {
         texture = nil
         let frames = store.count, rowBytes = width * 8
+        guard frames <= PhotoStacker.gpuFrameLimit else {
+            throw PanoramaError.message(L10n.tr("The GPU couldn’t stack these photos."))
+        }
         let bandRows = max(1, min(height, (256 << 20) / max(1, rowBytes * frames)))
         guard let band = device.makeBuffer(length: bandRows * rowBytes * frames, options: .storageModeShared),
               let result = device.makeBuffer(length: bandRows * width * 16, options: .storageModeShared) else {
@@ -94,22 +93,14 @@ final class PhotoStackGPU {
             encoder.setBuffer(band, offset: 0, index: 0)
             encoder.setBuffer(result, offset: 0, index: 1)
             encoder.setBytes(&parameters, length: MemoryLayout<ReduceParameters>.stride, index: 2)
-            let w = reducePipeline.maxTotalThreadsPerThreadgroup
-            encoder.dispatchThreads(MTLSize(width: pixels, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: 1, depth: 1))
+            MetalRuntime.dispatch1D(encoder, reducePipeline, count: pixels)
             encoder.endEncoding()
-            GPUForeground.wait(); commands.commit()
-            commands.waitUntilCompleted()
-            if let error = commands.error { throw error }
-            rgba.withUnsafeMutableBytes { memcpy($0.baseAddress! + row * width * 16, result.contents(), pixels * 16) }
+            try MetalRuntime.commitAndWait(commands)
+            rgba.withUnsafeMutableBytes { _ = memcpy($0.baseAddress! + row * width * 16, result.contents(), pixels * 16) }
             row += rows
             progress(Double(row) / Double(height))
         }
         return PanoramaRaster(width: width, height: height, rgba: rgba)
-    }
-
-    private func dispatch(_ encoder: MTLComputeCommandEncoder, _ pipeline: MTLComputePipelineState, width: Int, height: Int) {
-        let w = pipeline.threadExecutionWidth, h = max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
     }
 
     private static let source = """

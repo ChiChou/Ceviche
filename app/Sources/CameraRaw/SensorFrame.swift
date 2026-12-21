@@ -68,6 +68,11 @@ public struct SensorFrame: Sendable {
             return try LosslessJPEG.decode(data, offset: offset, length: length, width: width, height: height)
         }
     }
+    /// A Bayer pattern: one red, two greens, one blue.
+    static func isValidBayer(_ pattern: [Int]) -> Bool {
+        pattern.count == 4 && pattern.allSatisfy { (0...2).contains($0) } && pattern.filter { $0 == 1 }.count == 2
+            && pattern.contains(0) && pattern.contains(2)
+    }
 }
 
 /// The four CFA positions' values for levels a camera lists red, green, green, blue.

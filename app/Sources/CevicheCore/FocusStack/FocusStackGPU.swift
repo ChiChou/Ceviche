@@ -12,17 +12,13 @@ final class FocusStackGPU {
     private let pipelines: [String: MTLComputePipelineState]
 
     init(device: MTLDevice) {
-        let queue = device.makeCommandQueue()!
-        let options = MTLCompileOptions()
+        self.device = device
+        self.queue = try! MetalRuntime.queue(for: device)
         // Precise exp and log keep the blend within float rounding of the CPU's.
-        options.mathMode = .safe
-        // Fixed source: a kernel that doesn't compile is a bug.
-        let library = try! device.makeLibrary(source: Self.source, options: options)
-        var pipelines: [String: MTLComputePipelineState] = [:]
-        for name in ["fs_warp", "fs_proxy", "fs_blur", "fs_band", "fs_labels", "fs_normalize", "fs_weigh", "fs_reduce", "fs_pyramid", "fs_collapse"] {
-            pipelines[name] = try! device.makeComputePipelineState(function: library.makeFunction(name: name)!)
-        }
-        self.device = device; self.queue = queue; self.pipelines = pipelines
+        self.pipelines = try! MetalRuntime.computePipelines(
+            for: device, name: "FocusStackGPU", source: { Self.source },
+            functions: ["fs_warp", "fs_proxy", "fs_blur", "fs_band", "fs_labels", "fs_normalize", "fs_weigh", "fs_reduce", "fs_pyramid", "fs_collapse"],
+            safeMath: true)
     }
 
     /// Mirrors `Warp` in the shader.
@@ -60,8 +56,7 @@ final class FocusStackGPU {
             var w = layout.width, h = layout.height
             let count = layout.blending == .labels ? 1 : layout.levels
             for _ in 0..<count {
-                guard let level = buffer(w * h * 16), let sum = buffer(w * h * 16) else { return nil }
-                memset(sum.contents(), 0, sum.length)
+                guard let level = buffer(w * h * 16), let sum = MappedBuffer.zeroedLarge(device, length: w * h * 16) else { return nil }
                 levels.append((w, h, level)); sums.append(sum)
                 w = (w + 1) / 2; h = (h + 1) / 2
             }
@@ -91,21 +86,18 @@ final class FocusStackGPU {
     /// One aligned, exposure-matched source for the repair brush. Uses the fusion's exact cubic sampler.
     func aligned(_ image: CIImage, layout: FocusStackLayout, step: FocusStackFrameStep, context: CIContext) throws -> MTLBuffer {
         let w = Int(image.extent.width), h = Int(image.extent.height)
-        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: w, height: h, mipmapped: false)
-        descriptor.usage = [.shaderRead, .shaderWrite, .renderTarget]; descriptor.storageMode = .private
-        guard let texture = device.makeTexture(descriptor: descriptor), let commands = queue.makeCommandBuffer(),
+        var texture: MTLTexture?
+        guard let commands = queue.makeCommandBuffer(),
+              let target = MetalRuntime.renderFlipped(image, into: &texture, device: device, commands: commands, context: context, width: w, height: h),
               let out = MappedBuffer.large(device, length: layout.width * layout.height * 16) else { throw fail() }
-        let flipped = image.transformed(by: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(h)))
-        context.render(flipped, to: texture, commandBuffer: commands, bounds: CGRect(x: 0, y: 0, width: w, height: h), colorSpace: PanoramaDecoder.space)
         let l = step.inverse.linear
         var warp = Warp(width: UInt32(layout.width), height: UInt32(layout.height), sourceWidth: UInt32(w), sourceHeight: UInt32(h),
                         m00: Float(l[0][0]), m01: Float(l[1][0]), m10: Float(l[0][1]), m11: Float(l[1][1]),
                         tx: Float(step.inverse.translation.x), ty: Float(step.inverse.translation.y), gain: step.gain)
         try dispatch(commands, "fs_warp", layout.width, layout.height) { e in
-            e.setTexture(texture, index: 0); e.setBuffer(out, offset: 0, index: 0); e.setBytes(&warp, length: MemoryLayout<Warp>.stride, index: 1)
+            e.setTexture(target, index: 0); e.setBuffer(out, offset: 0, index: 0); e.setBytes(&warp, length: MemoryLayout<Warp>.stride, index: 1)
         }
-        GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
         return out
     }
 
@@ -113,17 +105,9 @@ final class FocusStackGPU {
     func add(_ image: CIImage, to fusion: Fusion, context: CIContext, step: FocusStackFrameStep, isReference: Bool) throws {
         let layout = fusion.layout
         let sourceWidth = Int(image.extent.width.rounded(.down)), sourceHeight = Int(image.extent.height.rounded(.down))
-        if fusion.texture == nil || fusion.texture!.width != sourceWidth || fusion.texture!.height != sourceHeight {
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: sourceWidth, height: sourceHeight, mipmapped: false)
-            descriptor.usage = [.shaderRead, .shaderWrite, .renderTarget]; descriptor.storageMode = .private
-            fusion.texture = device.makeTexture(descriptor: descriptor)
-        }
-        guard let texture = fusion.texture, let commands = queue.makeCommandBuffer(),
+        guard let commands = queue.makeCommandBuffer(),
+              let texture = MetalRuntime.renderFlipped(image, into: &fusion.texture, device: device, commands: commands, context: context, width: sourceWidth, height: sourceHeight),
               let prior = device.makeBuffer(bytes: step.prior, length: step.prior.count * 4) else { throw fail() }
-        // Core Image's origin is the bottom left; flip so texture row 0 is the photo's top row, as on the CPU.
-        let flipped = image.transformed(by: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(sourceHeight)))
-        context.render(flipped, to: texture, commandBuffer: commands, bounds: CGRect(x: 0, y: 0, width: sourceWidth, height: sourceHeight),
-                       colorSpace: PanoramaDecoder.space)
         let l = step.inverse.linear
         var warp = Warp(width: UInt32(layout.width), height: UInt32(layout.height), sourceWidth: UInt32(sourceWidth), sourceHeight: UInt32(sourceHeight),
                         m00: Float(l[0][0]), m01: Float(l[1][0]), m10: Float(l[0][1]), m11: Float(l[1][1]),
@@ -177,9 +161,7 @@ final class FocusStackGPU {
                 }
             }
         }
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
     }
 
     /// A separable Gaussian, rows into `scratch`, then columns into `output`.
@@ -221,9 +203,7 @@ final class FocusStackGPU {
             }
             result = fusion.levels[0].buffer
         }
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
         let count = layout.width * layout.height * 4
         let rgba = [Float](unsafeUninitializedCapacity: count) { out, initialized in
             memcpy(out.baseAddress!, result.contents(), count * 4); initialized = count
@@ -236,8 +216,7 @@ final class FocusStackGPU {
         guard let pipeline = pipelines[name], let encoder = commands.makeComputeCommandEncoder() else { throw fail() }
         encoder.setComputePipelineState(pipeline)
         setup(encoder)
-        let w = pipeline.threadExecutionWidth, h = max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
         encoder.endEncoding()
     }
 

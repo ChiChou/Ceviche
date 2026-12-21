@@ -151,8 +151,7 @@ public actor RawRenderer {
         let type = CGImageSourceGetType(imageSource).map { $0 as String }
         // Some Sony ARWs are identified as TIFF when opened from Data. The URL decoder
         // uses the extension and camera metadata to select the correct RAW codec.
-        let rawExtensions: Set<String> = ["arw", "srf", "sr2", "dng", "nef", "nrw", "cr2", "cr3", "crw", "raf", "orf", "rw2", "pef", "rwl", "3fr", "iiq"]
-        let rawType = type.flatMap { UTType($0) }?.conforms(to: .rawImage) == true || rawExtensions.contains(sourceURL.pathExtension.lowercased())
+        let rawType = type.flatMap { UTType($0) }?.conforms(to: .rawImage) == true || CatalogImporter.rawExtensions.contains(sourceURL.pathExtension.lowercased())
         // CIRAWFilter also accepts rendered JPEGs; route those through the bitmap pipeline.
         let candidate = rawType ? CIRAWFilter(imageURL: sourceURL) : nil
         let raw = candidate.flatMap { $0.nativeSize.width > 0 && $0.nativeSize.height > 0 ? $0 : nil }

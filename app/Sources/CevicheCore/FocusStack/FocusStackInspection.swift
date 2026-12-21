@@ -42,12 +42,13 @@ public final class FocusStackInspectionRenderer {
 
     public init(device: MTLDevice) throws {
         self.device = device
-        guard let queue = device.makeCommandQueue() else { throw Self.failure() }
-        self.queue = queue
-        let options = MTLCompileOptions(); options.mathMode = .safe
-        let library = try device.makeLibrary(source: Self.shader, options: options)
-        reduce = try device.makeComputePipelineState(function: library.makeFunction(name: "inspect_reduce")!)
-        crop = try device.makeComputePipelineState(function: library.makeFunction(name: "inspect_crop")!)
+        self.queue = try MetalRuntime.queue(for: device)
+        let library = try MetalRuntime.library(for: device, name: "FocusStackInspection", source: { Self.shader }, safeMath: true)
+        let compute = try MetalRuntime.computePipelines(
+            for: device, name: "FocusStackInspection", source: { Self.shader },
+            functions: ["inspect_reduce", "inspect_crop"], safeMath: true)
+        reduce = compute["inspect_reduce"]!
+        crop = compute["inspect_crop"]!
         func pipeline(_ vertex: String, _ fragment: String, depth: Bool) throws -> MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
             descriptor.vertexFunction = library.makeFunction(name: vertex)
@@ -72,9 +73,9 @@ public final class FocusStackInspectionRenderer {
                           _ body: (MTLComputeCommandEncoder) -> Void) throws {
         guard let commands = queue.makeCommandBuffer(), let encoder = commands.makeComputeCommandEncoder() else { throw Self.failure() }
         encoder.setComputePipelineState(pipeline); body(encoder)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: 16, height: 8, depth: 1))
-        encoder.endEncoding(); GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
+        encoder.endEncoding()
+        try MetalRuntime.commitAndWait(commands)
     }
 
     /// Stream one focus plane at a time: GPU scratch does not grow with the bracket length.

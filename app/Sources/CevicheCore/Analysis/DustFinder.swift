@@ -125,9 +125,7 @@ extension RawRenderer {
     }
     /// The photo in the retouch frame as 8-bit sRGB, row 0 at the top.
     func dustImage(_ settings: Adjustments, maxDimension: Double) throws -> RGBAImage {
-        var base = settings
-        base.masks = []; base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.postCropVignette = PostCropVignette()
-        let image = try pipeline(base, maxDimension: maxDimension)
+        let image = try pipeline(settings.forRetouchAnalysis(), maxDimension: maxDimension)
         let extent = image.extent.integral
         let w = Int(extent.width), h = Int(extent.height)
         guard w > 0, h > 0 else { throw EditorError.render }

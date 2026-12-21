@@ -39,9 +39,11 @@ public final class TimelapseWriter: @unchecked Sendable {
     public init(url: URL, settings: TimelapseSettings, size: CGSize, frames: Int, metadata: TimelapseMetadata? = nil) throws {
         self.url = url; self.size = size; frameCount = frames
         let container = settings.fileContainer
-        workspace = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url, create: true)
-        do { writer = try AVAssetWriter(outputURL: workspace.appendingPathComponent("video.\(container.fileExtension)"), fileType: container.fileType) }
-        catch { try? FileManager.default.removeItem(at: workspace); throw error }
+        let staging = try FileManager.default.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: url, create: true)
+        var initialized = false
+        defer { if !initialized { try? FileManager.default.removeItem(at: staging) } }
+        workspace = staging
+        writer = try AVAssetWriter(outputURL: staging.appendingPathComponent("video.\(container.fileExtension)"), fileType: container.fileType)
         // The index goes at the front, so a player or a site can start before the whole file arrives.
         writer.shouldOptimizeForNetworkUse = true
         if let metadata { writer.metadata = Self.items(metadata, container: container) }
@@ -79,6 +81,7 @@ public final class TimelapseWriter: @unchecked Sendable {
             passes = stream
             passesLeft = stream.makeAsyncIterator()
         }
+        initialized = true
     }
     private var temporaryURL: URL { writer.outputURL }
     /// Whether the encoder took more than one pass; known once writing has begun.

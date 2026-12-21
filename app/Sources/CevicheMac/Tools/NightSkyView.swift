@@ -45,8 +45,6 @@ struct NightSkyChrome<Workflow: NightSkyWorkflow, Toolbar: View, Sidebar: View, 
     @ViewBuilder let overlay: () -> Overlay
     let filmstrip: [NightSkyFrameInfo]
     let cell: (NightSkyFrameInfo) -> NightSkyFrameCell
-    @State private var keyMonitor: Any?
-    @State private var host = HostWindow()
     /// Shared by the night sky tools, and kept across launches.
     @AppStorage("nightSkyFilmstripHeight") private var filmstripHeight = 138.0
     private static var filmstripHeights: ClosedRange<Double> { 118...320 }
@@ -146,21 +144,7 @@ struct NightSkyChrome<Workflow: NightSkyWorkflow, Toolbar: View, Sidebar: View, 
             case .ready: if model.rendering { ToolProgressCard(message: L10n.tr("Creating preview…")).transition(.opacity) }
             }
         }
-        .background(HostWindowReader(host: host))
-        .onAppear { watchBrushKeys() }
-        .onDisappear { if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }; keyMonitor = nil }
-    }
-
-    /// [ and ] make the brush smaller and larger, unless a text field is being typed in.
-    private func watchBrushKeys() {
-        guard keyMonitor == nil else { return }
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            guard host.owns(event) else { return event }
-            guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty, let key = event.charactersIgnoringModifiers,
-                  key == "[" || key == "]", !(event.window?.firstResponder is NSText) else { return event }
-            model.brushDiameter = NightSkyBrushSize.stepped(model.brushDiameter, larger: key == "]")
-            return nil
-        }
+        .brushSizeKeys(diameter: $model.brushDiameter)
     }
 }
 
@@ -172,85 +156,13 @@ struct NightSkyBrush: View {
     let mode: NightSkyBrushMode?
     /// The brush's width on screen in points, whatever the zoom, so a zoomed preview paints finer.
     let diameter: CGFloat
-    @State private var pending: [NightSkyStroke] = []
-    /// Where the pointer is, for showing the brush's size under it.
-    @State private var pointer: CGPoint?
     var body: some View {
-        GeometryReader { geometry in
-            let size = geometry.size
-            Canvas { context, size in
-                guard let mode else { return }
-                // One shape, so overlapping dabs don't darken where they meet.
-                var path = Path()
-                for stroke in (mode == .photo ? strokes : []) + pending {
-                    let r = stroke.radius * size.width
-                    path.addEllipse(in: CGRect(x: stroke.x * size.width - r, y: stroke.y * size.height - r, width: 2 * r, height: 2 * r))
-                }
-                context.fill(path, with: .color(mode == .photo ? NightSkyBrushColor.deghost.opacity(0.35) : mode == .addSky ? NightSkyBrushColor.sky.opacity(0.45) : NightSkyBrushColor.ground.opacity(0.45)))
-                if let pointer {
-                    // A dark ring under a light one, so the outline shows on sky and ground alike.
-                    let ring = Path(ellipseIn: CGRect(x: pointer.x - diameter / 2, y: pointer.y - diameter / 2, width: diameter, height: diameter))
-                    context.stroke(ring, with: .color(.black.opacity(0.6)), lineWidth: 3)
-                    context.stroke(ring, with: .color(.white.opacity(0.9)), lineWidth: 1)
-                }
-            }
-            .contentShape(Rectangle())
-            .onContinuousHover { phase in if case .active(let location) = phase { pointer = location } else { pointer = nil } }
-            .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { value in
-                    pointer = value.location
-                    let radius = Double(diameter / 2 / max(1, size.width))
-                    let point = NightSkyStroke(x: max(0, min(1, value.location.x / size.width)), y: max(0, min(1, value.location.y / size.height)), radius: radius,
-                                               sky: mode?.sky)
-                    // Dabs half a radius apart make a continuous stroke; a fast drag reports positions further apart, so the
-                    // dabs between them are filled in.
-                    guard let last = pending.last else { pending.append(point); return }
-                    let step = radius * size.width / 2, distance = hypot((point.x - last.x) * size.width, (point.y - last.y) * size.height)
-                    guard distance >= step else { return }
-                    let count = Int((distance / step).rounded(.up))
-                    for i in 1...count {
-                        let t = Double(i) / Double(count)
-                        pending.append(NightSkyStroke(x: last.x + (point.x - last.x) * t, y: last.y + (point.y - last.y) * t, radius: radius, sky: point.sky))
-                    }
-                }
-                .onEnded { _ in strokes += pending; pending = [] })
-            .allowsHitTesting(mode != nil)
+        let color: Color = mode == .photo ? NightSkyBrushColor.deghost.opacity(0.35)
+            : mode == .addSky ? NightSkyBrushColor.sky.opacity(0.45) : NightSkyBrushColor.ground.opacity(0.45)
+        let existing: [BrushDab] = mode == .photo ? strokes.map { ($0.x, $0.y, $0.radius) } : []
+        BrushCanvas(mode: mode, diameter: diameter, fillColor: color, existing: existing) { dabs in
+            strokes += dabs.map { NightSkyStroke(x: $0.x, y: $0.y, radius: $0.radius, sky: mode?.sky) }
         }
-    }
-}
-
-/// The brush's size: a slider and a number in a popover from the toolbar, and [ and ] while the window is open.
-struct NightSkyBrushSize: View {
-    @Binding var diameter: Double
-    @State private var showing = false
-    static let range: ClosedRange<Double> = 4...400
-    var body: some View {
-        Button { showing.toggle() } label: {
-            HStack(spacing: 3) {
-                Circle().strokeBorder(lineWidth: 1.2).frame(width: 11, height: 11)
-                Text(verbatim: "\(Int(diameter.rounded()))").monospacedDigit()
-                Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold))
-            }
-            .frame(height: 22).padding(.horizontal, 5).contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .help(L10n.tr("Brush size, in points on screen; [ and ] make it smaller and larger"))
-        .accessibilityLabel(L10n.tr("Brush Size"))
-        .popover(isPresented: $showing, arrowEdge: .bottom) {
-            HStack(spacing: 10) {
-                Text(L10n.tr("Size"))
-                FormSlider(value: Binding(get: { log(diameter) }, set: { diameter = Self.clamped(exp($0)).rounded() }), in: log(Self.range.lowerBound)...log(Self.range.upperBound))
-                    .frame(width: 160)
-                TextField(L10n.tr("Size"), value: Binding(get: { Int(diameter.rounded()) }, set: { diameter = Self.clamped(Double($0)) }), format: .number)
-                    .textFieldStyle(.formField).labelsHidden().frame(width: 52).multilineTextAlignment(.trailing)
-                Text(L10n.tr("pt")).foregroundStyle(.secondary)
-            }.padding(12)
-        }
-    }
-    static func clamped(_ value: Double) -> Double { min(range.upperBound, max(range.lowerBound, value)) }
-    /// One press of [ or ]: about a fifth smaller or larger, and at least a point.
-    static func stepped(_ value: Double, larger: Bool) -> Double {
-        clamped(larger ? max(value + 1, (value * 1.2).rounded()) : min(value - 1, (value / 1.2).rounded()))
     }
 }
 
@@ -258,12 +170,9 @@ struct NightSkyBrushSize: View {
 struct NightSkyHistoryButtons: View {
     @ObservedObject var history: NightSkyHistory
     var body: some View {
-        HStack(spacing: 2) {
-            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: history.undo).disabled(history.undoStack.isEmpty)
-                .help(L10n.tr("Undoes the last brush stroke or retouching change (⌘Z)"))
-            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: history.redo).disabled(history.redoStack.isEmpty)
-                .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
-        }
+        ToolUndoRedoButtons(canUndo: !history.undoStack.isEmpty, canRedo: !history.redoStack.isEmpty,
+                            undo: history.undo, redo: history.redo,
+                            undoHelp: L10n.tr("Undoes the last brush stroke or retouching change (⌘Z)"))
     }
 }
 

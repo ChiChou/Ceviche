@@ -12,17 +12,13 @@ final class FocusStackAnalysisGPU {
     private let pipelines: [String: MTLComputePipelineState]
 
     init(device: MTLDevice) {
-        let queue = device.makeCommandQueue()!
-        let options = MTLCompileOptions()
-        options.mathMode = .safe
-        // Fixed source: a kernel that doesn't compile is a bug.
-        let library = try! device.makeLibrary(source: Self.source, options: options)
-        var pipelines: [String: MTLComputePipelineState] = [:]
-        for name in ["fa_warp", "fa_proxy", "fa_blur", "fa_square_difference", "fa_block_variance", "fa_focus", "fa_composite",
-                     "fa_box", "fa_multiply", "fa_coefficients", "fa_combine", "fa_label", "fa_weight"] {
-            pipelines[name] = try! device.makeComputePipelineState(function: library.makeFunction(name: name)!)
-        }
-        self.device = device; self.queue = queue; self.pipelines = pipelines
+        self.device = device
+        self.queue = try! MetalRuntime.queue(for: device)
+        self.pipelines = try! MetalRuntime.computePipelines(
+            for: device, name: "FocusStackAnalysisGPU", source: { Self.source },
+            functions: ["fa_warp", "fa_proxy", "fa_blur", "fa_square_difference", "fa_block_variance", "fa_focus", "fa_composite",
+                        "fa_box", "fa_multiply", "fa_coefficients", "fa_combine", "fa_label", "fa_weight"],
+            safeMath: true)
     }
 
     private struct Warp {
@@ -80,12 +76,6 @@ final class FocusStackAnalysisGPU {
             try dispatch(commands, "fa_warp", width, height) { e in
                 e.setTexture(source, index: 0); e.setBuffer(output, offset: 0, index: 0); e.setBytes(&p, length: MemoryLayout<Warp>.stride, index: 1)
             }
-        }
-        func run(_ body: (MTLCommandBuffer) throws -> Void) throws {
-            guard let commands = queue.makeCommandBuffer() else { throw fail() }
-            try body(commands)
-            GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-            if let error = commands.error { throw error }
         }
         var countValue = UInt32(n)
         func proxyPass(_ commands: MTLCommandBuffer, gain: Float) throws {
@@ -221,13 +211,6 @@ final class FocusStackAnalysisGPU {
                 e.setBuffer(output, offset: 0, index: 3); e.setBytes(&countValue, length: 4, index: 4)
             }
         }
-        func run(_ body: (MTLCommandBuffer) throws -> Void) throws {
-            guard let commands = queue.makeCommandBuffer() else { throw fail() }
-            try body(commands)
-            GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-            if let error = commands.error { throw error }
-        }
-
         try run { commands in
             try box(commands, guideBuffer, into: meanI, radius: radius)
             try multiply(commands, guideBuffer, guideBuffer, into: product)
@@ -273,14 +256,19 @@ final class FocusStackAnalysisGPU {
         }
     }
 
+    private func run(_ body: (MTLCommandBuffer) throws -> Void) throws {
+        guard let commands = queue.makeCommandBuffer() else { throw fail() }
+        try body(commands)
+        try MetalRuntime.commitAndWait(commands)
+    }
+
     /// One pass in its own encoder, so passes run in order.
     private func dispatch(_ commands: MTLCommandBuffer, _ name: String, _ width: Int, _ height: Int, _ setup: (MTLComputeCommandEncoder) -> Void) throws {
         guard width > 0, height > 0 else { return }
         guard let pipeline = pipelines[name], let encoder = commands.makeComputeCommandEncoder() else { throw fail() }
         encoder.setComputePipelineState(pipeline)
         setup(encoder)
-        let w = pipeline.threadExecutionWidth, h = height == 1 ? 1 : max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
         encoder.endEncoding()
     }
 

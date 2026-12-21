@@ -8,7 +8,7 @@ import simd
 /// CEVICHE_FILM_BENCH=1 prints a table, and CEVICHE_FILM_BENCH_OUT names a JSON file the rows are written to.
 /// CEVICHE_FILM_BENCH_SIZES ("1500x1000,6000x4000") and CEVICHE_FILM_BENCH_FILMS ("portra400,trix400:screen") narrow it.
 final class FilmBenchmarkTests: XCTestCase {
-    private let context = CIContext(mtlDevice: MTLCreateSystemDefaultDevice()!, options: [
+    private lazy var context = CIContext(mtlDevice: MTLCreateSystemDefaultDevice()!, options: [
         .workingFormat: CIFormat.RGBAf, .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!, .cacheIntermediates: false])
 
     /// A scene with what the film's stages each respond to: a tonal ramp, colored patches, fine texture and a few

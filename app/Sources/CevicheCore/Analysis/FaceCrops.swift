@@ -10,12 +10,41 @@ import UniformTypeIdentifiers
 public enum FaceCrops {
     /// A face for a grid tile: square, head and shoulders, scaled to `pixels` on a side. `nil` when it can't be read.
     public static func tiles(at url: URL, faces: [CGRect], pixels: Int) -> [CGImage?] {
-        guard !faces.isEmpty, let size = originalSize(url) else { return faces.map { _ in nil } }
-        let regions = faces.map { tileRegion(face: $0, imageSize: size) }
-        // Decode no finer than the largest face needs: a RAW at a lower scale factor is far quicker.
-        let needed = regions.map { Double(pixels) / max($0.width, 1) }.max() ?? 1
-        guard let image = original(url, scale: min(1, needed * 1.05)) else { return faces.map { _ in nil } }
-        return regions.map { render(image, region: $0, originalSize: size, longEdge: pixels) }
+        guard !faces.isEmpty else { return [] }
+        return ImageDecode.onLargeStack {
+            if isRAW(url), let raw = CIRAWFilter(imageURL: url) {
+                guard let full = raw.outputImage, !full.extent.isInfinite, full.extent.width >= 1, full.extent.height >= 1 else {
+                    return faces.map { _ in nil }
+                }
+                let size = full.extent.size
+                let regions = faces.map { tileRegion(face: $0, imageSize: size) }
+                let needed = min(1, (regions.map { Double(pixels) / max($0.width, 1) }.max() ?? 1) * 1.05)
+                let image: CIImage
+                if needed < 1 {
+                    raw.scaleFactor = Float(needed)
+                    guard let scaled = raw.outputImage, !scaled.extent.isInfinite, scaled.extent.width >= 1, scaled.extent.height >= 1 else {
+                        return faces.map { _ in nil }
+                    }
+                    image = scaled
+                } else {
+                    image = full
+                }
+                return regions.map { render(image, region: $0, originalSize: size, longEdge: pixels) }
+            }
+            guard let read = CIImage(contentsOf: url, options: [.applyOrientationProperty: true]),
+                  !read.extent.isInfinite, read.extent.width >= 1, read.extent.height >= 1 else { return faces.map { _ in nil } }
+            let size = read.extent.size
+            let regions = faces.map { tileRegion(face: $0, imageSize: size) }
+            let needed = min(1, (regions.map { Double(pixels) / max($0.width, 1) }.max() ?? 1) * 1.05)
+            let image: CIImage
+            if needed < 1, let scaled = read.applyingFilter("CILanczosScaleTransform", parameters: [kCIInputScaleKey: needed, kCIInputAspectRatioKey: 1]) as CIImage?,
+               !scaled.extent.isInfinite, scaled.extent.width >= 1, scaled.extent.height >= 1 {
+                image = scaled
+            } else {
+                image = read
+            }
+            return regions.map { render(image, region: $0, originalSize: size, longEdge: pixels) }
+        }
     }
 
     /// The photo quickly, for showing while the original renders: the camera's embedded preview when it is at least
@@ -32,16 +61,18 @@ public enum FaceCrops {
     /// The whole original upright at full size, rendered through Core Image (a RAW through Apple's decoder), for
     /// zooming in to actual pixels. About 4 bytes a pixel: 170 MB for 42 MP.
     public static func whole(at url: URL) -> CGImage? {
-        guard let image = original(url, scale: 1) else { return nil }
-        let extent = image.extent
-        // A context of its own, gone with the call: the shared one would keep the whole decode.
-        return CIContext(options: [.cacheIntermediates: false]).createCGImage(image.transformed(by: CGAffineTransform(translationX: -extent.minX, y: -extent.minY)),
-                                     from: CGRect(origin: .zero, size: CGSize(width: floor(extent.width), height: floor(extent.height))),
-                                     format: .RGBA8, colorSpace: displaySpace)
+        ImageDecode.onLargeStack {
+            guard let image = original(url, scale: 1) else { return nil }
+            let extent = image.extent
+            // A context of its own, gone with the call: the shared one would keep the whole decode.
+            return CIContext(options: [.cacheIntermediates: false]).createCGImage(image.transformed(by: CGAffineTransform(translationX: -extent.minX, y: -extent.minY)),
+                                         from: CGRect(origin: .zero, size: CGSize(width: floor(extent.width), height: floor(extent.height))),
+                                         format: .RGBA8, colorSpace: displaySpace)
+        }
     }
 
     /// The original's upright size in pixels, without decoding it.
-    public static func uprightSize(at url: URL) -> CGSize? { originalSize(url) }
+    public static func uprightSize(at url: URL) -> CGSize? { ImageDecode.onLargeStack { originalSize(url) } }
 
     /// Square, about twice the face, around its middle, inside the image (top-left origin, original pixels).
     static func tileRegion(face: CGRect, imageSize: CGSize) -> CGRect {

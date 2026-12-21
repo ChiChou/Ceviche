@@ -65,16 +65,35 @@ public final class PrintProfile: @unchecked Sendable {
     private var cubes: [PrintProofSettings: Data] = [:]
     private var warnings: (colour: Data, shadow: Data)?
 
+    /// Reads the 20-byte ICC header to verify an output ("prtr") profile in CMYK (4) or RGB (3), returning channel count.
+    private static func printerChannels(at url: URL) -> Int? {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return nil }
+        defer { try? handle.close() }
+        guard let header = try? handle.read(upToCount: 20), header.count == 20,
+              String(decoding: header[12..<16], as: UTF8.self) == "prtr" else { return nil }
+        switch String(decoding: header[16..<20], as: UTF8.self) {
+        case "CMYK": return 4
+        case "RGB ": return 3
+        default: return nil
+        }
+    }
+
+    private static let proPhotoGrid: [Float] = {
+        let n = size, count = n * n * n
+        var grid = [Float](repeating: 0, count: count * 3)
+        for b in 0..<n { for g in 0..<n { for r in 0..<n {
+            let i = ((b * n + g) * n + r) * 3
+            grid[i] = Float(r) / Float(n - 1); grid[i + 1] = Float(g) / Float(n - 1); grid[i + 2] = Float(b) / Float(n - 1)
+        } } }
+        return grid
+    }()
+
     public init(url: URL) throws {
         let file = url.lastPathComponent
-        // The file's own header: class at byte 12, colour space at 16.
-        guard let profile = ColorSyncProfileCreateWithURL(url as CFURL, nil)?.takeRetainedValue(),
-              let header = try? FileHandle(forReadingFrom: url).read(upToCount: 20), header.count == 20 else { throw PrintProofError.unreadable(file) }
-        func tag(_ offset: Int) -> String { String(decoding: header[offset..<offset + 4], as: UTF8.self) }
-        // Output profiles only, in an ink space ColorSync can drive.
-        guard tag(12) == "prtr", ["CMYK", "RGB "].contains(tag(16)) else { throw PrintProofError.notAPrinter(file) }
+        guard let profile = ColorSyncProfileCreateWithURL(url as CFURL, nil)?.takeRetainedValue() else { throw PrintProofError.unreadable(file) }
+        guard let channels = Self.printerChannels(at: url) else { throw PrintProofError.notAPrinter(file) }
         self.url = url; self.profile = profile
-        channels = tag(16) == "CMYK" ? 4 : 3
+        self.channels = channels
         name = (ColorSyncProfileCopyDescriptionString(profile)?.takeRetainedValue() as String?) ?? url.deletingPathExtension().lastPathComponent
         let read = try Self.measured(profile)
         let paper: [Float] = channels == 4 ? [0, 0, 0, 0] : [1, 1, 1]
@@ -100,9 +119,7 @@ public final class PrintProfile: @unchecked Sendable {
             guard let walker = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil, options: [.skipsHiddenFiles]) else { continue }
             for case let url as URL in walker where budget > 0 && ["icc", "icm"].contains(url.pathExtension.lowercased()) {
                 budget -= 1
-                guard let data = try? FileHandle(forReadingFrom: url).read(upToCount: 20), data.count == 20,
-                      String(decoding: data[12..<16], as: UTF8.self) == "prtr", ["CMYK", "RGB "].contains(String(decoding: data[16..<20], as: UTF8.self)) else { continue }
-                found.append(url)
+                if autoreleasepool(invoking: { printerChannels(at: url) != nil }) { found.append(url) }
             }
         }
         return found.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }
@@ -199,12 +216,7 @@ public final class PrintProfile: @unchecked Sendable {
         key.gamutWarning = false; key.shadowWarning = false
         if key.intent != .relative { key.blackPointCompensation = true }
         if let cached = lock.withLock({ cubes[key] }) { return cached }
-        let n = Self.size, count = n * n * n
-        var grid = [Float](repeating: 0, count: count * 3)
-        for b in 0..<n { for g in 0..<n { for r in 0..<n {
-            let i = ((b * n + g) * n + r) * 3
-            grid[i] = Float(r) / Float(n - 1); grid[i + 1] = Float(g) / Float(n - 1); grid[i + 2] = Float(b) / Float(n - 1)
-        } } }
+        let n = Self.size, count = n * n * n, grid = Self.proPhotoGrid
         // Perceptual tables carry their own black mapping; compensation is for relative colorimetric. It is done here,
         // in XYZ, the photo's black onto the print's: ColorSync's own compensation tints ProPhoto greys blue.
         let bpc = settings.intent == .relative && settings.blackPointCompensation
@@ -238,12 +250,7 @@ public final class PrintProfile: @unchecked Sendable {
     /// its black. Grey, so the cube filter's colour management leaves them as they are.
     func warningCubes() throws -> (colour: Data, shadow: Data) {
         if let cached = lock.withLock({ warnings }) { return cached }
-        let n = Self.size, count = n * n * n
-        var grid = [Float](repeating: 0, count: count * 3)
-        for b in 0..<n { for g in 0..<n { for r in 0..<n {
-            let i = ((b * n + g) * n + r) * 3
-            grid[i] = Float(r) / Float(n - 1); grid[i + 1] = Float(g) / Float(n - 1); grid[i + 2] = Float(b) / Float(n - 1)
-        } } }
+        let n = Self.size, count = n * n * n, grid = Self.proPhotoGrid
         let (colour, shadow) = try limits(grid, count: count)
         func cube(_ flags: [Bool]) -> Data {
             var values = [Float](repeating: 1, count: count * 4)

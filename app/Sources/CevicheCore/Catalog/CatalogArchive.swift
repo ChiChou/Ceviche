@@ -8,14 +8,17 @@ extension CatalogStore {
     public func archive(_ assetIDs: [String]) throws -> [String] {
         try database.write { db in
             var archived: [String] = []
+            var groups: Set<String> = []
             let now = Date()
             for assetID in Set(assetIDs) {
                 guard let asset = try CatalogAsset.fetchOne(db, key: assetID), asset.inLibrary else { continue }
+                if let group = asset.stackID { groups.insert(group) }
                 try CatalogAsset.filter(key: assetID).updateAll(db, CatalogAsset.Columns.archivedAt.set(to: now), CatalogAsset.Columns.updatedAt.set(to: now))
                 // Removing the lease also rejects a late result from a worker already in flight.
                 try CatalogAnalysisJob.deleteOne(db, key: assetID)
                 archived.append(assetID)
             }
+            try Self.tidyStacks(groups, db: db)
             if !archived.isEmpty { try Self.analysisChanged(db) }
             return archived
         }

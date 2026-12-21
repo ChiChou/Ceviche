@@ -73,11 +73,7 @@ public enum ToolResult {
             let output = hdr == nil ? space : (CGColorSpaceCreateExtended(space) ?? PanoramaDecoder.space)
             // The same samples with the alpha marked as padding, so the file holds three channels.
             guard let rendered = context.createCGImage(picture, from: rect, format: hdr == nil ? .RGBA16 : .RGBAh, colorSpace: output),
-                  let provider = rendered.dataProvider,
-                  let image = CGImage(width: rendered.width, height: rendered.height, bitsPerComponent: rendered.bitsPerComponent, bitsPerPixel: rendered.bitsPerPixel,
-                                      bytesPerRow: rendered.bytesPerRow, space: output,
-                                      bitmapInfo: CGBitmapInfo(rawValue: (rendered.bitmapInfo.rawValue & ~CGBitmapInfo.alphaInfoMask.rawValue) | CGImageAlphaInfo.noneSkipLast.rawValue),
-                                      provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
+                  let image = ImagePrimitives.stripAlpha(from: rendered, colorSpace: output),
                   let destination = CGImageDestinationCreateWithURL(url as CFURL, UTType.tiff.identifier as CFString, 1, nil) else {
                 throw PanoramaError.message(L10n.tr("Can’t write \(url.lastPathComponent)."))
             }

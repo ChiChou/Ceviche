@@ -138,15 +138,19 @@ public final class ModelLibrary: ObservableObject {
             guard let source = [folderURL(model), directory].lazy.flatMap({ base in ["mlpackage", "mlmodel"].map { base.appendingPathComponent(model.rawValue + "." + $0) } })
                 .first(where: { FileManager.default.fileExists(atPath: $0.path) }) else { continue }
             let inFolder = source.deletingLastPathComponent().standardizedFileURL == folderURL(model).standardizedFileURL
-            Task { [weak self] in
+            tasks[model] = Task { [weak self] in
                 guard let self else { return }
                 let record = Installed(source: .file, tag: nil, sha256: nil, bytes: Self.size(of: source), installedAt: Date())
                 self.transfers[model] = .installing
-                defer { self.transfers[model] = nil }
+                defer {
+                    self.transfers[model] = nil
+                    self.tasks[model] = nil
+                }
                 do {
                     // In its folder, the source goes when the folder is replaced; a bare file at the top is removed after.
                     try await self.install(model, source: source, record: record, license: inFolder ? self.licenseURL(model) : nil)
                     if !inFolder { try? FileManager.default.removeItem(at: source) }
+                } catch is CancellationError {
                 } catch { self.failures[model] = error.localizedDescription }
             }
         }
@@ -393,35 +397,58 @@ enum ModelInstaller {
         task.delegate = delegate
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                delegate.continuation = continuation
-                task.resume()
+                if delegate.attach(continuation) { task.resume() }
             }
         } onCancel: { task.cancel() }
     }
     private final class DownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
         let expected: Int64?
         let progress: @Sendable (Int64, Int64?) -> Void
-        var continuation: CheckedContinuation<URL, Error>?
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<URL, Error>?
         private var result: Result<URL, Error>?
+        private var finishedResult: Result<URL, Error>?
         init(expected: Int64?, progress: @escaping @Sendable (Int64, Int64?) -> Void) { self.expected = expected; self.progress = progress }
+        /// Attaches the continuation; returns true if the download should still be resumed, or resumes immediately if
+        /// completion already arrived (e.g. task cancelled before `attach`).
+        func attach(_ continuation: CheckedContinuation<URL, Error>) -> Bool {
+            let early: Result<URL, Error>? = lock.withLock {
+                if let finishedResult { return finishedResult }
+                self.continuation = continuation
+                return nil
+            }
+            if let early {
+                continuation.resume(with: early)
+                return false
+            }
+            return true
+        }
         func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
             progress(totalBytesWritten, totalBytesExpectedToWrite > 0 ? totalBytesExpectedToWrite : expected)
         }
         func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
             // The file is deleted when this returns; keep it.
             let kept = FileManager.default.temporaryDirectory.appendingPathComponent("ceviche-model-" + UUID().uuidString + ".aar")
+            let outcome: Result<URL, Error>
             do {
                 if let code = (downloadTask.response as? HTTPURLResponse)?.statusCode, code != 200 { throw ModelLibraryError.server(code) }
                 try FileManager.default.moveItem(at: location, to: kept)
-                result = .success(kept)
-            } catch { result = .failure(error) }
+                outcome = .success(kept)
+            } catch { outcome = .failure(error) }
+            lock.withLock { result = outcome }
         }
         func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-            guard let continuation else { return }
-            self.continuation = nil
-            if let error { continuation.resume(throwing: error) }
-            else if let result { continuation.resume(with: result) }
-            else { continuation.resume(throwing: URLError(.unknown)) }
+            let pending: (CheckedContinuation<URL, Error>, Result<URL, Error>)? = lock.withLock {
+                let outcome: Result<URL, Error>
+                if let error { outcome = .failure(error) }
+                else if let result { outcome = result }
+                else { outcome = .failure(URLError(.unknown)) }
+                finishedResult = outcome
+                guard let continuation else { return nil }
+                self.continuation = nil
+                return (continuation, outcome)
+            }
+            pending?.0.resume(with: pending!.1)
         }
     }
     static func sha256(of url: URL) throws -> String {

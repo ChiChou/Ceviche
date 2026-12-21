@@ -162,7 +162,7 @@ extension CatalogStore {
         let others = others.filter { $0 != target }
         guard !others.isEmpty else { return }
         try database.write { db in
-            let list = String(decoding: try JSONEncoder().encode(others), as: UTF8.self)
+            let list = try Self.jsonList(others)
             try db.execute(sql: """
                 UPDATE person SET name = coalesce(name, (SELECT p.name FROM person p WHERE p.id IN (SELECT value FROM json_each(?1)) AND p.name IS NOT NULL ORDER BY p.createdAt LIMIT 1))
                 WHERE id = ?2

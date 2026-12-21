@@ -327,7 +327,7 @@ struct RetouchSelectionCard: View {
                         Text(L10n.tr("Exposure")); Spacer()
                         EditableValue(label: String(format: "%+.2f EV", ev.wrappedValue), value: ev.wrappedValue, range: -2...2, precision: 2, title: L10n.tr("Exposure"), width: 66, size: 12) { ev.wrappedValue = $0 }
                     }
-                    FormSlider(value: ev, in: -2...2) { if $0 { model.beginGesture() } else { model.endGesture() } }
+                    FormSlider(value: ev, in: -2...2, onEditingChanged: { if $0 { model.beginGesture() } else { model.endGesture() } })
                 }
                 if !strokes.isEmpty { RetouchSlider(model: model, title: L10n.tr("Opacity"), value: value(strokes, \.opacity), range: 0...1, gesture: true) }
             }.padding(10).background(Theme.ink.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.Radius.control))

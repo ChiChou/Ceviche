@@ -52,55 +52,96 @@ final class BundledModelCache: @unchecked Sendable {
     private let lock = NSLock()
     private var models: [BundledModel: MLModel] = [:]
     private var vision: [BundledModel: VNCoreMLModel] = [:]
+    private var visionByModel: [ObjectIdentifier: VNCoreMLModel] = [:]
     private var gpuModels: [BundledModel: MLModel] = [:]
     private var functions: [BundledModel: [String: MLModel]] = [:]
+    private var generations: [BundledModel: Int] = [:]
     /// Loaded once per process; the compute units of the first request stay in force for later callers.
     func model(_ kind: BundledModel, computeUnits: MLComputeUnits = .all) throws -> MLModel {
-        try lock.withLock {
-            if let model = models[kind] { return model }
-            guard let url = kind.url else { throw EditorError.invalidDocument(L10n.tr("The \(kind.feature) model is not installed. Install it in Settings › Models.")) }
-            let configuration = MLModelConfiguration(); configuration.computeUnits = computeUnits
-            let model = try MLModel(contentsOf: url, configuration: configuration)
-            models[kind] = model
-            return model
+        let (cached, generation) = lock.withLock { (models[kind], generations[kind, default: 0]) }
+        if let cached { return cached }
+        guard let url = kind.url else { throw EditorError.invalidDocument(L10n.tr("The \(kind.feature) model is not installed. Install it in Settings › Models.")) }
+        let configuration = MLModelConfiguration(); configuration.computeUnits = computeUnits
+        let loaded = try MLModel(contentsOf: url, configuration: configuration)
+        return lock.withLock {
+            if generations[kind, default: 0] == generation {
+                if let existing = models[kind] { return existing }
+                models[kind] = loaded
+            }
+            return loaded
         }
     }
     /// A second copy that runs on the GPU, for work split between it and the Neural Engine `model` picks.
     func gpuModel(_ kind: BundledModel) throws -> MLModel {
-        try lock.withLock {
-            if let model = gpuModels[kind] { return model }
-            guard let url = kind.url else { throw EditorError.invalidDocument(L10n.tr("The \(kind.feature) model is not installed. Install it in Settings › Models.")) }
-            let configuration = MLModelConfiguration(); configuration.computeUnits = .cpuAndGPU
-            let model = try MLModel(contentsOf: url, configuration: configuration)
-            gpuModels[kind] = model
-            return model
+        let (cached, generation) = lock.withLock { (gpuModels[kind], generations[kind, default: 0]) }
+        if let cached { return cached }
+        guard let url = kind.url else { throw EditorError.invalidDocument(L10n.tr("The \(kind.feature) model is not installed. Install it in Settings › Models.")) }
+        let configuration = MLModelConfiguration(); configuration.computeUnits = .cpuAndGPU
+        let loaded = try MLModel(contentsOf: url, configuration: configuration)
+        return lock.withLock {
+            if generations[kind, default: 0] == generation {
+                if let existing = gpuModels[kind] { return existing }
+                gpuModels[kind] = loaded
+            }
+            return loaded
         }
     }
     /// One function of a multifunction model (BigLaMa's window sizes), loaded once per process with every compute unit.
     func model(_ kind: BundledModel, function: String) throws -> MLModel {
-        try lock.withLock {
-            if let model = functions[kind]?[function] { return model }
-            guard let url = kind.url else { throw EditorError.invalidDocument(L10n.tr("The \(kind.feature) model is not installed. Install it in Settings › Models.")) }
-            let configuration = MLModelConfiguration(); configuration.functionName = function
-            #if os(iOS)
-            // With the Neural Engine allowed, iPadOS 26 spends 20 s on the load and then refuses the function name
-            // ("must be nil unless the model type is ML Program"); on the GPU a 1024-pixel window takes a few seconds.
-            configuration.computeUnits = .cpuAndGPU
-            #endif
-            let model = try MLModel(contentsOf: url, configuration: configuration)
-            functions[kind, default: [:]][function] = model
-            return model
+        let (cached, generation) = lock.withLock { (functions[kind]?[function], generations[kind, default: 0]) }
+        if let cached { return cached }
+        guard let url = kind.url else { throw EditorError.invalidDocument(L10n.tr("The \(kind.feature) model is not installed. Install it in Settings › Models.")) }
+        let configuration = MLModelConfiguration(); configuration.functionName = function
+        #if os(iOS)
+        // With the Neural Engine allowed, iPadOS 26 spends 20 s on the load and then refuses the function name
+        // ("must be nil unless the model type is ML Program"); on the GPU a 1024-pixel window takes a few seconds.
+        configuration.computeUnits = .cpuAndGPU
+        #endif
+        let loaded = try MLModel(contentsOf: url, configuration: configuration)
+        return lock.withLock {
+            if generations[kind, default: 0] == generation {
+                if let existing = functions[kind]?[function] { return existing }
+                functions[kind, default: [:]][function] = loaded
+            }
+            return loaded
         }
     }
     /// Forgets a model that was replaced or removed; the next request loads the file that is there now.
     func evict(_ kind: BundledModel) {
-        lock.withLock { models[kind] = nil; vision[kind] = nil; gpuModels[kind] = nil; functions[kind] = nil }
+        lock.withLock {
+            generations[kind, default: 0] += 1
+            if let old = models.removeValue(forKey: kind) { visionByModel.removeValue(forKey: ObjectIdentifier(old)) }
+            if let old = gpuModels.removeValue(forKey: kind) { visionByModel.removeValue(forKey: ObjectIdentifier(old)) }
+            if let old = functions.removeValue(forKey: kind) {
+                for m in old.values { visionByModel.removeValue(forKey: ObjectIdentifier(m)) }
+            }
+            vision[kind] = nil
+        }
+        if kind == .sky { SkyMaskModel.evict() }
     }
     func visionModel(_ kind: BundledModel) throws -> VNCoreMLModel {
-        if let model = lock.withLock({ vision[kind] }) { return model }
-        let model = try VNCoreMLModel(for: try self.model(kind))
-        lock.withLock { vision[kind] = model }
-        return model
+        let (cached, generation) = lock.withLock { (vision[kind], generations[kind, default: 0]) }
+        if let cached { return cached }
+        let loaded = try VNCoreMLModel(for: try self.model(kind))
+        return lock.withLock {
+            if generations[kind, default: 0] == generation {
+                if let existing = vision[kind] { return existing }
+                vision[kind] = loaded
+            }
+            return loaded
+        }
+    }
+    func visionModel(for model: MLModel) throws -> VNCoreMLModel {
+        let key = ObjectIdentifier(model)
+        if let cached = lock.withLock({ visionByModel[key] }) { return cached }
+        let loaded = try VNCoreMLModel(for: model)
+        return lock.withLock {
+            if let existing = visionByModel[key] { return existing }
+            if models.values.contains(where: { $0 === model }) || gpuModels.values.contains(where: { $0 === model }) {
+                visionByModel[key] = loaded
+            }
+            return loaded
+        }
     }
 }
 

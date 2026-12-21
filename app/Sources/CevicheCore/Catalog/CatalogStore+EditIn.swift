@@ -6,7 +6,7 @@ extension CatalogStore {
     /// The photos whose filename carries `suffix`, outside the Trash: the candidates for a save from the other app.
     public func photosEditedElsewhere(suffix: String) throws -> [CatalogAsset] {
         try database.read { db in
-            try CatalogAsset.filter(Columns.area(.library) && Columns.filename.like("%\(suffix)%")).fetchAll(db)
+            try CatalogAsset.filter(Columns.area(.library) && Columns.filename.like(Self.likePattern(suffix), escape: "\\")).fetchAll(db)
         }
     }
     /// Takes the file's new size, dimensions, camera and properties from `fresh` (the file prepared again), so the
@@ -20,6 +20,7 @@ extension CatalogStore {
             asset.infoData = fresh.infoData; asset.camera = fresh.asset.camera; asset.hdr = fresh.asset.hdr
             asset.fileSize = fresh.fileSize; asset.captureTime = fresh.captureTime
             asset.xmpWarnings = ""
+            asset.lastEditedAt = nil
             asset.renderKey = UUID().uuidString; asset.thumbnailKey = nil; asset.thumbnailRenderKey = nil
             asset.originalUpdatedAt = Date(); asset.developmentUpdatedAt = asset.originalUpdatedAt
             try asset.update(db)

@@ -4,9 +4,16 @@ import Metal
 @testable import CevicheCore
 
 final class RenderingMethodTests: XCTestCase {
-    private let context = CIContext(mtlDevice: MTLCreateSystemDefaultDevice()!, options: [.workingFormat: CIFormat.RGBAf, .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!])
+    private lazy var context: CIContext? = MTLCreateSystemDefaultDevice().map {
+        CIContext(mtlDevice: $0, options: [.workingFormat: CIFormat.RGBAf, .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!])
+    }
+    private func requireContext() throws -> CIContext {
+        guard let context else { throw XCTSkip("Metal unavailable") }
+        return context
+    }
 
-    private func render(_ colors: [SIMD3<Double>], _ transform: (CIImage) -> CIImage) -> [SIMD3<Double>] {
+    private func render(_ colors: [SIMD3<Double>], _ transform: (CIImage) -> CIImage) throws -> [SIMD3<Double>] {
+        let context = try requireContext()
         var data = [Float]()
         for c in colors { data += [Float(c.x), Float(c.y), Float(c.z), 1] }
         let image = CIImage(bitmapData: data.withUnsafeBytes { Data($0) }, bytesPerRow: colors.count * 16, size: CGSize(width: colors.count, height: 1), format: .RGBAf, colorSpace: nil)
@@ -18,7 +25,7 @@ final class RenderingMethodTests: XCTestCase {
 
     func testACESTableIsBundledAndTheGPUMatchesIt() throws {
         let colors: [SIMD3<Double>] = [SIMD3(repeating: 0.18), SIMD3(repeating: 0.02), SIMD3(repeating: 4), SIMD3(0.5, 0.1, 0.05), SIMD3(0.05, 0.3, 0.1), SIMD3(0.04, 0.08, 0.6)]
-        let gpu = render(colors, ACESRenderer.apply)
+        let gpu = try render(colors, ACESRenderer.apply)
         for (color, measured) in zip(colors, gpu) {
             let expected = ACESRenderer.render(color)
             for c in 0..<3 { XCTAssertEqual(measured[c], expected[c], accuracy: 0.002 + abs(expected[c]) * 0.01, "\(color) channel \(c)") }
@@ -36,7 +43,8 @@ final class RenderingMethodTests: XCTestCase {
         XCTAssertLessThan(darker.y, gray.y)
     }
 
-    func testGlowSpreadsHighlightsAndLeavesDimPhotosAlone() {
+    func testGlowSpreadsHighlightsAndLeavesDimPhotosAlone() throws {
+        let context = try requireContext()
         let size = 200
         var data = [Float](repeating: 0, count: size * size * 4)
         for i in 0..<(size * size) { data[i * 4] = 0.05; data[i * 4 + 1] = 0.05; data[i * 4 + 2] = 0.05; data[i * 4 + 3] = 1 }

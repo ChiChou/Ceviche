@@ -38,9 +38,7 @@ public final class ObjectPicker: @unchecked Sendable {
 
     /// The settings that matter to what is picked: the photo before geometry and masks.
     public static func basis(_ settings: Adjustments) -> Adjustments {
-        var base = settings
-        base.geometry = GeometryAdjustments(); base.quarterTurns = 0; base.masks = []; base.postCropVignette = PostCropVignette()
-        return base
+        settings.forRetouchAnalysis()
     }
 
     /// Remove strokes over the object at `point`, as if painted by hand: a wire or a cable near the point followed

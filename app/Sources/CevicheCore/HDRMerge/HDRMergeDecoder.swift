@@ -34,15 +34,15 @@ enum HDRMergeDecoder {
     static func isRAW(_ url: URL) -> Bool { ToolResult.isRAW(url) }
 
     /// Without `hdr`, a processed photo is read without its gain map, as HDR Merge reads brackets.
-    static func metadata(_ url: URL, hdr: Bool = true) throws -> HDRMergeFrameMetadata {
+    static func metadata(_ url: URL, hdr: Bool = true, properties cached: [String: Any]? = nil) throws -> HDRMergeFrameMetadata {
+        let properties = cached ?? PanoramaDecoder.imageProperties(url)
         if isRAW(url) {
-            let base = try PanoramaDecoder.metadata(url)
+            let base = try PanoramaDecoder.metadata(url, properties: properties)
             return HDRMergeFrameMetadata(filename: base.filename, isRAW: true, make: base.make, model: base.model,
                                          width: base.width, height: base.height, captureTime: base.captureTime,
-                                         recordedStops: recordedStops(url), temperature: base.temperature, tint: base.tint)
+                                         recordedStops: properties.flatMap(recordedStops), temperature: base.temperature, tint: base.tint)
         }
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+        guard let properties,
               let width = properties[kCGImagePropertyPixelWidth as String] as? Int,
               let height = properties[kCGImagePropertyPixelHeight as String] as? Int else {
             throw PanoramaError.message(L10n.tr("\(url.lastPathComponent) isn’t a photo this device can read."))
@@ -56,14 +56,12 @@ enum HDRMergeDecoder {
             model: (tiff[kCGImagePropertyTIFFModel as String] as? String ?? "").trimmingCharacters(in: .whitespaces),
             width: swapped ? height : width, height: swapped ? width : height,
             captureTime: exif[kCGImagePropertyExifDateTimeOriginal as String] as? String,
-            recordedStops: recordedStops(url), temperature: 5000, tint: 0,
+            recordedStops: recordedStops(properties), temperature: 5000, tint: 0,
             headroom: hdr ? CIImage(contentsOf: url, options: [.expandToHDR: true]).map { Float($0.contentHeadroom) }.flatMap { $0 > 1 ? $0 : nil } : nil)
     }
 
-    private static func recordedStops(_ url: URL) -> Double? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
-              let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any],
+    private static func recordedStops(_ properties: [String: Any]) -> Double? {
+        guard let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any],
               let time = (exif[kCGImagePropertyExifExposureTime as String] as? NSNumber)?.doubleValue, time > 0,
               let aperture = (exif[kCGImagePropertyExifFNumber as String] as? NSNumber)?.doubleValue, aperture > 0 else { return nil }
         let iso = ((exif[kCGImagePropertyExifISOSpeedRatings as String] as? [NSNumber])?.first?.doubleValue).flatMap { $0 > 0 ? $0 : nil } ?? 100

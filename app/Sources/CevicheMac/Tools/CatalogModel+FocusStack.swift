@@ -11,15 +11,11 @@ struct FocusStackRequest: Identifiable {
 
 extension CatalogModel {
     /// A focus bracket is two or more RAW photos, or two or more processed photos; the two kinds don't stack together.
-    func canFocusStack(_ targets: [CatalogAsset]) -> Bool {
-        let photos = targets.filter { $0.inLibrary && !$0.isLatent }
-        return store != nil && canStartJob && !toolOpen && photos.count == targets.count && photos.count >= 2
-            && (photos.allSatisfy(Self.isRAW) || !photos.contains(where: Self.isRAW))
-    }
+    func canFocusStack(_ targets: [CatalogAsset]) -> Bool { canMergeHomogeneous(targets) }
     /// Opens the focus stack view for the selected bracket.
     func requestFocusStack(_ targets: [CatalogAsset]) {
         guard canFocusStack(targets) else { return }
-        focusStack = FocusStackRequest(assets: targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) })
+        focusStack = FocusStackRequest(assets: Self.orderedByCapture(targets))
     }
 
     /// The stack takes the development of the base photo, `editsFrom`.

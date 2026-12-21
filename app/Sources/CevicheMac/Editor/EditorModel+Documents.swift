@@ -6,27 +6,40 @@ import CevicheCore
 /// Opening, saving, exporting and printing the open photo, and its XMP sidecar.
 extension EditorModel {
     /// Everything that belongs to the photo being left, in the model and, through `documentID`, in the tool panels.
-    /// Called on closing and when another photo takes this one's place.
+    /// Called on closing and when another photo takes this one's place so the two paths can never drift.
     private func leavePhoto() {
         documentID = UUID()
         selectionTask?.cancel(); selectionTask = nil; isSelecting = false
         selectedMaskID = nil; adjustmentTargetID = nil; selectedComponentID = nil; pendingMaskOperation = nil; pendingMaskParentID = nil
-        maskTool = nil; maskOverlay = nil; partPreviews = []; portraitFaces = []; selectedFaceID = nil; showingFramings = false; touchingUp = false; groupPlacements = [:]; hoveredFaceID = nil
+        maskTool = nil; maskOverlay = nil; maskObjectPreview = nil
+        partPreviews = []; portraitFaces = []; selectedFaceID = nil; showingFramings = false; touchingUp = false
+        groupPlacements = [:]; loadedPlacements = []; hoveredFaceID = nil
+        faceRegion = nil; liquifyBase = nil; peopleReport = nil
+        faceTask?.cancel(); faceTask = nil; faceLookup?.cancel(); faceLookup = nil
+        eyedropper = nil; targetedMixer = nil
+        cropStraightening = false; selectedGuideID = nil; guideMessage = nil
+        guideDraft = nil; cropDrawingGuide = false; cropPlacingCorners = false; cornerDraft = nil
+        selectedRetouchID = nil; retouchSourceHistory = RetouchSourceHistory()
+        objectPicker?.task.cancel(); objectPicker = nil
+        objectHover?.cancel(); objectHover = nil
+        objectSelection = []; objectPreview = nil; removingObjects = [:]
+        scopeDisplays = [:]
+        detail = nil; detailTask?.cancel(); detailRequest = nil
+        resetDust(); redEyeReport = nil; resetBlemishSearch(); resetFills()
     }
 
     func closeDocument() {
         catalogAssetID = nil; developmentStore = nil; xmpSourceData = nil; xmpMetadata = nil; xmpReport = nil; history = []; snapshots = []; lastThumbnailJPEG = nil
         clearLiveThumbnail()
-        eyedropper = nil; lookPreviewTask?.cancel(); lookPreview = nil; lookNotes = nil; appliedPreset = nil; appliedLooks = [:]
+        lookPreviewTask?.cancel(); lookPreview = nil; lookNotes = nil; appliedPreset = nil; appliedLooks = [:]
         renderTask?.cancel(); autosaveTask?.cancel(); generation += 1
         leavePhoto(); embeddedSkyAvailable = false
         renderer = nil; info = nil; sourceURL = nil
         invalidateFilmPreviews(); filmProofs = FilmProofs()
         lookThumbnailTask?.cancel(); lookThumbnailQueue = []; lookThumbnails = [:]; lookThumbnailUse = []
-        renderedGeometry = nil; cropStraightening = false; selectedGuideID = nil; guideMessage = nil
-        cancelHeldViewKeys(); preview = nil; originalPreview = nil; originalRotation = 0; originalColorProfile = nil; comparing = false; comparisonSplit = 0.5; thumbnail = nil; histogram = []; luminanceHistogram = []; scopeSource = nil; scopeDisplays = [:]; detail = nil; detailTask?.cancel(); detailRequest = nil; detailVisible = nil
-        originalGeometry = GeometryAdjustments(); guideDraft = nil; cropDrawingGuide = false; cropPlacingCorners = false; cornerDraft = nil; selectedRetouchID = nil
-        resetDust(); redEyeReport = nil; resetBlemishSearch(); resetFills()
+        renderedGeometry = nil
+        cancelHeldViewKeys(); preview = nil; originalPreview = nil; originalRotation = 0; originalColorProfile = nil; comparing = false; comparisonSplit = 0.5; thumbnail = nil; histogram = []; luminanceHistogram = []; scopeSource = nil; detailVisible = nil
+        originalGeometry = GeometryAdjustments()
         adjustments = Adjustments(); savedAdjustments = nil; dirty = false; viewport.fit()
         undoStack = []; redoStack = []; gestureStart = nil; histogramDrag = nil; isRendering = false
     }
@@ -75,13 +88,10 @@ extension EditorModel {
             // A photo of the same size and shape keeps the zoom and position, so flipping between frames compares the same detail.
             let keepsViewport = toolTab != .crop && info.map { $0.width == loaded.0.info.width && $0.height == loaded.0.info.height } == true
                 && preview.map { $0.width == initial.image.width && $0.height == initial.image.height } == true
-            guideDraft = nil; cropDrawingGuide = false; cropPlacingCorners = false; cornerDraft = nil; selectedRetouchID = nil; resetDust(); redEyeReport = nil; resetBlemishSearch(); resetFills()
             renderer = loaded.0; sourceURL = loaded.0.sourceURL; info = loaded.0.info; gpuName = loaded.0.gpuName
             embeddedSkyAvailable = embeddedSky
             leavePhoto()
             renderedGeometry = try? GeometryPlan(size: CGSize(width: loaded.0.info.width, height: loaded.0.info.height), settings: initialSettings.geometry, quarterTurns: initialSettings.quarterTurns)
-            // The previous photo's tile would otherwise count as covering the view and be drawn over this one.
-            detail = nil; detailTask?.cancel(); detailRequest = nil
             adjustments = loaded.1; preview = initial.image; originalPreview = original.image
             histogram = initial.histogram; luminanceHistogram = initial.luminance; scopeSource = initial.scopeSource; thumbnail = NSImage(data: initial.thumbnail)
             clearLiveThumbnail()

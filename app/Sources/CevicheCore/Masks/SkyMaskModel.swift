@@ -21,12 +21,23 @@ public final class SkyMaskModel: @unchecked Sendable {
     }
     private static let lock = NSLock()
     private static var bundled: SkyMaskModel?
+    private static var generation = 0
+    static func evict() {
+        lock.withLock {
+            generation += 1
+            bundled = nil
+        }
+    }
     /// The build ships a compiled model. Load it once, with no runtime compilation or file picker.
     public static func loadBundled() throws -> SkyMaskModel {
-        try lock.withLock {
-            if let bundled { return bundled }
-            let loaded = try SkyMaskModel(model: BundledModelCache.shared.model(.sky, computeUnits: .cpuAndGPU))
-            bundled = loaded
+        let (cached, gen) = lock.withLock { (bundled, generation) }
+        if let cached { return cached }
+        let loaded = try SkyMaskModel(model: BundledModelCache.shared.model(.sky, computeUnits: .cpuAndGPU))
+        return lock.withLock {
+            if generation == gen {
+                if let existing = bundled { return existing }
+                bundled = loaded
+            }
             return loaded
         }
     }

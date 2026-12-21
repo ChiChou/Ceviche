@@ -87,8 +87,9 @@ extension CatalogModel {
         guard let store else { return }
         // Each export is its own job, so a second one can start while the first is still writing.
         // A single photo has no count to advance, so its bar stays indeterminate rather than sitting at 0%.
-        activity.start(.exporting, title: L10n.tr("Exporting photos"), total: request.assets.count > 1 ? request.assets.count : nil) { [weak self] job in
-            guard let self else { return }
+        let activity = self.activity
+        activity.start(.exporting, title: L10n.tr("Exporting photos"), total: request.assets.count > 1 ? request.assets.count : nil) { [weak self, weak activity] job in
+            guard let self, let activity else { return }
             var exported: [URL] = [], failures: [String] = [], skipped = 0
             // AI denoise is most of such an export, so the bar follows its tiles; otherwise it counts photos.
             let denoising = request.settings.aiDenoise > 0 || request.filters?.denoiseInput != nil, count = Double(request.assets.count)

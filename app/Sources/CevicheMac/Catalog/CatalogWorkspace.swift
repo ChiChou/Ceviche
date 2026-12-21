@@ -349,38 +349,3 @@ struct WorkspaceHeader: View {
         }
     }
 }
-
-/// A thin divider that widens the sidebar on its left when dragged.
-struct SidebarResizeHandle: View {
-    @Binding var width: Double
-    let range: ClosedRange<Double>
-    var enabled = true
-    /// What a double-click restores.
-    var defaultWidth = CatalogModel.defaultSidebarWidth
-    /// For a panel on the handle's right, which widens as the handle moves left.
-    var panelOnRight = false
-    @State private var start: Double?
-    @State private var hovering = false
-    var body: some View {
-        // A real 5-point strip, so the grab area is not hidden under the AppKit-backed views beside it.
-        Rectangle().fill(Theme.ink.opacity(enabled && (hovering || start != nil) ? 0.2 : 0.08)).frame(width: 1)
-            .frame(width: enabled ? 5 : 1).background(Theme.panel).contentShape(Rectangle())
-            .onHover { if enabled { setHovering($0) } }
-            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global).onChanged { value in
-                guard enabled else { return }
-                let origin = start ?? width
-                start = origin
-                width = min(range.upperBound, max(range.lowerBound, origin + (panelOnRight ? -1 : 1) * value.translation.width))
-            }.onEnded { _ in start = nil })
-            .onTapGesture(count: 2) { if enabled { width = defaultWidth } }
-            .help(enabled ? L10n.tr("Drag to resize - double-click to reset") : "")
-            .onDisappear { setHovering(false) }
-            .accessibilityHidden(true)
-    }
-    /// Balances the cursor stack, including when the panel collapses under the pointer.
-    private func setHovering(_ inside: Bool) {
-        guard inside != hovering else { return }
-        hovering = inside
-        if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
-    }
-}

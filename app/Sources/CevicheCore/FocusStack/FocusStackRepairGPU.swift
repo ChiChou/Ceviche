@@ -19,13 +19,11 @@ final class FocusStackRepairGPU {
     }
     init(device: MTLDevice) throws {
         self.device = device
-        guard let queue = device.makeCommandQueue() else { throw Self.failure() }
-        self.queue = queue
-        let options = MTLCompileOptions(); options.mathMode = .safe
-        let library = try device.makeLibrary(source: Self.shader, options: options)
-        for name in ["repair_hints", "repair_score", "repair_edges", "repair_stabilize", "repair_compose"] {
-            pipelines[name] = try device.makeComputePipelineState(function: library.makeFunction(name: name)!)
-        }
+        self.queue = try MetalRuntime.queue(for: device)
+        self.pipelines = try MetalRuntime.computePipelines(
+            for: device, name: "FocusStackRepairGPU", source: { Self.shader },
+            functions: ["repair_hints", "repair_score", "repair_edges", "repair_stabilize", "repair_compose"],
+            safeMath: true)
     }
     private static func failure() -> Error { PanoramaError.message(L10n.tr("The GPU couldn’t stack these photos.")) }
     private func buffer<T>(_ values: [T]) throws -> MTLBuffer {
@@ -39,9 +37,9 @@ final class FocusStackRepairGPU {
         let pipeline = pipelines[name]!; e.setComputePipelineState(pipeline)
         for (i,b) in buffers.enumerated() { e.setBuffer(b, offset: 0, index: i) }
         var p = parameters; e.setBytes(&p, length: MemoryLayout<Parameters>.stride, index: buffers.count)
-        e.dispatchThreads(MTLSize(width: count, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: pipeline.threadExecutionWidth, height: 1, depth: 1))
-        e.endEncoding(); GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        MetalRuntime.dispatch1D(e, pipeline, count: count)
+        e.endEncoding()
+        try MetalRuntime.commitAndWait(commands)
         if Task.isCancelled { throw CancellationError() }
     }
     func hints(_ raster: PanoramaRaster, dabs: [SIMD4<Float>]) throws -> [SIMD4<Float>] {

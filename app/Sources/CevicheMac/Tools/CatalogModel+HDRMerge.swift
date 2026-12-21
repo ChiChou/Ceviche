@@ -9,15 +9,11 @@ struct HDRMergeRequest: Identifiable {
 
 extension CatalogModel {
     /// Brackets are two or more RAW photos, or two or more processed photos; the two kinds don't merge together.
-    func canMergeHDR(_ targets: [CatalogAsset]) -> Bool {
-        let photos = targets.filter { $0.inLibrary && !$0.isLatent }
-        return store != nil && canStartJob && !toolOpen && photos.count == targets.count && photos.count >= 2
-            && (photos.allSatisfy(Self.isRAW) || !photos.contains(where: Self.isRAW))
-    }
+    func canMergeHDR(_ targets: [CatalogAsset]) -> Bool { canMergeHomogeneous(targets) }
     /// Opens the merge view for the selected brackets.
     func requestHDRMerge(_ targets: [CatalogAsset]) {
         guard canMergeHDR(targets) else { return }
-        hdrMerge = HDRMergeRequest(assets: targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) })
+        hdrMerge = HDRMergeRequest(assets: Self.orderedByCapture(targets))
     }
 
     /// The merge takes the development of the base exposure, `editsFrom`.

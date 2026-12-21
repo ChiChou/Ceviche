@@ -11,14 +11,10 @@ struct PhotoStackRequest: Identifiable {
 
 extension CatalogModel {
     /// Two or more RAW photos, or two or more processed photos; the two kinds don't stack together.
-    func canStack(_ targets: [CatalogAsset]) -> Bool {
-        let photos = targets.filter { $0.inLibrary && !$0.isLatent }
-        return store != nil && canStartJob && !toolOpen && photos.count == targets.count && photos.count >= 2
-            && (photos.allSatisfy(Self.isRAW) || !photos.contains(where: Self.isRAW))
-    }
+    func canStack(_ targets: [CatalogAsset]) -> Bool { canMergeHomogeneous(targets) }
     func requestStack(_ targets: [CatalogAsset], mode: PhotoStackMode? = nil) {
         guard canStack(targets) else { return }
-        photoStack = PhotoStackRequest(assets: targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) }, mode: mode)
+        photoStack = PhotoStackRequest(assets: Self.orderedByCapture(targets), mode: mode)
     }
 
     /// The stack is the Base photo's frame, so it takes that photo's development and what is placed on the picture. The

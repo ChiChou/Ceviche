@@ -13,11 +13,13 @@ final class HDRMergeGPU {
     private let normalizePipeline: MTLComputePipelineState
 
     init(device: MTLDevice) {
-        let queue = device.makeCommandQueue()!
-        // Fixed source: a kernel that doesn't compile is a bug.
-        let library = try! device.makeLibrary(source: Self.source, options: nil)
-        func pipeline(_ name: String) -> MTLComputePipelineState { try! device.makeComputePipelineState(function: library.makeFunction(name: name)!) }
-        self.device = device; self.queue = queue; accumulatePipeline = pipeline("hdr_accumulate"); normalizePipeline = pipeline("hdr_normalize")
+        self.device = device
+        self.queue = try! MetalRuntime.queue(for: device)
+        let pipelines = try! MetalRuntime.computePipelines(
+            for: device, name: "HDRMergeGPU", source: { Self.source },
+            functions: ["hdr_accumulate", "hdr_normalize"])
+        accumulatePipeline = pipelines["hdr_accumulate"]!
+        normalizePipeline = pipelines["hdr_normalize"]!
     }
 
     /// Mirrors `Parameters` in the shader.
@@ -43,9 +45,7 @@ final class HDRMergeGPU {
         fileprivate var texture: MTLTexture?
         init?(device: MTLDevice, width: Int, height: Int, painted: Bool) {
             // The 32-bit sum in a mapped temporary file (`MappedBuffer`), not the app's memory.
-            let mapped = MappedBuffer.make(device, length: width * height * 16)
-            guard let buffer = mapped ?? device.makeBuffer(length: width * height * 16, options: .storageModeShared) else { return nil }
-            if mapped == nil { memset(buffer.contents(), 0, buffer.length) }
+            guard let buffer = MappedBuffer.zeroed(device, length: width * height * 16) else { return nil }
             if painted {
                 guard let forced = device.makeBuffer(length: width * height * 16, options: .storageModePrivate) else { return nil }
                 self.forced = forced
@@ -58,7 +58,8 @@ final class HDRMergeGPU {
         guard let sum = Accumulator(device: device, width: width, height: height, painted: painted) else { return nil }
         if let forced = sum.forced, let commands = queue.makeCommandBuffer(), let blit = commands.makeBlitCommandEncoder() {
             blit.fill(buffer: forced, range: 0..<forced.length, value: 0)
-            blit.endEncoding(); GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
+            blit.endEncoding()
+            if (try? MetalRuntime.commitAndWait(commands)) == nil { return nil }
         }
         return sum
     }
@@ -69,17 +70,10 @@ final class HDRMergeGPU {
     func add(_ image: CIImage, to sum: Accumulator, context: CIContext, contribution c: HDRMerger.Contribution, inverse: HDRSimilarity,
              trust: ([Float], Int, Int)?, keep: ([Float], Int, Int)? = nil, forced: ([Float], Int, Int)? = nil) throws {
         let sourceWidth = Int(image.extent.width.rounded(.down)), sourceHeight = Int(image.extent.height.rounded(.down))
-        if sum.texture == nil || sum.texture!.width != sourceWidth || sum.texture!.height != sourceHeight {
-            // Half floats: one photo at a time, summed in 32-bit.
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: sourceWidth, height: sourceHeight, mipmapped: false)
-            descriptor.usage = [.shaderRead, .shaderWrite, .renderTarget]; descriptor.storageMode = .private
-            sum.texture = device.makeTexture(descriptor: descriptor)
+        guard let commands = queue.makeCommandBuffer(),
+              let texture = MetalRuntime.renderFlipped(image, into: &sum.texture, device: device, commands: commands, context: context, width: sourceWidth, height: sourceHeight) else {
+            throw PanoramaError.message(L10n.tr("The GPU couldn’t merge these photos."))
         }
-        guard let texture = sum.texture, let commands = queue.makeCommandBuffer() else { throw PanoramaError.message(L10n.tr("The GPU couldn’t merge these photos.")) }
-        // Core Image's origin is the bottom left; flip so texture row 0 is the photo's top row, as on the CPU.
-        let flipped = image.transformed(by: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(sourceHeight)))
-        context.render(flipped, to: texture, commandBuffer: commands, bounds: CGRect(x: 0, y: 0, width: sourceWidth, height: sourceHeight),
-                       colorSpace: PanoramaDecoder.space)
         let l = inverse.linear
         var parameters = Parameters(width: UInt32(sum.width), height: UInt32(sum.height), sourceWidth: UInt32(sourceWidth), sourceHeight: UInt32(sourceHeight),
                                     m00: Float(l[0][0]), m01: Float(l[1][0]), m10: Float(l[0][1]), m11: Float(l[1][1]),
@@ -107,11 +101,9 @@ final class HDRMergeGPU {
         encoder.setBuffer(forcedBuffer, offset: 0, index: 4)
         encoder.setBuffer(sum.forced ?? sum.buffer, offset: 0, index: 5)
         encoder.setBuffer(keepBuffer, offset: 0, index: 6)
-        dispatch(encoder, accumulatePipeline, width: sum.width, height: sum.height)
+        MetalRuntime.dispatch2D(encoder, accumulatePipeline, width: sum.width, height: sum.height)
         encoder.endEncoding()
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
     }
 
     /// Divides the sums by their weights on the GPU and copies the result out. `automatic` is the blend's share of each
@@ -131,21 +123,14 @@ final class HDRMergeGPU {
         encoder.setBytes(&parameters, length: MemoryLayout<NormalizeParameters>.stride, index: 1)
         encoder.setBuffer(sum.forced ?? sum.buffer, offset: 0, index: 2)
         encoder.setBuffer(automaticBuffer, offset: 0, index: 3)
-        dispatch(encoder, normalizePipeline, width: sum.width, height: sum.height)
+        MetalRuntime.dispatch2D(encoder, normalizePipeline, width: sum.width, height: sum.height)
         encoder.endEncoding()
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
         let count = sum.width * sum.height * 4
         let rgba = [Float](unsafeUninitializedCapacity: count) { out, initialized in
             memcpy(out.baseAddress!, sum.buffer.contents(), count * 4); initialized = count
         }
         return PanoramaRaster(width: sum.width, height: sum.height, rgba: rgba)
-    }
-
-    private func dispatch(_ encoder: MTLComputeCommandEncoder, _ pipeline: MTLComputePipelineState, width: Int, height: Int) {
-        let w = pipeline.threadExecutionWidth, h = max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
     }
 
     private static let source = """

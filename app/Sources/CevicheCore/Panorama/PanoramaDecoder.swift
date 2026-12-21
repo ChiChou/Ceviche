@@ -44,9 +44,17 @@ struct PanoramaFrameMetadata: Sendable {
 enum PanoramaDecoder {
     static let space = CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!
 
+    static func imageProperties(_ url: URL) -> [String: Any]? {
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        return CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any]
+    }
+
     static func metadata(_ url: URL) throws -> PanoramaFrameMetadata {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any],
+        try metadata(url, properties: nil)
+    }
+
+    static func metadata(_ url: URL, properties cached: [String: Any]?) throws -> PanoramaFrameMetadata {
+        guard let properties = cached ?? imageProperties(url),
               let raw = CIRAWFilter(imageURL: url), raw.nativeSize.width > 0 else {
             throw PanoramaError.message(L10n.tr("\(url.lastPathComponent) isn’t a RAW photo this device can read."))
         }

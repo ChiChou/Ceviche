@@ -9,10 +9,7 @@ struct BestFacesRequest: Identifiable {
 
 extension CatalogModel {
     /// A burst of one group: two to twelve photos, all RAW or all processed.
-    func canMergeBestFaces(_ targets: [CatalogAsset]) -> Bool {
-        store != nil && canStartJob && !toolOpen && (2...12).contains(targets.count) && targets.allSatisfy { $0.inLibrary && !$0.isLatent }
-            && (targets.allSatisfy(Self.isRAW) || !targets.contains(where: Self.isRAW))
-    }
+    func canMergeBestFaces(_ targets: [CatalogAsset]) -> Bool { canMergeHomogeneous(targets, count: 2...12) }
     func requestBestFaces(_ targets: [CatalogAsset]) {
         guard canMergeBestFaces(targets) else { return }
         bestFaces = BestFacesRequest(assets: targets)

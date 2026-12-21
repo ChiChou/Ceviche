@@ -92,7 +92,7 @@ public struct FaceLiquify: Codable, Equatable, Sendable {
     /// A point on the face that drags its controls: where it sits with nothing changed, and how far one whole unit of
     /// each control moves it, in the normalized y-up frame of the photo. Dragging projects the pointer's travel on
     /// each axis, so the handle follows the pointer while the photo moves under it.
-    public struct Handle: Sendable {
+    public struct Handle: @unchecked Sendable {
         public enum Part: Sendable { case eye, nose, mouth, shape }
         public var part: Part
         public var base: MaskPoint

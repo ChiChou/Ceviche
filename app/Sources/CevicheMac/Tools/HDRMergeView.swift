@@ -163,8 +163,6 @@ final class HDRMergeModel: ObservableObject {
 struct HDRMergeView: View {
     @ObservedObject var catalog: CatalogModel
     @StateObject private var model: HDRMergeModel
-    @State private var keyMonitor: Any?
-    @State private var hoveredLayer: Int?
 
     init(catalog: CatalogModel, request: HDRMergeRequest) {
         self.catalog = catalog; _model = StateObject(wrappedValue: HDRMergeModel(request: request))
@@ -218,8 +216,10 @@ struct HDRMergeView: View {
                             .allowsHitTesting(false)
                     }
                     highlight(preview)
-                    FocusStackBrush(mode: model.selectedLayer == nil ? nil : model.brush, diameter: model.brushDiameter,
-                                    color: model.selectedLayer.flatMap(layerColor) ?? Theme.accent) { model.paint($0) }
+                    let brushMode = model.selectedLayer == nil ? nil : model.brush
+                    let brushColor = model.selectedLayer.flatMap(layerColor) ?? Theme.accent
+                    BrushCanvas(mode: brushMode, diameter: model.brushDiameter,
+                                fillColor: brushMode != .remove ? brushColor.opacity(0.35) : .black.opacity(0.5)) { model.paint($0) }
                 }
             }
             switch model.stage {
@@ -229,31 +229,16 @@ struct HDRMergeView: View {
             case .ready: if model.rendering { ToolProgressCard(message: L10n.tr("Creating preview…")).transition(.opacity) }
             }
         }
-        .onAppear { watchKeys() }
-        .onDisappear { if let keyMonitor { NSEvent.removeMonitor(keyMonitor) }; keyMonitor = nil }
+        .brushSizeKeys(diameter: $model.brushDiameter, extra: { event in
+            guard model.analysis != nil else { return false }
+            return MergeLayersPanel.handleKey(event, indices: layerFrames.map(\.index), selectedLayer: &model.selectedLayer, leaveOut: leaveOut)
+        })
     }
 
     /// The selected layer in its color, and everything else dimmed.
     @ViewBuilder private func highlight(_ preview: HDRMergePreview) -> some View {
         if let layer = model.selectedLayer, let mask = preview.layers[layer] {
-            ZStack {
-                Color.black.opacity(0.55)
-                    .mask(Image(decorative: mask, scale: 1).resizable().interpolation(.high).colorInvert().luminanceToAlpha())
-                (layerColor(layer) ?? Theme.accent).opacity(0.3)
-                    .mask(Image(decorative: mask, scale: 1).resizable().interpolation(.high).luminanceToAlpha())
-            }.allowsHitTesting(false)
-        }
-    }
-
-    /// [ and ] make the brush smaller and larger, and the arrows and ⌫ work the layers, unless a text field is being typed in.
-    private func watchKeys() {
-        guard keyMonitor == nil else { return }
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
-            if layerKey(event) { return nil }
-            guard event.modifierFlags.intersection([.command, .control, .option]).isEmpty, let key = event.charactersIgnoringModifiers,
-                  key == "[" || key == "]", !(event.window?.firstResponder is NSText) else { return event }
-            model.brushDiameter = NightSkyBrushSize.stepped(model.brushDiameter, larger: key == "]")
-            return nil
+            LayerMaskHighlight(mask: mask, color: layerColor(layer) ?? Theme.accent)
         }
     }
 
@@ -285,13 +270,9 @@ struct HDRMergeView: View {
     /// Focus Stack. A brush icon clicked again puts the brush down.
     @ViewBuilder private var paintControls: some View {
         let layer = model.selectedLayer
-        HStack(spacing: 2) {
-            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
-                .help(L10n.tr("Undoes the last brush stroke or reset (⌘Z)"))
-            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
-                .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
-        }
-        NightSkyBrushSize(diameter: $model.brushDiameter)
+        ToolUndoRedoButtons(canUndo: !model.history.undoStack.isEmpty, canRedo: !model.history.redoStack.isEmpty,
+                            undo: model.history.undo, redo: model.history.redo)
+        BrushSizeControl(diameter: $model.brushDiameter)
         HStack(spacing: 2) {
             ToolIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Add to Layer"), on: model.brush == .add && layer != nil) { use(.add) }
                 .help(L10n.tr("Add to Layer: paint over the preview to take those areas from the selected exposure alone"))
@@ -308,72 +289,27 @@ struct HDRMergeView: View {
 
     /// Each included exposure is a layer: its share of the result. Click one to highlight it and paint it.
     private var layers: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text(L10n.tr("Layers")).font(.headline)
-                Spacer()
-                Menu {
-                    Button(L10n.tr("Reset All Layers")) { model.resetPainting(nil) }.disabled(model.settings.strokes.isEmpty)
-                } label: { Image(systemName: "ellipsis.circle") }.menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-            }.padding(.horizontal, 12).frame(height: 36)
-            Rule()
-            ScrollViewReader { reader in
-                ScrollView {
-                    VStack(spacing: 4) {
-                        ForEach(layerFrames) { frame in layerRow(frame).id(frame.index) }
-                    }.padding(8)
-                }
-                .onChange(of: model.selectedLayer) { _, layer in
-                    if let layer { withAnimation(.easeOut(duration: 0.15)) { reader.scrollTo(layer) } }
-                }
-            }
-        }
-        .frame(width: 260).background(Theme.statusBar)
-        .overlay(alignment: .leading) { Rule(.vertical) }
+        MergeLayersPanel(
+            items: layerFrames.map { frame in
+                MergeLayerItem(index: frame.index, filename: frame.filename, thumbnail: frame.thumbnail, subtitle: stops(frame),
+                               share: model.preview?.contributions[frame.index] ?? 0, isBase: frame.index == model.reference,
+                               isPainted: model.settings.strokes.contains { $0.photo == frame.index },
+                               color: layerColor(frame.index) ?? .gray)
+            },
+            selectedLayer: $model.selectedLayer,
+            hasStrokes: !model.settings.strokes.isEmpty,
+            dimThreshold: 0.005,
+            leaveOutHelp: L10n.tr("Leave this exposure out of the merge (⌫)"),
+            leaveOutMenuTitle: L10n.tr("Leave Out of Merge"),
+            canLeaveOut: canLeaveOut,
+            leaveOut: leaveOut,
+            resetAll: { model.resetPainting(nil) }
+        )
     }
 
     /// Included exposures darkest first, as in the strip.
     private var layerFrames: [HDRMergeFrameInfo] {
         (model.analysis?.frames ?? []).filter { !model.settings.excluded.contains($0.index) }
-    }
-
-    private func layerRow(_ frame: HDRMergeFrameInfo) -> some View {
-        let selected = model.selectedLayer == frame.index
-        let share = model.preview?.contributions[frame.index] ?? 0
-        let painted = model.settings.strokes.contains { $0.photo == frame.index }
-        return HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: Theme.Radius.tag).fill(layerColor(frame.index) ?? .gray).frame(width: 4, height: 38)
-            Group {
-                if let thumbnail = frame.thumbnail { Image(decorative: thumbnail, scale: 1).resizable().scaledToFill() } else { Color.black }
-            }
-            .frame(width: 56, height: 38).clipped()
-            VStack(alignment: .leading, spacing: 2) {
-                Text(frame.filename).font(.system(size: 11, weight: .medium)).lineLimit(1).truncationMode(.middle)
-                HStack(spacing: 4) {
-                    Text(stops(frame)).monospacedDigit()
-                    Text(L10n.tr("\(Int((share * 100).rounded()))%")).monospacedDigit()
-                    if frame.index == model.reference { Text(L10n.tr("- Base")) }
-                    if painted { Image(systemName: "paintbrush.pointed.fill").help(L10n.tr("Painted with the layer brushes")) }
-                }.font(.system(size: 10)).foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-            if selected || hoveredLayer == frame.index {
-                Button { leaveOut(frame.index) } label: { Image(systemName: "minus.circle") }
-                    .buttonStyle(.borderless).disabled(!canLeaveOut(frame.index))
-                    .help(L10n.tr("Leave this exposure out of the merge (⌫)"))
-            }
-        }
-        .padding(5)
-        .onHover { hoveredLayer = $0 ? frame.index : (hoveredLayer == frame.index ? nil : hoveredLayer) }
-        .contextMenu {
-            Button(L10n.tr("Leave Out of Merge")) { leaveOut(frame.index) }.disabled(!canLeaveOut(frame.index))
-        }
-        .background(selected ? Theme.accent.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: Theme.Radius.control))
-        .overlay(RoundedRectangle(cornerRadius: Theme.Radius.control).strokeBorder(selected ? Theme.accent : .clear, lineWidth: 1.5))
-        .opacity(share > 0.005 || painted || selected ? 1 : 0.55)
-        .contentShape(Rectangle())
-        .onTapGesture { model.selectedLayer = selected ? nil : frame.index }
-        .help(L10n.tr("Highlight the areas the result takes from \(frame.filename)"))
     }
 
     /// The reference stays, and so do the last two exposures.
@@ -383,36 +319,7 @@ struct HDRMergeView: View {
     /// Leaves an exposure out of the merge; when it was selected, the next layer is selected instead.
     private func leaveOut(_ index: Int) {
         guard canLeaveOut(index) else { return }
-        let frames = layerFrames
-        if model.selectedLayer == index, let position = frames.firstIndex(where: { $0.index == index }) {
-            let rest = frames.filter { $0.index != index }
-            model.selectedLayer = rest[min(position, rest.count - 1)].index
-        }
-        model.toggle(index)
-    }
-    /// ↑ and ↓ select the layer above or below, ⌫ leaves the selected one out, unless a text field is being typed in.
-    private func layerKey(_ event: NSEvent) -> Bool {
-        guard model.analysis != nil, event.modifierFlags.intersection([.command, .control, .option]).isEmpty,
-              !(event.window?.firstResponder is NSText) else { return false }
-        let frames = layerFrames
-        switch event.keyCode {
-        case 125, 126:
-            guard !frames.isEmpty else { return false }
-            let position = model.selectedLayer.flatMap { layer in frames.firstIndex { $0.index == layer } }
-            let next = switch (position, event.keyCode == 125) {
-            case (nil, true): 0
-            case (nil, false): frames.count - 1
-            case (let p?, true): min(frames.count - 1, p + 1)
-            case (let p?, false): max(0, p - 1)
-            }
-            model.selectedLayer = frames[next].index
-            return true
-        case 51, 117:
-            guard let layer = model.selectedLayer else { return false }
-            leaveOut(layer)
-            return true
-        default: return false
-        }
+        MergeLayersPanel.leaveOut(index, from: layerFrames.map(\.index), selectedLayer: &model.selectedLayer, toggle: model.toggle)
     }
 
     /// Warm for the darkest exposure to cool for the brightest, as Focus Stack colors its layers.

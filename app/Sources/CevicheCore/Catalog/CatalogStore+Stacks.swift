@@ -49,7 +49,7 @@ extension CatalogStore {
     public func stackState(_ assetIDs: [String]) throws -> [String: String?] {
         try database.read { db in
             // A whole catalog of pairs can exceed SQLite's bound parameter limit.
-            let ids = String(decoding: try JSONEncoder().encode(assetIDs), as: UTF8.self)
+            let ids = try Self.jsonList(assetIDs)
             let rows = try Row.fetchAll(db, sql: """
                 WITH chosen AS (SELECT id, stackID FROM asset WHERE id IN (SELECT value FROM json_each(?)))
                 SELECT id, stackID FROM chosen

@@ -137,16 +137,19 @@ final class NegativeModel: ObservableObject {
     @Published private(set) var changedSources: [String] = []
     @Published private(set) var changedIDs: Set<String> = []
     /// The latent image this window opened, or the one its conversion left, and what it last kept.
-    private(set) var latentAssetID: String?
-    private var savedLatent: NegativeLatent?
+    private let latentSaver: LatentSaver<NegativeLatent>
+    var latentAssetID: String? { latentSaver.assetID }
 
     /// Takes up a saved session when opened from a latent image: its scans left out, rolls, paper and each scan's
     /// choices, and the roll's inversions while they still fit. Set here, so nothing it restores counts as a change.
     init(request: NegativeRequest) {
         self.request = request
-        guard let latent = request.latent else { return }
+        guard let latent = request.latent else {
+            latentSaver = LatentSaver(type: LatentImage.negative)
+            return
+        }
         let saved = latent.saved
-        latentAssetID = latent.assetID; savedLatent = saved
+        latentSaver = LatentSaver(type: LatentImage.negative, assetID: latent.assetID, saved: saved)
         index = saved.shown
         for frame in saved.frames { prints[frame.assetID] = .some(frame.print) }
         print = saved.frames[saved.shown].print
@@ -591,21 +594,12 @@ extension NegativeModel {
     /// Keeps the session in its latent image: a new one only for a conversion with Keep Latent Image ticked, which
     /// closing updates. It is kept before the conversion runs, so a stopped or failed conversion can be taken up again.
     func keepLatent(catalog: CatalogModel, output: Bool) {
-        guard output && LatentPreference.keeps(LatentImage.negative) || latentAssetID != nil, stage != .loading, let store = catalog.store else { return }
+        guard stage != .loading, let picture = inverted ?? positives[asset.id] ?? scan else { return }
         let state = latentState()
-        guard state != savedLatent, let picture = inverted ?? positives[asset.id] ?? scan else { return }
-        savedLatent = state
-        let sources = request.assets, into = latentAssetID
+        let sources = request.assets
         let stem = ((included.first ?? sources[0]).filename as NSString).deletingPathExtension
-        Task {
-            do {
-                var references: [LatentImage.Source] = []
-                for asset in sources { references.append(try await catalog.latentSource(asset)) }
-                let latent = try LatentImage(catalogID: store.manifest.id, sources: references, negative: state, width: picture.width, height: picture.height)
-                latentAssetID = try await catalog.storeLatent(latent, pictures: try LatentImage.pictures(picture), name: "\(stem)-Negatives",
-                                                              sources: sources, into: latentAssetID ?? into, store: store)
-            } catch is CancellationError {
-            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
+        latentSaver.save(catalog: catalog, output: output, state: state, picture: picture, sources: sources, name: "\(stem)-Negatives") {
+            try LatentImage(catalogID: $0, sources: $1, negative: state, width: picture.width, height: picture.height)
         }
     }
 
@@ -653,7 +647,6 @@ struct NegativeDialog: View {
     }
 
     var body: some View {
-        let count = model.included.count
         ToolWorkspace(title: L10n.tr("Convert Negative"), status: summary, statusIsWarning: !model.changedSources.isEmpty,
                       primary: L10n.tr("Convert"),
                       primaryDisabled: !catalog.canStartJob || !model.canConvert, cancel: close,

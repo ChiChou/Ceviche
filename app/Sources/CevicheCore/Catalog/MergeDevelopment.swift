@@ -58,12 +58,13 @@ public enum MergeDevelopment {
 
     /// The exposure change that brings `renderer`'s picture with `edit` to the mean brightness of `target` with `targetEdit`.
     public static func exposureMatching(_ renderer: RawRenderer, _ edit: Adjustments, to target: RawRenderer, _ targetEdit: Adjustments) async throws -> Double {
+        let context = CIContext(options: [.cacheIntermediates: false])
         func brightness(_ image: CGImage) -> Double {
             let picture = CIImage(cgImage: image)
             guard let mean = CIFilter(name: "CIAreaAverage", parameters: [kCIInputImageKey: picture, kCIInputExtentKey: CIVector(cgRect: picture.extent)])?.outputImage else { return 0 }
             var pixel = [Float](repeating: 0, count: 4)
-            CIContext().render(mean, toBitmap: &pixel, rowBytes: 16, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBAf,
-                               colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
+            context.render(mean, toBitmap: &pixel, rowBytes: 16, bounds: CGRect(x: 0, y: 0, width: 1, height: 1), format: .RGBAf,
+                           colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
             return 0.2126 * Double(pixel[0]) + 0.7152 * Double(pixel[1]) + 0.0722 * Double(pixel[2])
         }
         let goal = brightness(try await target.displayImage(targetEdit, maxDimension: 512, sdr: true))
@@ -84,7 +85,7 @@ extension CatalogStore {
     public func retouching(of assets: [CatalogAsset], at urls: [URL]) async -> [URL: [RetouchStroke]] {
         var found: [URL: [RetouchStroke]] = [:]
         for (asset, url) in zip(assets, urls) {
-            if let saved = try? await savedAdjustments(of: asset), !saved.retouch.isEmpty { found[url] = saved.retouch }
+            if let saved = try? savedAdjustments(of: asset), !saved.retouch.isEmpty { found[url] = saved.retouch }
         }
         return found
     }

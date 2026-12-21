@@ -131,7 +131,7 @@ extension FocusStacker {
         let (raster, reference, included) = try mergedRaster(settings, engine: .gpu, progress: progress)
         if Task.isCancelled { throw CancellationError() }
         var referenceMetadata = metadata[reference].panorama
-        referenceMetadata.captureTime = included.compactMap { metadata[$0].captureTime }.max() ?? referenceMetadata.captureTime
+        referenceMetadata.captureTime = PanoramaFrameMetadata.captureTime(after: included.compactMap { metadata[$0].captureTime }) ?? referenceMetadata.captureTime
         let writer = ToolResultWriter(dng: PanoramaDNGWriter(metadata: referenceMetadata, kind: .focusStack, preview: HDRMergeFinishing.picture(raster, maxDimension: 1024),
                                                              source: .merge(urls[reference], process: PanoramaDNGWriter.Kind.focusStack.rawValue)), source: urls[reference])
         let size = "\(raster.width.formatted()) × \(raster.height.formatted())", format = url.pathExtension.uppercased()

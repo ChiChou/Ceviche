@@ -1224,8 +1224,9 @@ public enum SpectralRuntime {
             key = (key ^ UInt64(bleach.bitPattern)) &* 0x100000001b3
         }
         negativeLock.lock()
-        defer { negativeLock.unlock() }
-        if let found = negativeCache.value(for: key) { return found }
+        let cached = negativeCache.value(for: key)
+        negativeLock.unlock()
+        if let cached { return cached }
 
         let dMin = stock.curves.map(\.dMin)
         let ranges = stock.curves.map { $0.dMax - $0.dMin }
@@ -1260,7 +1261,9 @@ public enum SpectralRuntime {
                                                       fraction: bleach)) / divisor
             return SIMD3(max(rgb.x, 0), max(rgb.y, 0), max(rgb.z, 0))
         }
+        negativeLock.lock()
         negativeCache.insert(table, for: key)
+        negativeLock.unlock()
         return table
     }
 
@@ -2614,8 +2617,6 @@ extension SpectralRuntime {
 extension SpectralRuntime {
 
     private static let sceneLightLock = NSLock()
-    nonisolated(unsafe) private static var sceneAnchorCache =
-        BoundedCache<UInt64, (warm: SpectralLUT, cool: SpectralLUT)>(limit: 16)
     nonisolated(unsafe) private static var sceneBlendCache =
         BoundedCache<UInt64, SpectralLUT>(limit: 32)
 

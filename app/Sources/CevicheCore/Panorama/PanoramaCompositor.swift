@@ -147,10 +147,12 @@ final class PanoramaCompositor {
 
     init(useGPU: Bool = true) {
         var pipelines: (MTLDevice, MTLCommandQueue, MTLComputePipelineState, MTLComputePipelineState)?
-        if useGPU, let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue(),
-           let library = try? device.makeLibrary(source: Self.source, options: nil),
-           let a = library.makeFunction(name: "accumulatePanorama").flatMap({ try? device.makeComputePipelineState(function: $0) }),
-           let n = library.makeFunction(name: "normalizePanorama").flatMap({ try? device.makeComputePipelineState(function: $0) }) {
+        if useGPU, let device = MTLCreateSystemDefaultDevice(),
+           let queue = try? MetalRuntime.queue(for: device),
+           let built = try? MetalRuntime.computePipelines(
+               for: device, name: "PanoramaCompositor", source: { Self.source },
+               functions: ["accumulatePanorama", "normalizePanorama"]),
+           let a = built["accumulatePanorama"], let n = built["normalizePanorama"] {
             pipelines = (device, queue, a, n)
         }
         device = pipelines?.0; queue = pipelines?.1; accumulate = pipelines?.2; normalize = pipelines?.3
@@ -206,8 +208,7 @@ final class PanoramaCompositor {
         let blur = MPSImageGaussianBlur(device: device, sigma: Float(max(source.width, source.height)) * 0.01)
         blur.edgeMode = .clamp
         blur.encode(commandBuffer: command, sourceTexture: source, destinationTexture: low)
-        GPUForeground.wait(); command.commit(); command.waitUntilCompleted()
-        if let error = command.error { throw error }
+        try MetalRuntime.commitAndWait(command)
         return low
     }
 
@@ -221,14 +222,9 @@ final class PanoramaCompositor {
         }
         let count = layout.width * layout.height
         // The two canvas-size sums in mapped temporary files (`MappedBuffer`), not the app's memory.
-        guard count * 16 <= device.maxBufferLength, let sum = MappedBuffer.large(device, length: count * 16),
-              let detail = MappedBuffer.large(device, length: count * 16) else {
+        guard count * 16 <= device.maxBufferLength, let sum = MappedBuffer.zeroedLarge(device, length: count * 16),
+              let detail = MappedBuffer.zeroedLarge(device, length: count * 16) else {
             throw PanoramaError.message(L10n.tr("Not enough GPU memory for a \(layout.width) × \(layout.height) panorama."))
-        }
-        memset(sum.contents(), 0, sum.length)
-        if let command = queue.makeCommandBuffer(), let blit = command.makeBlitCommandEncoder() {
-            blit.fill(buffer: detail, range: 0..<detail.length, value: 0)
-            blit.endEncoding(); GPUForeground.wait(); command.commit(); command.waitUntilCompleted()
         }
         for (done, index) in frames.enumerated() {
             if cancelled() { throw CancellationError() }
@@ -252,10 +248,9 @@ final class PanoramaCompositor {
                 encoder.setTexture(source, index: 0); encoder.setTexture(low, index: 1)
                 encoder.setBuffer(sum, offset: 0, index: 0); encoder.setBuffer(detail, offset: 0, index: 2)
                 encoder.setBytes(&parameters, length: MemoryLayout<WarpParameters>.stride, index: 1)
-                let w = accumulate.threadExecutionWidth, h = max(1, accumulate.maxTotalThreadsPerThreadgroup / w)
-                encoder.dispatchThreads(MTLSize(width: layout.width, height: layout.height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
-                encoder.endEncoding(); GPUForeground.wait(); command.commit(); command.waitUntilCompleted()
-                if let error = command.error { throw error }
+                MetalRuntime.dispatch2D(encoder, accumulate, width: layout.width, height: layout.height)
+                encoder.endEncoding()
+                try MetalRuntime.commitAndWait(command)
             }
             progress(done + 1)
         }
@@ -263,9 +258,9 @@ final class PanoramaCompositor {
         var total = UInt32(count)
         encoder.setComputePipelineState(normalize)
         encoder.setBuffer(sum, offset: 0, index: 0); encoder.setBuffer(detail, offset: 0, index: 2); encoder.setBytes(&total, length: 4, index: 1)
-        encoder.dispatchThreads(MTLSize(width: count, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: normalize.maxTotalThreadsPerThreadgroup, height: 1, depth: 1))
-        encoder.endEncoding(); GPUForeground.wait(); command.commit(); command.waitUntilCompleted()
-        if let error = command.error { throw error }
+        MetalRuntime.dispatch1D(encoder, normalize, count: count)
+        encoder.endEncoding()
+        try MetalRuntime.commitAndWait(command)
         let rgba = Array(UnsafeBufferPointer(start: sum.contents().bindMemory(to: Float.self, capacity: count * 4), count: count * 4))
         return PanoramaRaster(width: layout.width, height: layout.height, rgba: rgba)
     }

@@ -631,7 +631,7 @@ public enum BestFacesError: LocalizedError {
 }
 
 /// Luma 0…255, row 0 at the top.
-struct Gray {
+private struct Gray {
     let w: Int, h: Int
     var v: [Float]
     init(_ image: CGImage) {

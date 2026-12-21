@@ -48,6 +48,7 @@ struct PanoramaDNGWriter {
         }
         defer { try? FileManager.default.removeItem(at: temporary) }
         let handle = try FileHandle(forWritingTo: temporary)
+        defer { try? handle.close() }
         var file = TIFFFile(handle: handle)
         try file.write(Data([0x49, 0x49, 42, 0, 0, 0, 0, 0]))
 

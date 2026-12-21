@@ -163,17 +163,9 @@ extension CatalogStore {
     }
     /// Consistent database snapshot, taken while no other catalog work runs on the actor.
     public func backup(to destination: URL) throws {
-        let fm = FileManager.default
-        guard !fm.fileExists(atPath: destination.path) else { throw EditorError.invalidDocument(L10n.tr("Backup destination already exists.")) }
-        let access = destination.startAccessingSecurityScopedResource()
-        defer { if access { destination.stopAccessingSecurityScopedResource() } }
-        let replacement = try fm.url(for: .itemReplacementDirectory, in: .userDomainMask, appropriateFor: destination, create: true)
-        defer { try? fm.removeItem(at: replacement) }
-        let staging = replacement.appendingPathComponent("Catalog", isDirectory: true)
-        try fm.createDirectory(at: staging, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: staging) }
-        try snapshot(into: staging)
-        try fm.moveItem(at: staging, to: destination)
+        try Self.withBackupStaging(to: destination) { staging in
+            try snapshot(into: staging)
+        }
     }
     static let originalSummary = L10n.tr("Original development")
     /// Autosaves separated by less than this idle gap belong to the same history entry.

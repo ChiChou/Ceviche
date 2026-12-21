@@ -88,9 +88,10 @@ public struct Adjustments: Codable, Equatable, Sendable {
     public var pointColors: [PointColor] { get { pixels.pointColors } set { pixels.pointColors = newValue } }
     public init() {}
 
-    enum CodingKeys: String, CodingKey { case hdr, look, cameraProfile, lut, film, aces, glow, lensCorrection, luminanceNoiseDetail, luminanceNoiseContrast, curveSaturation, colorNoiseDetail, colorNoiseSmoothness, defringe, postCropVignette, pointColors, warmth, blur, retouch, redEyeCorrection, faceLiquifies, skinTone, geometry, redCurve, greenCurve, blueCurve, parametricCurve, splitToning, calibration, blackWhiteMixer, grain, sharpenRadius, sharpenDetail, sharpenMasking, colorNoiseReduction, masks, colorProfile, neutralRAW, exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, vibrance, saturation, clarity, texture, dehaze, sharpness, noiseReduction, vignette, vignetteRadius, vignetteSoftness, monochrome, quarterTurns, curve, selectiveColors, disabledSections }
+    enum CodingKeys: String, CodingKey { case hdr, look, cameraProfile, lut, film, aces, lensCorrection, luminanceNoiseDetail, luminanceNoiseContrast, curveSaturation, colorNoiseDetail, colorNoiseSmoothness, defringe, postCropVignette, pointColors, warmth, blur, retouch, redEyeCorrection, faceLiquifies, skinTone, geometry, redCurve, greenCurve, blueCurve, parametricCurve, splitToning, calibration, blackWhiteMixer, grain, sharpenRadius, sharpenDetail, sharpenMasking, colorNoiseReduction, masks, colorProfile, neutralRAW, exposure, contrast, highlights, shadows, whites, blacks, temperature, tint, vibrance, saturation, clarity, texture, dehaze, sharpness, noiseReduction, vignette, vignetteRadius, vignetteSoftness, monochrome, quarterTurns, curve, selectiveColors, disabledSections }
     public init(from decoder: Decoder) throws {
         self.init()
+        pixels = try PixelAdjustments(from: decoder)
         let c = try decoder.container(keyedBy: CodingKeys.self)
         hdr = try c.decodeIfPresent(HDRSettings.self, forKey: .hdr) ?? HDRSettings()
         retouch = try c.decodeIfPresent([RetouchStroke].self, forKey: .retouch) ?? []
@@ -101,44 +102,8 @@ public struct Adjustments: Codable, Equatable, Sendable {
         masks = try c.decodeIfPresent([PhotoMask].self, forKey: .masks) ?? []
         colorProfile = try c.decodeIfPresent(ColorProfile.self, forKey: .colorProfile) ?? colorProfile
         neutralRAW = try c.decodeIfPresent(Bool.self, forKey: .neutralRAW) ?? false
-        exposure = try c.decodeIfPresent(Double.self, forKey: .exposure) ?? exposure
-        contrast = try c.decodeIfPresent(Double.self, forKey: .contrast) ?? contrast
-        highlights = try c.decodeIfPresent(Double.self, forKey: .highlights) ?? highlights
-        shadows = try c.decodeIfPresent(Double.self, forKey: .shadows) ?? shadows
-        whites = try c.decodeIfPresent(Double.self, forKey: .whites) ?? whites
-        blacks = try c.decodeIfPresent(Double.self, forKey: .blacks) ?? blacks
         temperature = try c.decodeIfPresent(Double.self, forKey: .temperature) ?? temperature
-        tint = try c.decodeIfPresent(Double.self, forKey: .tint) ?? tint
-        vibrance = try c.decodeIfPresent(Double.self, forKey: .vibrance) ?? vibrance
-        saturation = try c.decodeIfPresent(Double.self, forKey: .saturation) ?? saturation
-        clarity = try c.decodeIfPresent(Double.self, forKey: .clarity) ?? clarity
-        texture = try c.decodeIfPresent(Double.self, forKey: .texture) ?? 0
-        dehaze = try c.decodeIfPresent(Double.self, forKey: .dehaze) ?? 0
-        sharpness = try c.decodeIfPresent(Double.self, forKey: .sharpness) ?? sharpness
-        noiseReduction = try c.decodeIfPresent(Double.self, forKey: .noiseReduction) ?? noiseReduction
-        vignette = try c.decodeIfPresent(Double.self, forKey: .vignette) ?? vignette
-        vignetteRadius = try c.decodeIfPresent(Double.self, forKey: .vignetteRadius) ?? vignetteRadius
-        vignetteSoftness = try c.decodeIfPresent(Double.self, forKey: .vignetteSoftness) ?? vignetteSoftness
-        monochrome = try c.decodeIfPresent(Bool.self, forKey: .monochrome) ?? monochrome
         quarterTurns = try c.decodeIfPresent(Int.self, forKey: .quarterTurns) ?? quarterTurns
-        curve = try c.decodeIfPresent(ToneCurve.self, forKey: .curve) ?? curve
-        selectiveColors = try c.decodeIfPresent([SelectiveColorAdjustment].self, forKey: .selectiveColors) ?? selectiveColors
-        // A section a newer build added is skipped, not the whole list of sections turned off.
-        disabledSections = try c.decodeIfPresent([String].self, forKey: .disabledSections).map { Set($0.compactMap(AdjustmentGroup.init(rawValue:))) } ?? disabledSections
-        redCurve = try c.decodeIfPresent(ToneCurve.self, forKey: .redCurve) ?? redCurve
-        greenCurve = try c.decodeIfPresent(ToneCurve.self, forKey: .greenCurve) ?? greenCurve
-        blueCurve = try c.decodeIfPresent(ToneCurve.self, forKey: .blueCurve) ?? blueCurve
-        parametricCurve = try c.decodeIfPresent(ParametricCurve.self, forKey: .parametricCurve) ?? parametricCurve
-        splitToning = try c.decodeIfPresent(SplitToning.self, forKey: .splitToning) ?? splitToning
-        calibration = try c.decodeIfPresent(PrimaryCalibration.self, forKey: .calibration) ?? calibration
-        blackWhiteMixer = try c.decodeIfPresent(BlackWhiteMixer.self, forKey: .blackWhiteMixer) ?? blackWhiteMixer
-        grain = try c.decodeIfPresent(FilmGrain.self, forKey: .grain) ?? grain
-        sharpenRadius = try c.decodeIfPresent(Double.self, forKey: .sharpenRadius) ?? sharpenRadius
-        sharpenDetail = try c.decodeIfPresent(Double.self, forKey: .sharpenDetail) ?? sharpenDetail
-        sharpenMasking = try c.decodeIfPresent(Double.self, forKey: .sharpenMasking) ?? sharpenMasking
-        colorNoiseReduction = try c.decodeIfPresent(Double.self, forKey: .colorNoiseReduction)
-        warmth = try c.decodeIfPresent(Double.self, forKey: .warmth) ?? 0
-        blur = try c.decodeIfPresent(Double.self, forKey: .blur) ?? 0
         look = try c.decodeIfPresent(ImportedLook.self, forKey: .look)
         cameraProfile = try c.decodeIfPresent(CameraProfile.self, forKey: .cameraProfile)
         lut = try c.decodeIfPresent(CreativeLUT.self, forKey: .lut)
@@ -147,12 +112,6 @@ public struct Adjustments: Codable, Equatable, Sendable {
         lensCorrection = try c.decodeIfPresent(Bool.self, forKey: .lensCorrection) ?? true
         luminanceNoiseDetail = try c.decodeIfPresent(Double.self, forKey: .luminanceNoiseDetail) ?? 50
         luminanceNoiseContrast = try c.decodeIfPresent(Double.self, forKey: .luminanceNoiseContrast) ?? 0
-        curveSaturation = try c.decodeIfPresent(Double.self, forKey: .curveSaturation) ?? 100
-        colorNoiseDetail = try c.decodeIfPresent(Double.self, forKey: .colorNoiseDetail) ?? 50
-        colorNoiseSmoothness = try c.decodeIfPresent(Double.self, forKey: .colorNoiseSmoothness) ?? 50
-        defringe = try c.decodeIfPresent(Defringe.self, forKey: .defringe) ?? Defringe()
-        postCropVignette = try c.decodeIfPresent(PostCropVignette.self, forKey: .postCropVignette) ?? PostCropVignette()
-        pointColors = try c.decodeIfPresent([PointColor].self, forKey: .pointColors) ?? []
         _ = try validated()
     }
     public func encode(to encoder: Encoder) throws {
@@ -276,6 +235,18 @@ public struct Adjustments: Codable, Equatable, Sendable {
             throw EditorError.invalidDocument(L10n.tr("Adjustment values are out of range."))
         }
         return self
+    }
+
+    /// A copy stripped to the retouch frame (no geometry, rotation, or masks) for detectors and portrait analysis.
+    public func forRetouchAnalysis(keepVignette: Bool = false, clearFaceLiquify: Bool = false, clearSkinTone: Bool = false) -> Adjustments {
+        var base = self
+        base.geometry = GeometryAdjustments()
+        base.quarterTurns = 0
+        base.masks = []
+        if !keepVignette { base.postCropVignette = PostCropVignette() }
+        if clearFaceLiquify { base.faceLiquify = nil }
+        if clearSkinTone { base.skinTone = nil }
+        return base
     }
 }
 

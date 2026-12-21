@@ -259,14 +259,8 @@ enum NAFNetTiles {
         default: throw EditorError.render
         }
     }
-    @inline(__always) static func encode(_ linear: Float) -> Float {
-        let v = min(1, max(0, linear))
-        return v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055
-    }
-    @inline(__always) static func decode(_ encoded: Float) -> Float {
-        let v = min(1, max(0, encoded))
-        return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
-    }
+    @inline(__always) static func encode(_ linear: Float) -> Float { ImagePrimitives.srgbEncode(linear) }
+    @inline(__always) static func decode(_ encoded: Float) -> Float { ImagePrimitives.srgbDecode(encoded) }
 }
 
 /// Tiles' changes kept while one photo is previewed, so moving the preview runs only the tiles it has not seen. The

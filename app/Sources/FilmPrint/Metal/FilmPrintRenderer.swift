@@ -53,6 +53,7 @@ public final class FilmPrintRenderer: @unchecked Sendable {
         pressure.resume()
         self.pressure = pressure
     }
+    deinit { pressure?.cancel() }
     private var pressure: DispatchSourceMemoryPressure?
 
     /// Compiles the kernels ahead of the first development: half a second the first time this version of them runs
@@ -142,13 +143,14 @@ public final class FilmPrintRenderer: @unchecked Sendable {
             var light: MTLTexture?
             if frame.has(FilmFeature.halation), !scans {
                 for tile in layout.tiles(apron: frame.lightApron) {
-                    if stopped() { break }
+                    if stopped() { return false }
                     let commands = try commandBuffer()
                     try load(tile, into: work.scene, transfer: transfer, commands)
                     try encodeLight(tile, frame: frame, work: work, into: commands)
                     try frame.encodeHalationSeed(tile, light: work.scene, renderer: self, into: commands)
                     try submit(commands)
                 }
+                if stopped() { return false }
                 let commands = try commandBuffer()
                 try frame.encodeHalationGrids(renderer: self, into: commands)
                 try submit(commands)
@@ -432,7 +434,9 @@ public final class FilmPrintRenderer: @unchecked Sendable {
     }
 
     enum Argument { case buffer(MTLBuffer), bytes(Data) }
-    func bytes<Value>(_ value: inout Value) -> Argument { .bytes(Data(bytes: &value, count: MemoryLayout<Value>.stride)) }
+    func bytes<Value>(_ value: inout Value) -> Argument {
+        withUnsafeBytes(of: value) { .bytes(Data($0)) }
+    }
 
     /// One kernel over `size` threads: its textures and buffers in the order it declares them.
     func encode(_ name: String, _ commands: MTLCommandBuffer, textures: [MTLTexture], buffers: [Argument], size: (Int, Int)) throws {

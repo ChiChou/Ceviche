@@ -112,7 +112,7 @@ final class PixelShiftFusion: @unchecked Sendable {
             guard Int(image.extent.width) == w, Int(image.extent.height) == h else {
                 throw PanoramaError.message(L10n.tr("\(url.lastPathComponent) is from a different camera or size than \(urls[0].lastPathComponent)."))
             }
-            try autoreleasepool {
+            _ = try autoreleasepool {
                 try frame.withUnsafeMutableBytes { bytes in
                     try context.startTask(toRender: image, from: CGRect(x: 0, y: 0, width: w, height: h),
                                           to: CIRenderDestination(bitmapData: bytes.baseAddress!, width: w, height: h, bytesPerRow: w * 8, format: .RGBAh),

@@ -33,7 +33,7 @@ enum ModelAssetPacks {
         }
         try Task.checkCancellation()
         let inside = try manager.url(for: FilePath(asset.file))
-        let copy = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)-\(asset.file)")
+        let copy = TemporaryFiles.makeURL(name: "asset-\(asset.file)")
         try FileManager.default.copyItem(at: inside, to: copy)
         return copy
     }

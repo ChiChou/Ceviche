@@ -19,10 +19,13 @@ final class PixelShiftMultiShot: @unchecked Sendable {
     private var planes: MTLBuffer?
 
     init(url: URL, shot: HasselbladMultiShot) throws {
-        guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { throw EditorError.noGPU }
-        let library = try device.makeLibrary(source: Self.source, options: nil)
-        pipeline = try device.makeComputePipelineState(function: library.makeFunction(name: "multishot")!)
-        self.url = url; self.shot = shot; self.device = device; self.queue = queue
+        guard let device = MTLCreateSystemDefaultDevice() else { throw EditorError.noGPU }
+        self.queue = try MetalRuntime.queue(for: device)
+        let pipelines = try MetalRuntime.computePipelines(
+            for: device, name: "PixelShiftMultiShot", source: { Self.source },
+            functions: ["multishot"])
+        self.pipeline = pipelines["multishot"]!
+        self.url = url; self.shot = shot; self.device = device
     }
 
     /// Mirrors `Params` in the shader.
@@ -79,11 +82,9 @@ final class PixelShiftMultiShot: @unchecked Sendable {
         encoder.setBuffer(planes, offset: 0, index: 0)
         encoder.setBytes(&parameters, length: MemoryLayout<Parameters>.stride, index: 1)
         encoder.setBuffer(output, offset: 0, index: 2)
-        let tw = pipeline.threadExecutionWidth, th = max(1, pipeline.maxTotalThreadsPerThreadgroup / tw)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: tw, height: th, depth: 1))
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
         encoder.endEncoding()
-        GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
         memcpy(target, output.contents(), width * height * 16)
     }
 

@@ -17,7 +17,7 @@ extension CatalogModel {
     func requestMatchSeries(_ targets: [CatalogAsset], reference: CatalogAsset? = nil) {
         guard canMatchSeries(targets) else { return }
         let reference = reference ?? selected
-        let ordered = targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) }
+        let ordered = Self.orderedByCapture(targets)
         matchSeries = MatchSeriesRequest(assets: ordered, referenceID: ordered.contains { $0.id == reference?.id } ? reference?.id : nil)
     }
 

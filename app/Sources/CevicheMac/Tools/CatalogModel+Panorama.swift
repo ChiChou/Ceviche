@@ -21,7 +21,7 @@ extension CatalogModel {
     /// Opens the merge view for the selected photos; brackets among them are found there.
     func requestPanoramaMerge(_ targets: [CatalogAsset]) {
         guard canMergePanorama(targets) else { return }
-        panoramaMerge = PanoramaMergeRequest(assets: targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) })
+        panoramaMerge = PanoramaMergeRequest(assets: Self.orderedByCapture(targets))
     }
 
     /// Merges in the background, imports the panorama and selects it. `access` holds the security-scoped originals open until
@@ -81,30 +81,19 @@ extension CatalogModel {
         let output: PendingOutput
         do { output = try reserveOutput(source: source, title: title, store: store) }
         catch { access.forEach { $0.stopAccessingSecurityScopedResource() }; self.failure = Failure(L10n.tr("Couldn’t Start the Merge"), error); return }
-        let folder = first.deletingLastPathComponent()
-        let insideCatalog = first.standardizedFileURL.path.hasPrefix(store.originalsRoot.standardizedFileURL.path + "/")
-        let beside = !insideCatalog && AssetLocator.describing(first).scheme == .file && (try? folder.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) == true && FileManager.default.isWritableFile(atPath: folder.path)
+        let (folder, beside) = Self.outputPlacement(for: first, in: store)
         let directory = output.scratchDirectory
         let stem = first.deletingPathExtension().lastPathComponent
         let fileExtension = export?.fileExtension ?? ToolResult.fileExtension(for: first, format: format)
-        var destination = directory.appendingPathComponent("\(stem)-\(suffix).\(fileExtension)")
-        var number = 2
-        while FileManager.default.fileExists(atPath: destination.path) { destination = directory.appendingPathComponent("\(stem)-\(suffix)-\(number).\(fileExtension)"); number += 1 }
-        let url = destination
+        let url = Self.uniqueOutputURL(stem: stem, suffix: suffix, extension: fileExtension, in: directory)
         let scratch = directory.appendingPathComponent("DNG")
         let rendersExport = export != nil && !writesExport
         let merged = rendersExport ? scratch.appendingPathComponent("\(stem)-\(suffix).dng") : url
         let activityID = activity.start(.merging, title: title, detail: url.lastPathComponent) { job in
-            var installed = false
-            var copied: URL?
             defer {
-                if !installed {
-                    try? FileManager.default.removeItem(at: url)
-                    if let copied { try? FileManager.default.removeItem(at: copied) }
-                }
+                try? FileManager.default.removeItem(at: url)
                 self.finishOutput(output)
                 access.forEach { $0.stopAccessingSecurityScopedResource() }
-                if !beside { try? FileManager.default.removeItem(at: directory) }
                 if rendersExport { try? FileManager.default.removeItem(at: scratch) }
             }
             do {
@@ -126,7 +115,7 @@ extension CatalogModel {
                         }
                     }
                 }
-                try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
+                _ = try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
                 if let export, rendersExport {
                     ActivityCenter.shared.update(job, progress: 0.82, detail: L10n.tr("Writing \(export.rawValue)"))
                     let renderer = try await Task.detached(priority: .userInitiated) { try DNGTiles.renderer(for: merged) }.value
@@ -136,36 +125,31 @@ extension CatalogModel {
                     try await renderer.export(to: url, adjustments: edit, settings: settings)
                     try? FileManager.default.removeItem(at: scratch)
                 }
-                ActivityCenter.shared.update(job, progress: 0.96, detail: L10n.tr("Adding to the catalog"))
-                var options = CatalogImporter.ImportOptions(mode: .copy, catalogRoot: store.originalsRoot)
-                if beside { options.copyFolder = folder }
-                let prepared = try await Task.detached(priority: .utility) { try CatalogImporter.prepare(url, options: options) }.value
-                var asset = prepared.0; asset.importBatchID = UUID().uuidString; asset.id = output.id
-                var thumbnail = prepared.1
-                copied = CatalogImporter.sourceURL(for: asset.asset, root: store.root)
-                try output.recordGenerated(copied)
-                if source != nil, export == nil {
-                    let imported = CatalogImporter.sourceURL(for: asset.asset, root: store.root)
+                let inserted = try await self.importGeneratedOutput(
+                    at: url, beside: beside, folder: folder, output: output, store: store,
+                    progress: { fraction, step in
+                        Task { @MainActor in ActivityCenter.shared.update(job, progress: max(0.96, fraction), detail: step) }
+                    }
+                ) { imported in
+                    guard source != nil, export == nil else { return nil }
                     let renderer = try await Task.detached { try RawRenderer(sourceURL: imported) }.value
                     // A finished merge is never thrown away over its carried-over edits.
-                    if let edit = (try? await self.mergeDevelopment(from: source, onto: renderer, placed: placed, sourceStore: store, development: .some(development), progress: { detail in
+                    guard let edit = (try? await self.mergeDevelopment(from: source, onto: renderer, placed: placed, sourceStore: store, development: .some(development), progress: { detail in
                         ActivityCenter.shared.update(job, progress: 0.98, detail: detail)
-                    })) ?? nil, edit != renderer.info.defaults {
-                        let rendered = try await renderer.preview(edit)
-                        asset.adjustmentsData = try JSONEncoder().encode(edit)
-                        thumbnail = rendered.thumbnail
-                    }
+                    })) ?? nil, edit != renderer.info.defaults else { return nil }
+                    let rendered = try await renderer.preview(edit)
+                    return (edit, rendered.thumbnail)
                 }
-                try output.beginCommit()
-                let inserted = try await store.insertCompletedOutput(asset, thumbnail: thumbnail)
-                installed = true
-                if let album = output.albumID { try? await store.addToAlbum(album, assetIDs: [inserted.id]) }
-                self.indexer.workAvailable()
-                await self.refresh(); self.syncSoon()
-                if let shown = self.assets.first(where: { $0.id == inserted.id }) { self.select(shown) }
+                self.finishOutput(output)
+                if self.store === store {
+                    self.indexer.workAvailable()
+                    await self.refresh(); self.syncSoon()
+                    if let shown = self.assets.first(where: { $0.id == inserted.id }) { self.select(shown) }
+                }
                 self.notice = done
                 ActivityCenter.shared.finish(job, title: done, outcome: .done(url.lastPathComponent + detail), result: .photo(inserted.id))
             } catch is CancellationError {
+                ActivityCenter.shared.finish(job, outcome: .stopped)
                 self.notice = stopped
             } catch {
                 self.failure = Failure(L10n.tr("Couldn’t Merge the Photos"), failed(error.localizedDescription))

@@ -134,7 +134,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         // Quitting stops imports and exports at the next file; imported photos are already saved.
         ActivityCenter.shared.cancelAll()
         Task {
-            while !ActivityCenter.shared.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
+            let deadline = ContinuousClock.now + .seconds(5)
+            while !ActivityCenter.shared.isEmpty, ContinuousClock.now < deadline {
+                try? await Task.sleep(for: .milliseconds(100))
+            }
             guard await catalog?.flushMetadata() ?? true else { sender.reply(toApplicationShouldTerminate: false); return }
             sender.reply(toApplicationShouldTerminate: await model.flushEdits())
         }

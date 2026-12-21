@@ -70,8 +70,17 @@ struct PrintDyeUnmix: Sendable {
     let dyes: [[Float]]
     private let dye: [SIMD3<Float>]
     private let band: [SIMD3<Float>]
-    private let matrix: [SIMD3<Float>]
     private let inverse: [SIMD3<Float>]
+
+    /// Normalized Status A bands computed once per process, shared by `PrintDyeUnmix` and `StatusADyeUnmix`.
+    static let statusANormalized: [SIMD3<Float>] = {
+        let integrals = Densitometry.statusA.map { $0.reduce(0, +) }
+        return (0..<SpectralGrid.count).map { i in
+            SIMD3(Densitometry.statusA[0][i] / integrals[0],
+                  Densitometry.statusA[1][i] / integrals[1],
+                  Densitometry.statusA[2][i] / integrals[2])
+        }
+    }()
 
     /// log2(10), for 10^-d as exp2 in the table-build inner loop.
     private static let log2Of10: Float = 3.321928
@@ -81,19 +90,13 @@ struct PrintDyeUnmix: Sendable {
         self.dye = (0..<SpectralGrid.count).map {
             SIMD3(dyes[0][$0], dyes[1][$0], dyes[2][$0])
         }
-        let integrals = Densitometry.statusA.map { $0.reduce(0, +) }
-        self.band = (0..<SpectralGrid.count).map { i in
-            SIMD3(Densitometry.statusA[0][i] / integrals[0],
-                  Densitometry.statusA[1][i] / integrals[1],
-                  Densitometry.statusA[2][i] / integrals[2])
-        }
+        self.band = Self.statusANormalized
         var columns = [SIMD3<Float>](repeating: .zero, count: 3)
         for d in 0..<3 {
             var amounts = SIMD3<Float>(repeating: 0)
             amounts[d] = 1
             columns[d] = Densitometry.statusADensity(amounts: amounts, dyes: dyes)
         }
-        self.matrix = columns
         self.inverse = PrintDyeUnmix.invert(columns)
             ?? [SIMD3(1, 0, 0), SIMD3(0, 1, 0), SIMD3(0, 0, 1)]
     }

@@ -144,11 +144,14 @@ public extension Scopes {
                     let byte = UInt8(min(255, value * 255))
                     switch channel {
                     case .luma: rgba[p] = byte; rgba[p + 1] = byte; rgba[p + 2] = byte
-                    case .red, .green, .blue where style == .parade:
-                        // Each pane on its own: lighter tints read better on the dark plate than pure primaries.
-                        let tint = Self.paradeTints[channel.rawValue]
-                        for c in 0..<3 { rgba[p + c] = UInt8(min(255, Float(byte) * tint[c])) }
-                    case .red, .green, .blue: rgba[p + channel.rawValue] = max(rgba[p + channel.rawValue], byte)
+                    case .red, .green, .blue:
+                        if style == .parade {
+                            // Each pane on its own: lighter tints read better on the dark plate than pure primaries.
+                            let tint = Self.paradeTints[channel.rawValue]
+                            for c in 0..<3 { rgba[p + c] = UInt8(min(255, Float(byte) * tint[c])) }
+                        } else {
+                            rgba[p + channel.rawValue] = max(rgba[p + channel.rawValue], byte)
+                        }
                     }
                     rgba[p + 3] = 255
                 }

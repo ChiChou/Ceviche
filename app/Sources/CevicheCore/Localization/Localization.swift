@@ -7,22 +7,28 @@ public enum L10n {
     public static let languageDidChangeNotification = Notification.Name("L10nLanguageDidChangeNotification")
     public static let bundle = Bundle.module
 
+    private static let lock = NSLock()
     private static var _activeBundle: Bundle = resolveBundle()
 
     public static var activeBundle: Bundle {
-        _activeBundle
+        lock.withLock { _activeBundle }
     }
 
     public static func updateActiveBundle() {
-        _activeBundle = resolveBundle()
-        activeAppTables = appTables.map { resolveBundle($0) }
+        lock.withLock {
+            _activeBundle = resolveBundle()
+            activeAppTables = appTables.map { resolveBundle($0) }
+        }
     }
 
     /// An app's own string table (its module's `Localizable.strings`, in the same languages), read for the keys the
     /// core's table lacks. Call once at launch, before any text is shown.
     public static func addTable(_ bundle: Bundle) {
-        appTables.append(bundle)
-        updateActiveBundle()
+        lock.withLock {
+            appTables.append(bundle)
+            _activeBundle = resolveBundle()
+            activeAppTables = appTables.map { resolveBundle($0) }
+        }
     }
     private static var appTables: [Bundle] = []
     private static var activeAppTables: [Bundle] = []
@@ -44,7 +50,8 @@ public enum L10n {
     /// The core's table first, then the app's own.
     private static func lookup(_ key: String, value: String, bundle: Bundle) -> String {
         let missing = "\u{0}"
-        for table in [bundle] + activeAppTables {
+        let extra = lock.withLock { activeAppTables }
+        for table in [bundle] + extra {
             let text = table.localizedString(forKey: key, value: missing, table: "Localizable")
             if text != missing { return text }
         }

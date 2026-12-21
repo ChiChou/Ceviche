@@ -14,12 +14,7 @@ struct StatusADyeUnmix: Sendable {
 
     init(dyes: [[Float]]) {
         dye = (0..<SpectralGrid.count).map { SIMD3(dyes[0][$0], dyes[1][$0], dyes[2][$0]) }
-        let integrals = Densitometry.statusA.map { $0.reduce(0, +) }
-        band = (0..<SpectralGrid.count).map { i in
-            SIMD3(Densitometry.statusA[0][i] / integrals[0],
-                  Densitometry.statusA[1][i] / integrals[1],
-                  Densitometry.statusA[2][i] / integrals[2])
-        }
+        band = PrintDyeUnmix.statusANormalized
     }
 
     private func measurement(_ amounts: SIMD3<Float>) -> (SIMD3<Float>, [SIMD3<Float>]) {

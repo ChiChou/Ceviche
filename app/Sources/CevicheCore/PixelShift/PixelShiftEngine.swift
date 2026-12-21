@@ -43,19 +43,17 @@ final class PixelShiftGPU: PixelShiftEngine {
     private struct MaskParameters { var width: UInt32, height: UInt32, radius: Int32, pad: UInt32 = 0 }
 
     init(device: MTLDevice) throws {
-        guard let queue = device.makeCommandQueue() else { throw EditorError.noGPU }
-        self.device = device; self.queue = queue
-        let library = try device.makeLibrary(source: Self.source, options: nil)
-        for name in ["ps_merge", "ps_max_h", "ps_max_v", "ps_box_h", "ps_box_v", "ps_finish"] {
-            pipelines[name] = try device.makeComputePipelineState(function: library.makeFunction(name: name)!)
-        }
+        self.device = device
+        self.queue = try MetalRuntime.queue(for: device)
+        self.pipelines = try MetalRuntime.computePipelines(
+            for: device, name: "PixelShiftGPU", source: { Self.source },
+            functions: ["ps_merge", "ps_max_h", "ps_max_v", "ps_box_h", "ps_box_v", "ps_finish"])
     }
 
     private func dispatch(_ encoder: MTLComputeCommandEncoder, _ name: String, width: Int, height: Int) {
         let pipeline = pipelines[name]!
         encoder.setComputePipelineState(pipeline)
-        let tw = pipeline.threadExecutionWidth, th = max(1, pipeline.maxTotalThreadsPerThreadgroup / tw)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: tw, height: th, depth: 1))
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
     }
 
     func merge(frames: [UnsafePointer<UInt16>], parameters: PixelShiftParameters, dilate: Int, blur: Int) throws -> [Float] {
@@ -94,8 +92,7 @@ final class PixelShiftGPU: PixelShiftEngine {
         encoder.setBuffer(output, offset: 0, index: 4)
         dispatch(encoder, "ps_finish", width: w, height: h)
         encoder.endEncoding()
-        GPUForeground.wait(); commands.commit(); commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
         return Array(UnsafeBufferPointer(start: output.contents().assumingMemoryBound(to: Float.self), count: pixels * 4))
     }
 
@@ -308,25 +305,12 @@ final class PixelShiftCPU: PixelShiftEngine {
                 }
             }
         }
-        func pass(_ source: UnsafePointer<Float>, _ destination: UnsafeMutablePointer<Float>, radius: Int, horizontal: Bool, maximum: Bool) {
-            DispatchQueue.concurrentPerform(iterations: h) { y in
-                for x in 0..<w {
-                    var v: Float = 0
-                    for d in -radius...radius {
-                        let xx = horizontal ? min(max(x + d, 0), w - 1) : x, yy = horizontal ? y : min(max(y + d, 0), h - 1)
-                        let s = source[yy * w + xx]
-                        v = maximum ? max(v, s) : v + s
-                    }
-                    destination[y * w + x] = maximum ? v : v / Float(2 * radius + 1)
-                }
-            }
-        }
         var alpha = [Float](repeating: 0, count: pixels)
         for i in 0..<pixels { alpha[i] = min(merged[i * 4 + 3], 1) }
-        alpha.withUnsafeBufferPointer { a in scratch.withUnsafeMutableBufferPointer { s in pass(a.baseAddress!, s.baseAddress!, radius: dilate, horizontal: true, maximum: true) } }
-        scratch.withUnsafeBufferPointer { s in mask.withUnsafeMutableBufferPointer { m in pass(s.baseAddress!, m.baseAddress!, radius: dilate, horizontal: false, maximum: true) } }
-        mask.withUnsafeBufferPointer { m in scratch.withUnsafeMutableBufferPointer { s in pass(m.baseAddress!, s.baseAddress!, radius: blur, horizontal: true, maximum: false) } }
-        scratch.withUnsafeBufferPointer { s in mask.withUnsafeMutableBufferPointer { m in pass(s.baseAddress!, m.baseAddress!, radius: blur, horizontal: false, maximum: false) } }
+        alpha.withUnsafeBufferPointer { a in scratch.withUnsafeMutableBufferPointer { s in ImagePrimitives.separableFilter(a.baseAddress!, into: s.baseAddress!, width: w, height: h, radius: dilate, horizontal: true, maximum: true) } }
+        scratch.withUnsafeBufferPointer { s in mask.withUnsafeMutableBufferPointer { m in ImagePrimitives.separableFilter(s.baseAddress!, into: m.baseAddress!, width: w, height: h, radius: dilate, horizontal: false, maximum: true) } }
+        mask.withUnsafeBufferPointer { m in scratch.withUnsafeMutableBufferPointer { s in ImagePrimitives.separableFilter(m.baseAddress!, into: s.baseAddress!, width: w, height: h, radius: blur, horizontal: true, maximum: false) } }
+        scratch.withUnsafeBufferPointer { s in mask.withUnsafeMutableBufferPointer { m in ImagePrimitives.separableFilter(s.baseAddress!, into: m.baseAddress!, width: w, height: h, radius: blur, horizontal: false, maximum: false) } }
 
         var image = [Float](repeating: 0, count: pixels * 4)
         image.withUnsafeMutableBufferPointer { out in

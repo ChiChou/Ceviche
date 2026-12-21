@@ -44,8 +44,7 @@ extension CatalogModel {
     func canCull(_ targets: [CatalogAsset]) -> Bool {
         // The tools that take over the window come one at a time.
         // Culling leaves flags and ratings, which a browsed folder does not have.
-        !isFolderIndex && store != nil && canStartJob && filter.area == .library && (targets.count > 1 || matchingCount > 0) && cullingAssistant == nil && problemPhotos == nil && tidyPairs == nil && faceCheck == nil
-            && cardImport == nil && panoramaMerge == nil && hdrMerge == nil && photoStack == nil && pixelShift == nil && bestFaces == nil && matchSeries == nil && nightSky == nil && focusStack == nil
+        !isFolderIndex && store != nil && canStartJob && !toolOpen && filter.area == .library && (targets.count > 1 || matchingCount > 0)
     }
     /// Opens Pick from Bursts on the shots `cullingScope` gives.
     func requestCullingAssistant(_ targets: [CatalogAsset]) async {

@@ -70,7 +70,7 @@ extension EditorModel {
             }.value
             guard let self, !Task.isCancelled else { return }
             // Keep what is still showing; a scope chosen meanwhile is measured next.
-            scopeDisplays = displays.filter { scopesShowing.contains($0.key) }
+            scopeDisplays = displays.filter { self.scopesShowing.contains($0.key) }
             scopeTask = nil
             if scopePending || !scopesShowing.isSubset(of: displays.keys) { scopePending = false; refreshScope() }
         }

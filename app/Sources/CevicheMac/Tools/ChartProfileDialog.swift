@@ -104,10 +104,10 @@ final class ChartProfileModel: ObservableObject {
                 let granted = url.startAccessingSecurityScopedResource()
                 defer { if granted { url.stopAccessingSecurityScopedResource() } }
                 let camera = asset.cameraModel ?? "", several = candidates.count > 1
-                let progress: @Sendable (Double, String) -> Void = { [weak self] fraction, message in
-                    Task { @MainActor [weak self] in
-                        guard case .reading = self?.stage, !message.isEmpty else { return }
-                        self?.stage = .reading(several ? "\(asset.filename): \(message)" : message, fraction)
+                let progress: @Sendable (Double, String) -> Void = { [weak model = self] fraction, message in
+                    Task { @MainActor [weak model] in
+                        guard case .reading = model?.stage, !message.isEmpty else { return }
+                        model?.stage = .reading(several ? "\(asset.filename): \(message)" : message, fraction)
                     }
                 }
                 // Corners placed around the chart in Crop say where it is: the chart is looked for inside them.

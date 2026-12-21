@@ -32,4 +32,22 @@ enum MappedBuffer {
     static func large(_ device: MTLDevice, length: Int) -> MTLBuffer? {
         (length >= 1 << 24 ? make(device, length: length) : nil) ?? device.makeBuffer(length: max(16, length), options: .storageModeShared)
     }
+
+    /// A zero-initialized shared buffer over a mapped file (never `memset`ing fresh mapped pages, which read as zero
+    /// lazily), falling back to a zeroed in-memory buffer.
+    static func zeroed(_ device: MTLDevice, length: Int) -> MTLBuffer? {
+        if let mapped = make(device, length: length) { return mapped }
+        guard let buffer = device.makeBuffer(length: max(16, length), options: .storageModeShared) else { return nil }
+        memset(buffer.contents(), 0, buffer.length)
+        return buffer
+    }
+
+    /// A zero-initialized shared buffer backed by a mapped file when large (16 MB or more), skipping `memset` on mapped
+    /// pages so they stay unfaulted until written.
+    static func zeroedLarge(_ device: MTLDevice, length: Int) -> MTLBuffer? {
+        if length >= 1 << 24, let mapped = make(device, length: length) { return mapped }
+        guard let buffer = device.makeBuffer(length: max(16, length), options: .storageModeShared) else { return nil }
+        memset(buffer.contents(), 0, buffer.length)
+        return buffer
+    }
 }

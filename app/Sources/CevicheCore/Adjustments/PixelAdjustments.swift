@@ -94,8 +94,6 @@ public struct PixelAdjustments: Codable, Equatable, Sendable {
         var value = applying(to: Adjustments())
         value.resetValues(for: group, to: Adjustments())
         self = value.pixels
-        if group == .color { warmth = 0 }
-        if group == .detail { blur = 0 }
     }
     public func effective() -> Self {
         var result = self

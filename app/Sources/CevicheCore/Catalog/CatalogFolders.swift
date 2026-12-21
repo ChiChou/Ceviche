@@ -237,7 +237,7 @@ extension CatalogStore {
             try await removeFromCatalog(try removalPlan(for: ids), deletingCopies: false)
             return ids.count
         }
-        let list = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+        let list = try Self.jsonList(ids)
         let untouched = try database.readSync { db in
             try String.fetchAll(db, sql: """
                 SELECT id FROM asset WHERE id IN (SELECT value FROM json_each(?)) AND isCopy = 0 AND lastEditedAt IS NULL AND rating = 0

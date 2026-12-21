@@ -11,8 +11,13 @@ public struct TIFFReader: Sendable {
         fileprivate var reader: TIFFReader
         /// Byte, short and long values (signed or not), at most the first 64.
         public var ints: [Int] {
-            let size = [1: 1, 3: 2, 4: 4, 6: 1, 7: 1, 8: 2, 9: 4, 13: 4][type] ?? 0
-            guard size > 0 else { return [] }
+            let size: Int
+            switch type {
+            case 1, 6, 7: size = 1
+            case 3, 8: size = 2
+            case 4, 9, 13: size = 4
+            default: return []
+            }
             return (0..<min(count, 64)).compactMap { i -> Int? in
                 let at = offset + i * size
                 switch type {
@@ -75,12 +80,21 @@ public struct TIFFReader: Sendable {
         for i in 0..<Int(count) {
             let at = offset + 2 + i * 12
             guard let tag = u16(at), let type = u16(at + 2), let n = u32(at + 4) else { return nil }
-            let size = [1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 13: 4][Int(type)] ?? 1
+            let size = Self.typeByteSize(Int(type))
             let inline = size * Int(n) <= 4
             guard let value = inline ? at + 8 : u32(at + 8).map({ Int($0) + base }) else { return nil }
             entries[Int(tag)] = Entry(type: Int(type), count: Int(n), offset: value, reader: self)
         }
         return entries
+    }
+    private static func typeByteSize(_ type: Int) -> Int {
+        switch type {
+        case 1, 2, 6, 7: return 1
+        case 3, 8: return 2
+        case 4, 9, 11, 13: return 4
+        case 5, 10, 12: return 8
+        default: return 1
+        }
     }
     /// The directory after the one at `offset`, in a chain of them.
     public func next(after offset: Int) -> Int? {

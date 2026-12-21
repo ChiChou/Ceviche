@@ -23,7 +23,7 @@ extension CatalogModel {
     static let idPhotoBatchLimit = 24
 
     func canMakeIDPhoto(_ targets: [CatalogAsset]) -> Bool {
-        store != nil && (1...Self.idPhotoBatchLimit).contains(targets.count) && targets.allSatisfy { $0.inLibrary && !$0.isLatent } && !catalogBusy
+        store != nil && !toolOpen && (1...Self.idPhotoBatchLimit).contains(targets.count) && targets.allSatisfy { $0.inLibrary && !$0.isLatent } && !catalogBusy
     }
     func requestIDPhoto(_ targets: [CatalogAsset], editor: EditorModel) {
         guard canMakeIDPhoto(targets) else { return }

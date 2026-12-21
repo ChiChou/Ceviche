@@ -6,8 +6,8 @@ import Combine
 /// sees a few queries a second at most and Apple's per-app limit isn't reached.
 @MainActor
 final class PlaceCompleter: NSObject, ObservableObject, MKLocalSearchCompleterDelegate {
-    static let debounce = Duration.milliseconds(250)
-    static let maxWait = Duration.milliseconds(700)
+    nonisolated static let debounce = Duration.milliseconds(250)
+    nonisolated static let maxWait = Duration.milliseconds(700)
     @Published private(set) var results: [MKLocalSearchCompletion] = []
     /// The completer answered the latest query with nothing.
     @Published private(set) var empty = false

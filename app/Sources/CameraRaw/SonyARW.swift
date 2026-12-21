@@ -23,7 +23,7 @@ public enum SonyARW {
             throw CameraRawError.compressed
         }
         info.width = width; info.height = height; info.encoding = .uncompressed(offset: offset, little: tiff.little)
-        guard let pattern = raw[0x828E]?.ints, valid(pattern) else { throw CameraRawError.unsupportedSensor }
+        guard let pattern = raw[0x828E]?.ints, SensorFrame.isValidBayer(pattern) else { throw CameraRawError.unsupportedSensor }
         info.cfa = pattern
         info.black = [512, 512, 512, 512]
         if let levels = raw[0x7310]?.ints ?? raw[0xC61A]?.ints, !levels.isEmpty {
@@ -47,11 +47,5 @@ public enum SonyARW {
             if group != 0, shots == 4 || shots == 16, (1...shots).contains(index) { info.sonyShift = (group, index, shots) }
         }
         return info
-    }
-
-    /// A Bayer pattern: one red, two greens, one blue.
-    static func valid(_ pattern: [Int]) -> Bool {
-        pattern.count == 4 && pattern.allSatisfy { (0...2).contains($0) } && pattern.filter { $0 == 1 }.count == 2
-            && pattern.contains(0) && pattern.contains(2)
     }
 }

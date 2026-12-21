@@ -15,13 +15,11 @@ enum AccelerateDenseDetector {
         var gray = [UInt8](repeating: 0, count: w * h)
         var boxMean = [UInt8](repeating: 0, count: w * h)
         var adaptive = [UInt8](repeating: 0, count: w * h)
-        var dilated = [UInt8](repeating: 0, count: w * h)
-        var pixels = image.pixels
 
-        // 1. Grey (BT.601 weights, same as OpenCV / libjpeg).
-        try pixels.withUnsafeMutableBytes { src in
+        // 1. Grey (BT.601 weights, same as OpenCV / libjpeg). Read-only source pointer avoids copying 200-400 MB.
+        try image.pixels.withUnsafeBytes { src in
             try gray.withUnsafeMutableBytes { dst in
-                var s = vImage_Buffer(data: src.baseAddress, height: vImagePixelCount(h), width: vImagePixelCount(w), rowBytes: w * 4)
+                var s = vImage_Buffer(data: UnsafeMutableRawPointer(mutating: src.baseAddress), height: vImagePixelCount(h), width: vImagePixelCount(w), rowBytes: w * 4)
                 var d = vImage_Buffer(data: dst.baseAddress, height: vImagePixelCount(h), width: vImagePixelCount(w), rowBytes: w)
                 let matrix: [Int16] = [77, 150, 29, 0] // R, G, B, A ; sums to 256
                 try check(vImageMatrixMultiply_ARGB8888ToPlanar8(&s, &d, matrix, 256, nil, 128, vImage_Flags(kvImageNoFlags)), "grey")
@@ -78,7 +76,9 @@ enum AccelerateDenseDetector {
         }
 
         // 5. Square dilation (van Herk max filter).
+        var dilated: [UInt8]
         if p.dilationRadius > 0 {
+            dilated = [UInt8](repeating: 0, count: w * h)
             try adaptive.withUnsafeMutableBytes { a in
                 try dilated.withUnsafeMutableBytes { d in
                     var s = vImage_Buffer(data: a.baseAddress, height: vImagePixelCount(h), width: vImagePixelCount(w), rowBytes: w)

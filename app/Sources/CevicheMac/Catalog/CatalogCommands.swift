@@ -366,40 +366,36 @@ struct CatalogCommands: Commands {
         // What is made from photos or run over them; the Photo menu keeps what is done to a photo.
         CommandMenu(L10n.tr("Tools")) {
             Button(L10n.tr("Creative Filters…")) { catalog.requestFilters(targets) }.disabled(!catalog.canApplyFilters(targets))
-            Button(L10n.tr("AI Noise Reduction…")) { catalog.requestDenoise(targets) }.disabled(!catalog.canDenoise(targets) || catalog.denoise != nil)
-            Button(L10n.tr("Wide-Angle Faces…")) { catalog.requestWideAngle(targets) }.disabled(!catalog.canCorrectWideAngle(targets) || catalog.wideAngle != nil)
-            Button(L10n.tr("ID Photo…")) { catalog.requestIDPhoto(targets, editor: editor) }.disabled(!catalog.canMakeIDPhoto(targets) || catalog.idPhoto != nil)
-            Button(L10n.tr("Convert Negative…")) { catalog.requestNegative(targets) }.disabled(!catalog.canConvertNegative(targets) || catalog.negative != nil)
+            Button(L10n.tr("AI Noise Reduction…")) { catalog.requestDenoise(targets) }.disabled(!catalog.canDenoise(targets))
+            Button(L10n.tr("Wide-Angle Faces…")) { catalog.requestWideAngle(targets) }.disabled(!catalog.canCorrectWideAngle(targets))
+            Button(L10n.tr("ID Photo…")) { catalog.requestIDPhoto(targets, editor: editor) }.disabled(!catalog.canMakeIDPhoto(targets))
+            Button(L10n.tr("Convert Negative…")) { catalog.requestNegative(targets) }.disabled(!catalog.canConvertNegative(targets))
             Button(L10n.tr("Chart Profile…")) { catalog.requestChartProfile(targets) }.disabled(!catalog.canMakeChartProfile(targets))
             Button(!inLibrary && editor.proof.on ? L10n.tr("Hide Print Proof") : L10n.tr("Print Proof")) { catalog.togglePrintProof(targets, editor: editor) }
                 .keyboardShortcut("y").disabled(!catalog.canPrintProof(targets, editor: editor))
             Divider()
-            Button(L10n.tr("Timelapse Deflicker…")) { catalog.requestExposureRamp(targets) }
-                .disabled(!catalog.canBalanceExposure(targets) || catalog.exposureRamp != nil || catalog.timelapse != nil)
+            Button(L10n.tr("Timelapse Deflicker…")) { catalog.requestExposureRamp(targets) }.disabled(!catalog.canBalanceExposure(targets))
             Button(L10n.tr("Match Series…")) { catalog.requestMatchSeries(targets) }.disabled(!catalog.canMatchSeries(targets))
             Divider()
             Button(L10n.tr("Merge to Panorama…")) { catalog.requestPanoramaMerge(targets) }
-                .keyboardShortcut("m", modifiers: .control).disabled(!catalog.canMergePanorama(targets) || catalog.panoramaMerge != nil || catalog.hdrMerge != nil || catalog.nightSky != nil)
+                .keyboardShortcut("m", modifiers: .control).disabled(!catalog.canMergePanorama(targets))
             Button(L10n.tr("Merge to HDR…")) { catalog.requestHDRMerge(targets) }
-                .keyboardShortcut("h", modifiers: .control).disabled(!catalog.canMergeHDR(targets) || catalog.hdrMerge != nil || catalog.panoramaMerge != nil || catalog.nightSky != nil || catalog.focusStack != nil)
+                .keyboardShortcut("h", modifiers: .control).disabled(!catalog.canMergeHDR(targets))
             Menu(L10n.tr("Stack")) {
                 ForEach(PhotoStackMode.menuItems) { mode in
                     Button(mode.menuTitle!) { catalog.requestStack(targets, mode: mode) }
                 }
             }
-            .disabled(!catalog.canStack(targets) || catalog.photoStack != nil || catalog.hdrMerge != nil || catalog.panoramaMerge != nil || catalog.nightSky != nil || catalog.focusStack != nil)
-            Button(L10n.tr("Focus Stack…")) { catalog.requestFocusStack(targets) }
-                .disabled(!catalog.canFocusStack(targets) || catalog.focusStack != nil || catalog.hdrMerge != nil || catalog.panoramaMerge != nil || catalog.nightSky != nil)
+            .disabled(!catalog.canStack(targets))
+            Button(L10n.tr("Focus Stack…")) { catalog.requestFocusStack(targets) }.disabled(!catalog.canFocusStack(targets))
             Button(L10n.tr("Merge Pixel Shift…")) { catalog.requestPixelShift(targets) }.disabled(!catalog.canPixelShift(targets))
             Button(L10n.tr("Merge Best Faces…")) { catalog.requestBestFaces(targets) }.disabled(!catalog.canMergeBestFaces(targets))
             Menu(L10n.tr("Night Sky")) {
                 ForEach([NightSkyTool.starTrails, .denoise, .meteorShower]) { tool in
-                    Button(tool.menuTitle) { catalog.requestNightSky(tool, targets) }
-                        .disabled(!catalog.canUseNightSky(tool, targets) || catalog.hdrMerge != nil || catalog.panoramaMerge != nil || catalog.focusStack != nil)
+                    Button(tool.menuTitle) { catalog.requestNightSky(tool, targets) }.disabled(!catalog.canUseNightSky(tool, targets))
                 }
             }
-            Button(L10n.tr("Create Timelapse Video…")) { catalog.requestTimelapse(targets) }
-                .disabled(!catalog.canCreateTimelapse(targets) || catalog.timelapse != nil || catalog.panoramaMerge != nil || catalog.hdrMerge != nil || catalog.nightSky != nil)
+            Button(L10n.tr("Create Timelapse Video…")) { catalog.requestTimelapse(targets) }.disabled(!catalog.canCreateTimelapse(targets))
             Button(L10n.tr("Create Live Photo…")) { catalog.requestLivePhoto(targets) }.disabled(!catalog.canCreateLivePhoto(targets))
             if !catalog.isFolderIndex {
                 Divider()

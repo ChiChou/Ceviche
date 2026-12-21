@@ -100,7 +100,7 @@ public final class FocusStacker: @unchecked Sendable {
         let stops = frames.compactMap(\.recordedStops)
         let alike = stops.count == count && (stops.max()! - stops.min()!) < 0.1
         let measuredNoise = alike ? Set([0, anchor, count - 1]) : Set(0..<count)
-        DispatchQueue.concurrentPerform(iterations: count) { i in
+        DecodeQueue.forEach(count) { i in
             guard !Task.isCancelled else { return }
             do {
                 let frame = try HDRMergeDecoder.decode(urls[i], metadata: frames[i], longEdge: Self.analysisLongEdge, whiteBalance: whiteBalance, context: context)

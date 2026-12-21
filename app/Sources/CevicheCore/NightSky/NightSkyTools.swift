@@ -475,7 +475,7 @@ public final class StarTrailsMerger: @unchecked Sendable {
     public func animation(_ settings: StarTrailsSettings, trails: StarTrailsVideoTrails = .dashed, glow: StarTrailsVideoGlow = .medium, meteorFade: StarTrailsMeteorFade? = nil,
                           longEdge: Int? = nil, lastLongEdge: Int? = nil, frames wanted: @escaping @Sendable (Int) -> Bool = { _ in true },
                           progress: @escaping @Sendable (String) -> Void = { _ in }, frame: @escaping @Sendable (Int, URL) async throws -> Void) async throws {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let directory = TemporaryFiles.makeURL(name: "nightsky", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let base = try plan(settings).base

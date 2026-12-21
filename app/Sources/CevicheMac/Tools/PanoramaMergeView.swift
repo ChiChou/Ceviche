@@ -40,21 +40,21 @@ final class PanoramaMergeModel: ObservableObject {
 
     init(request: PanoramaMergeRequest) {
         self.request = request
+        self.latentSaver = LatentSaver(type: LatentImage.panorama, assetID: request.latent?.assetID, saved: request.latent?.saved)
         settings.autoCrop = preferences.bool(forKey: "panoramaAutoCrop")
         settings.boundaryWarp = min(1, max(0, preferences.double(forKey: "panoramaBoundaryWarp")))
         settings.fillEdges = preferences.bool(forKey: "panoramaFillEdges") && !settings.autoCrop && PanoramaSettings.canFillEdges
         if let latent = request.latent {
             settings = latent.saved.settings; settings.fillEdges = settings.fillEdges && PanoramaSettings.canFillEdges
             hdr = latent.saved.hdr; deghosting = latent.saved.deghosting
-            latentAssetID = latent.assetID; savedLatent = latent.saved
         }
     }
 
     // MARK: Latent image
 
     /// The latent image this window opened, or the one its merge left.
-    private(set) var latentAssetID: String?
-    private var savedLatent: PanoramaLatent?
+    private let latentSaver: LatentSaver<PanoramaLatent>
+    var latentAssetID: String? { latentSaver.assetID }
     /// The opened latent image's alignment, taken once in place of aligning; dropped when a source has changed.
     private var restoring: PanoramaSolved?
     /// Whether the alignment on screen came from the latent image rather than from aligning.
@@ -64,21 +64,12 @@ final class PanoramaMergeModel: ObservableObject {
     /// Keeps the options and the alignment in the latent image: a new one only for a merge with Keep
     /// Latent Image ticked, which closing updates.
     func keepLatent(catalog: CatalogModel, output: Bool) {
-        guard output && LatentPreference.keeps(LatentImage.panorama) || latentAssetID != nil, stage == .ready, let merger, let preview, let store = catalog.store else { return }
+        guard stage == .ready, let merger, let preview else { return }
         let state = PanoramaLatent(settings: settings, hdr: hdr, deghosting: deghosting, solved: merger.solved)
-        guard state != savedLatent else { return }
-        savedLatent = state
-        let sources = request.assets, into = latentAssetID
+        let sources = request.assets
         let stem = (sources[0].filename as NSString).deletingPathExtension
-        Task {
-            do {
-                var references: [LatentImage.Source] = []
-                for asset in sources { references.append(try await catalog.latentSource(asset)) }
-                let latent = try LatentImage(catalogID: store.manifest.id, sources: references, panorama: state, width: preview.width, height: preview.height)
-                latentAssetID = try await catalog.storeLatent(latent, pictures: try LatentImage.pictures(preview), name: "\(stem)-Panorama",
-                                                              sources: sources, into: latentAssetID ?? into, store: store)
-            } catch is CancellationError {
-            } catch { savedLatent = nil; catalog.failure = Failure(L10n.tr("Couldn’t Keep It Editable"), error) }
+        latentSaver.save(catalog: catalog, output: output, state: state, picture: preview, sources: sources, name: "\(stem)-Panorama") {
+            try LatentImage(catalogID: $0, sources: $1, panorama: state, width: preview.width, height: preview.height)
         }
     }
     var canMerge: Bool { stage == .ready && renderTask == nil && canvas != nil && preview != nil && previewError == nil }
@@ -381,20 +372,5 @@ struct PanoramaMergeView: View {
             return L10n.tr("\(missing) can’t show these photos: they cover too wide a view.")
         }
         return L10n.tr("Cylindrical keeps verticals straight in wide panoramas; Spherical suits tall and whole-sky ones; Perspective keeps every straight line straight, for narrower ones.")
-    }
-}
-
-/// The transparency pattern behind areas no photo covers.
-struct Checkerboard: View {
-    var body: some View {
-        Canvas { context, size in
-            let side: CGFloat = 8
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Color(white: 0.8)))
-            for row in 0..<Int(ceil(size.height / side)) {
-                for column in 0..<Int(ceil(size.width / side)) where (row + column) % 2 == 0 {
-                    context.fill(Path(CGRect(x: CGFloat(column) * side, y: CGFloat(row) * side, width: side, height: side)), with: .color(Color(white: 0.95)))
-                }
-            }
-        }
     }
 }

@@ -9,7 +9,7 @@ import FilmPrint
 /// The catalog and settings are checked everywhere; what the film print renders only where there is a GPU for it
 /// (`FilmCatalog.isAvailable`).
 final class FilmSimulationTests: XCTestCase {
-    private let context = CIContext(mtlDevice: MTLCreateSystemDefaultDevice()!, options: [.workingFormat: CIFormat.RGBAf, .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!])
+    private lazy var context = CIContext(mtlDevice: MTLCreateSystemDefaultDevice()!, options: [.workingFormat: CIFormat.RGBAf, .workingColorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!])
     private let catalog = FilmCatalog.shared
 
     /// A linear color: CIColor's default components are sRGB-encoded.

@@ -25,10 +25,10 @@ struct NightSkyFrameMetadata: Codable, Sendable {
     }
 
     static func read(_ url: URL) throws -> NightSkyFrameMetadata {
-        let base = try HDRMergeDecoder.metadata(url)
+        let properties = PanoramaDecoder.imageProperties(url)
+        let base = try HDRMergeDecoder.metadata(url, properties: properties)
         var result = NightSkyFrameMetadata(base: base)
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [String: Any] else { return result }
+        guard let properties else { return result }
         let exif = properties[kCGImagePropertyExifDictionary as String] as? [String: Any] ?? [:]
         func number(_ key: CFString) -> Double? { ((exif[key as String] as? NSNumber)?.doubleValue).flatMap { $0 > 0 ? $0 : nil } }
         result.exposure = number(kCGImagePropertyExifExposureTime)
@@ -90,17 +90,12 @@ enum NightSkyFinishing {
                     if luminance > HDRMergeFinishing.knee { rgb *= HDRMergeFinishing.compress(luminance) / luminance }
                     let q = (y * w + x) * 4
                     for c in 0..<3 {
-                        let v = min(1, rgb[c])
-                        let encoded = v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055
-                        out[q + c] = UInt8((encoded * 255).rounded())
+                        out[q + c] = UInt8((ImagePrimitives.srgbEncode(rgb[c]) * 255).rounded())
                     }
                 }
             }
         }
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
-        return CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4,
-                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+        return ImagePrimitives.srgbImage(bytes, width: w, height: h, alpha: .noneSkipLast)
     }
 
     static func picture(_ values: [Float], channels: Int, width: Int, height: Int, exposure: Float, maxDimension: Int? = nil) -> CGImage? {

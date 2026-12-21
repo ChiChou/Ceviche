@@ -263,7 +263,8 @@ struct PhotoStackView: View {
                     Theme.accent.opacity(0.3).mask(Image(decorative: mask, scale: 1).resizable().interpolation(.high).luminanceToAlpha()).allowsHitTesting(false)
                 }
                 if model.brush != nil {
-                    FocusStackBrush(mode: model.brush, diameter: model.brushDiameter, color: Theme.accent) { model.paint($0) }
+                    BrushCanvas(mode: model.brush, diameter: model.brushDiameter,
+                                fillColor: model.brush != .remove ? Theme.accent.opacity(0.35) : .black.opacity(0.5)) { model.paint($0) }
                 }
             }
             switch model.stage {
@@ -272,7 +273,9 @@ struct PhotoStackView: View {
                 ContentUnavailableView(L10n.tr("Can’t Stack These Photos"), systemImage: "square.stack.3d.down.right", description: Text(message))
             case .ready: if model.rendering { ToolProgressCard(message: L10n.tr("Creating preview…")).transition(.opacity) }
             }
-        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .brushSizeKeys(diameter: $model.brushDiameter)
     }
 
 
@@ -305,13 +308,9 @@ struct PhotoStackView: View {
     /// Undo and Redo, the brush size, then the brush that shows one photo where the stack chose wrongly, the one that
     /// gives an area back to the stack, a look at the brush's photo alone, and the reset.
     @ViewBuilder private var paintControls: some View {
-        HStack(spacing: 2) {
-            ToolIconButton(icon: "arrow.uturn.backward", label: L10n.tr("Undo"), action: model.history.undo).disabled(model.history.undoStack.isEmpty)
-                .help(L10n.tr("Undoes the last brush stroke or reset (⌘Z)"))
-            ToolIconButton(icon: "arrow.uturn.forward", label: L10n.tr("Redo"), action: model.history.redo).disabled(model.history.redoStack.isEmpty)
-                .help(L10n.tr("Redoes what Undo took back (⇧⌘Z)"))
-        }
-        NightSkyBrushSize(diameter: $model.brushDiameter)
+        ToolUndoRedoButtons(canUndo: !model.history.undoStack.isEmpty, canRedo: !model.history.redoStack.isEmpty,
+                            undo: model.history.undo, redo: model.history.redo)
+        BrushSizeControl(diameter: $model.brushDiameter)
         HStack(spacing: 2) {
             if model.settings.mode.blendsOverBase {
                 ToolIconButton(icon: "paintbrush.pointed", badge: "plus", label: L10n.tr("Bring Light Back"), on: model.brush == .add) { model.use(.add) }

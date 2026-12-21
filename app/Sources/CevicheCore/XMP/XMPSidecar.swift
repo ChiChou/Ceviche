@@ -92,9 +92,15 @@ public struct XMPSidecar: Sendable, Equatable {
         return posix.map { [Int(EACCES), Int(EPERM), Int(EROFS)].contains($0) } ?? false
     }
     static func existingCevicheSidecar(for image: URL) throws -> URL? {
-        let name = cevicheURL(for: image).lastPathComponent.lowercased()
-        return try FileManager.default.contentsOfDirectory(at: image.deletingLastPathComponent(), includingPropertiesForKeys: nil)
-            .first { $0.lastPathComponent.lowercased() == name }.map { beside(image, $0) }
+        let candidate = cevicheURL(for: image)
+        let name = candidate.lastPathComponent.lowercased()
+        do {
+            return try FileManager.default.contentsOfDirectory(at: image.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+                .first { $0.lastPathComponent.lowercased() == name }.map { beside(image, $0) }
+        } catch {
+            // Single-file opens under the sandbox may not be allowed to list the parent folder; probe the exact path.
+            return FileManager.default.isReadableFile(atPath: candidate.path) ? candidate : nil
+        }
     }
     /// A listing spells paths resolved (/private/var); found files keep the caller's spelling of the folder.
     static func beside(_ image: URL, _ found: URL) -> URL {

@@ -132,7 +132,7 @@ extension CatalogStore {
     /// The naming facts for photos about to form an album; at most `limit` of them are read.
     public func albumNameContext(assetIDs: [String], limit: Int = 400) throws -> AlbumNameContext {
         let ids = Array(assetIDs.prefix(limit))
-        let list = String(decoding: try JSONEncoder().encode(ids), as: UTF8.self)
+        let list = try Self.jsonList(ids)
         let assets = try database.read { db in
             try CatalogAsset.filter(sql: "id IN (SELECT value FROM json_each(?)) AND trashedAt IS NULL AND archivedAt IS NULL", arguments: [list]).fetchAll(db)
         }

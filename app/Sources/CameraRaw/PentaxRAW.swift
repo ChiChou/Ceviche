@@ -108,7 +108,7 @@ public enum PentaxRAW {
         var frame = SensorFrame()
         frame.width = width; frame.height = height
         frame.encoding = .losslessJPEG(offset: offset, length: length)
-        guard let pattern = raw[0x828E]?.ints, SonyARW.valid(pattern) else { throw CameraRawError.unsupportedSensor }
+        guard let pattern = raw[0x828E]?.ints, SensorFrame.isValidBayer(pattern) else { throw CameraRawError.unsupportedSensor }
         // The pattern is given from the active area's corner; an odd corner would change which colour (0,0) is.
         let active = raw[0xC68D]?.ints ?? [0, 0, height, width]
         guard active.count == 4, active[0] % 2 == 0, active[1] % 2 == 0 else { throw CameraRawError.unsupportedSensor }

@@ -176,77 +176,23 @@ private struct TimelapseCropCanvas: View {
     let image: CGImage?
     let ratio: Double
     @Binding var crop: TimelapseCrop
-    @State private var drag: (kind: DragKind, start: CGRect)?
-    private enum DragKind { case move, corner(Int) }
-    private static let handle: CGFloat = 16
 
     var body: some View {
         GeometryReader { geometry in
             if let image {
                 let size = CGSize(width: image.width, height: image.height)
                 let fit = min((geometry.size.width - 24) / size.width, (geometry.size.height - 24) / size.height)
-                let photo = CGRect(x: (geometry.size.width - size.width * fit) / 2, y: (geometry.size.height - size.height * fit) / 2,
-                                   width: size.width * fit, height: size.height * fit)
-                let pixels = crop.rect(in: size, aspect: ratio)
-                let frame = CGRect(x: photo.minX + pixels.minX * fit, y: photo.minY + pixels.minY * fit, width: pixels.width * fit, height: pixels.height * fit)
-                ZStack(alignment: .topLeading) {
+                let photoSize = CGSize(width: size.width * fit, height: size.height * fit)
+                ZStack {
                     Image(decorative: image, scale: 1).resizable().interpolation(.medium)
-                        .frame(width: photo.width, height: photo.height).position(x: photo.midX, y: photo.midY)
-                    Path { path in path.addRect(photo); path.addRect(frame) }
-                        .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
-                    Path { path in
-                        for third in [1.0 / 3, 2.0 / 3] {
-                            path.move(to: CGPoint(x: frame.minX + frame.width * third, y: frame.minY)); path.addLine(to: CGPoint(x: frame.minX + frame.width * third, y: frame.maxY))
-                            path.move(to: CGPoint(x: frame.minX, y: frame.minY + frame.height * third)); path.addLine(to: CGPoint(x: frame.maxX, y: frame.minY + frame.height * third))
-                        }
-                    }.stroke(Color.white.opacity(0.35), lineWidth: 0.5)
-                    Rectangle().stroke(Color.white, lineWidth: 1).frame(width: frame.width, height: frame.height).position(x: frame.midX, y: frame.midY)
-                    ForEach(0..<4, id: \.self) { corner in
-                        let point = Self.corner(corner, of: frame)
-                        Rectangle().fill(Color.white).frame(width: 9, height: 9).position(point)
-                    }
+                    StarTrailVideoFrame(crop: $crop, ratio: ratio, editing: true)
                 }
-                .contentShape(Rectangle())
-                .gesture(DragGesture(minimumDistance: 1).onChanged { value in
-                    if drag == nil {
-                        if let corner = (0..<4).first(where: { hypot(Self.corner($0, of: frame).x - value.startLocation.x, Self.corner($0, of: frame).y - value.startLocation.y) < Self.handle }) {
-                            drag = (.corner(corner), pixels)
-                        } else if frame.contains(value.startLocation) {
-                            drag = (.move, pixels)
-                        } else { return }
-                    }
-                    guard let drag else { return }
-                    switch drag.kind {
-                    case .move:
-                        let moved = drag.start.offsetBy(dx: value.translation.width / fit, dy: value.translation.height / fit)
-                        crop = TimelapseCrop.framing(moved, in: size, aspect: ratio)
-                    case .corner(let corner):
-                        // The opposite corner stays put; the frame follows the pointer in its own proportions.
-                        let anchor = Self.corner((corner + 2) % 4, of: drag.start)
-                        let pointer = CGPoint(x: (value.location.x - photo.minX) / fit, y: (value.location.y - photo.minY) / fit)
-                        let width = max(abs(pointer.x - anchor.x), abs(pointer.y - anchor.y) * ratio)
-                        let height = width / ratio
-                        let x = pointer.x < anchor.x ? anchor.x - width : anchor.x
-                        let y = pointer.y < anchor.y ? anchor.y - height : anchor.y
-                        crop = TimelapseCrop.framing(CGRect(x: x, y: y, width: width, height: height), in: size, aspect: ratio)
-                    }
-                }.onEnded { _ in drag = nil })
-                .onTapGesture(count: 2) { crop = TimelapseCrop() }
-                .accessibilityLabel(L10n.tr("Video frame"))
-                .help(L10n.tr("Drag the frame to move it, a corner to resize it. Double-click to fill the photo."))
+                .frame(width: photoSize.width, height: photoSize.height)
+                .position(x: geometry.size.width / 2, y: geometry.size.height / 2)
             } else {
                 ContentUnavailableView(L10n.tr("No preview yet"), systemImage: "photo", description: Text(L10n.tr("The library hasn’t made a thumbnail of this photo.")))
                     .frame(width: geometry.size.width, height: geometry.size.height)
             }
-        }
-    }
-    /// Corners clockwise from the top left.
-    private static func corner(_ index: Int, of rect: CGRect) -> CGPoint {
-        switch index {
-        case 0: return CGPoint(x: rect.minX, y: rect.minY)
-        case 1: return CGPoint(x: rect.maxX, y: rect.minY)
-        case 2: return CGPoint(x: rect.maxX, y: rect.maxY)
-        default: return CGPoint(x: rect.minX, y: rect.maxY)
         }
     }
 }

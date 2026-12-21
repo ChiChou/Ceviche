@@ -43,8 +43,11 @@ final class FaceCheckModel: ObservableObject {
     enum Layout: Hashable { case people, photos }
     @Published var layout: Layout = .people
     private weak var scanner: CullingScanner?
+    private var added: Set<String> = []
     private var subscription: AnyCancellable?
     private var task: Task<Void, Never>?
+    private var cachedSeries: [[CatalogAsset]]?
+    private var cachedPeople: [[String]: [[Int?]]] = [:]
 
     init(request: CullingAssistantRequest, sensitivity: CullingSensitivity) {
         self.request = request
@@ -62,16 +65,17 @@ final class FaceCheckModel: ObservableObject {
         task = Task {
             do {
                 reports.merge(try await store.cullingReports(assets.map(\.id)).mapValues(\.report)) { landed, _ in landed }
+                invalidateSeriesCache()
                 guard !Task.isCancelled else { return }
                 let pending = assets.filter { reports[$0.id] == nil && unmeasured[$0.id] == nil }
                 updateStage()
-                if !pending.isEmpty { scanner.urgent = true; scanner.enqueue(pending, store: store, root: root, first: true) }
+                if !pending.isEmpty { scanner.urgent = true; added = scanner.enqueue(pending, store: store, root: root, first: true) }
             } catch { stage = .failed(error.localizedDescription) }
         }
     }
     private func receive(_ measured: CullingScanner.Measured) {
         guard byID[measured.assetID] != nil else { return }
-        if let report = measured.report { reports[measured.assetID] = report.report; unmeasured[measured.assetID] = nil }
+        if let report = measured.report { reports[measured.assetID] = report.report; unmeasured[measured.assetID] = nil; invalidateSeriesCache() }
         else if let failure = measured.failure { unmeasured[measured.assetID] = failure }
         updateStage()
     }
@@ -83,11 +87,16 @@ final class FaceCheckModel: ObservableObject {
         if focus == nil || !shown.contains(where: { $0.id == focus }) { focus = shown.first?.id }
         lookCloser()
     }
-    /// Stops listening; the scanner carries on with what is left, in the background.
+    /// Stops listening and withdraws queued photos the scanner hasn't started yet.
     func stop() {
         task?.cancel(); subscription = nil
         looking?.cancel(); looking = nil
+        scanner?.withdraw(added); added = []
         scanner?.urgent = false
+    }
+    private func invalidateSeriesCache() {
+        cachedSeries = nil
+        cachedPeople = [:]
     }
 
     // MARK: Faces
@@ -116,7 +125,7 @@ final class FaceCheckModel: ObservableObject {
                 let pending = self.withFaces.filter { self.found[$0.id] == nil && !self.unread.contains($0.id) }
                 guard let next = pending.first(where: { $0.id == self.focus }) ?? pending.first else { break }
                 let key = FaceFinderCache.key(next)
-                if let cached = FaceFinderCache.faces.object(forKey: key) { self.found[next.id] = cached.faces; self.keepClosed(); continue }
+                if let cached = FaceFinderCache.faces.object(forKey: key) { self.found[next.id] = cached.faces; self.invalidateSeriesCache(); self.keepClosed(); continue }
                 guard case .available(let url) = next.availability(catalog: self.root) else { self.unread.insert(next.id); continue }
                 let faces = await Task.detached(priority: .userInitiated) { () -> [PhotoQualityReport.Face]? in
                     let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
@@ -126,6 +135,7 @@ final class FaceCheckModel: ObservableObject {
                 if let faces {
                     FaceFinderCache.faces.setObject(.init(faces), forKey: key)
                     self.found[next.id] = faces
+                    self.invalidateSeriesCache()
                     self.keepClosed()
                 } else {
                     self.unread.insert(next.id)
@@ -159,6 +169,7 @@ final class FaceCheckModel: ObservableObject {
     /// Every series, in capture order: neighbours no more than `seriesGap` apart whose faces mostly stand where the
     /// other's do, so the same group re-arranged a minute later is a series of its own. A photo alone is its own.
     func allSeries() -> [[CatalogAsset]] {
+        if let cachedSeries { return cachedSeries }
         func together(_ a: CatalogAsset, _ b: CatalogAsset) -> Bool {
             guard let ta = reports[a.id]?.captureDate, let tb = reports[b.id]?.captureDate, abs(tb - ta) <= Self.seriesGap else { return false }
             let (fa, fb) = (faces(a.id), faces(b.id))
@@ -169,6 +180,7 @@ final class FaceCheckModel: ObservableObject {
         for photo in captureOrdered {
             if let last = series.last?.last, together(last, photo) { series[series.count - 1].append(photo) } else { series.append([photo]) }
         }
+        cachedSeries = series
         return series
     }
 
@@ -197,6 +209,8 @@ final class FaceCheckModel: ObservableObject {
     /// The same people across `frames`: per frame, per person, the index of that person's face, or nil where they
     /// aren't found. Each frame is matched with the one before it; people are ordered left to right as they stand.
     func people(in frames: [CatalogAsset]) -> [[Int?]] {
+        let key = frames.map(\.id)
+        if let cached = cachedPeople[key] { return cached }
         var rows: [[Int?]] = [], xs: [[Double]] = []
         var previous: (faces: [PhotoQualityReport.Face], person: [Int]) = ([], [])
         for frame in frames {
@@ -212,7 +226,9 @@ final class FaceCheckModel: ObservableObject {
         }
         rows = rows.map { $0 + [Int?](repeating: nil, count: max(0, xs.count - $0.count)) }
         let order = xs.indices.sorted { xs[$0].reduce(0, +) / Double(max(1, xs[$0].count)) < xs[$1].reduce(0, +) / Double(max(1, xs[$1].count)) }
-        return rows.map { row in order.map { row[$0] } }
+        let result = rows.map { row in order.map { row[$0] } }
+        cachedPeople[key] = result
+        return result
     }
 
     // MARK: Flags
@@ -692,7 +708,6 @@ private struct FacePreviewPanel: View {
     @State private var zoomedFace: Int?
 
     var body: some View {
-        let flag = model.flag(asset.id)
         VStack(spacing: 0) {
             HStack(spacing: 8) {
                 Text(asset.filename).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)

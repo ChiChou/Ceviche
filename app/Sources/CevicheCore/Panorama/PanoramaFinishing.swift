@@ -89,17 +89,12 @@ enum PanoramaFinishing {
                     let rgb = simd_max(SIMD3(image.rgba[p], image.rgba[p + 1], image.rgba[p + 2]), .zero)
                     let q = (y * width + x) * 4
                     for c in 0..<3 {
-                        let v = min(1, rgb[c])
-                        let encoded = v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1 / 2.4) - 0.055
-                        out[q + c] = UInt8((encoded * min(1, a) * 255).rounded())
+                        out[q + c] = UInt8((ImagePrimitives.srgbEncode(rgb[c]) * min(1, a) * 255).rounded())
                     }
                     out[q + 3] = UInt8((min(1, a) * 255).rounded())
                 }
             }
         }
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
-        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
-                       space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
+        return ImagePrimitives.srgbImage(bytes, width: width, height: height, alpha: .premultipliedLast)
     }
 }

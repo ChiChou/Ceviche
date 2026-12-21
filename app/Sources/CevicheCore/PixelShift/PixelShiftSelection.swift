@@ -28,7 +28,8 @@ enum PixelShiftSelection {
                 return (url, shot)
             }
             self = .fujifilm(shots)
-        case "pef", "dng" where (try? PentaxRAW.frames(first)) != nil:
+        case "pef",
+             "dng" where (try? PentaxRAW.frames(first)) != nil:
             guard raws.count == 1 else { throw PanoramaError.message(L10n.tr("Choose one Pentax photo taken with Pixel Shift Resolution.")) }
             let frames: [SensorFrame]
             do { frames = try PentaxRAW.frames(first) } catch let error as CameraRawError { throw error.pixelShift(first) }

@@ -39,21 +39,12 @@ extension RawRenderer {
             }
         }
         var tiff: [String: Any] = [:]
-        if settings.includeMetadata, let src = CGImageSourceCreateWithURL(sourceURL as CFURL, nil),
-           let original = CGImageSourceCopyPropertiesAtIndex(src, 0, nil) as? [String: Any] {
+        if settings.includeMetadata, let original = PanoramaDecoder.imageProperties(sourceURL) {
             // Preserve capture information, never stale dimensions, thumbnails, or RAW processing metadata.
             if settings.includeLocation { properties[kCGImagePropertyGPSDictionary] = original[kCGImagePropertyGPSDictionary as String] }
-            if let exif = original[kCGImagePropertyExifDictionary as String] as? [String: Any] {
-                let keys: [CFString] = [kCGImagePropertyExifExposureTime, kCGImagePropertyExifFNumber, kCGImagePropertyExifISOSpeedRatings, kCGImagePropertyExifDateTimeOriginal, kCGImagePropertyExifDateTimeDigitized, kCGImagePropertyExifFocalLength, kCGImagePropertyExifLensModel, kCGImagePropertyExifLensMake]
-                var clean: [String: Any] = [:]
-                for key in keys { clean[key as String] = exif[key as String] }
-                clean[kCGImagePropertyExifPixelXDimension as String] = cg.width
-                clean[kCGImagePropertyExifPixelYDimension as String] = cg.height
-                properties[kCGImagePropertyExifDictionary] = clean
-            }
-            if let values = original[kCGImagePropertyTIFFDictionary as String] as? [String: Any] {
-                for key in [kCGImagePropertyTIFFMake, kCGImagePropertyTIFFModel, kCGImagePropertyTIFFDateTime] { tiff[key as String] = values[key as String] }
-            }
+            let capture = ImagePrimitives.captureMetadata(from: original, width: cg.width, height: cg.height)
+            if let exif = capture.exif { properties[kCGImagePropertyExifDictionary] = exif }
+            tiff = capture.tiff
         }
         // The catalog's location wins over the file's: one placed on the map is written, one removed is left out.
         if settings.includeMetadata && settings.includeLocation, let location = settings.location { properties[kCGImagePropertyGPSDictionary] = location.gps }

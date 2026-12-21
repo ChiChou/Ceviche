@@ -176,13 +176,14 @@ private func blobStats(_ c: Component, runs: [Run], width w: Int, height h: Int,
 
     // Seed pixels inside the blob; fall back to the blob's own pixels when it has no seeds
     // (blobs that come from the global dark threshold only).
-    var seedSum = 0, seedCount = 0, brightest = 0
+    var seedSum = 0, seedCount = 0, allSum = 0, allCount = 0, brightest = 0
     var box = (minX: Int.max, minY: Int.max, maxX: Int.min, maxY: Int.min)
     for ri in c.runs {
         let r = runs[ri]
         let row = (Int(r.y) - y0) * rw
         for x in Int(r.x0)...Int(r.x1) {
             let g = Int(gray[row + x - x0])
+            allSum += g; allCount += 1
             if g > brightest { brightest = g }
             if seeds[row + x - x0] != 0 {
                 seedSum += g; seedCount += 1
@@ -190,14 +191,11 @@ private func blobStats(_ c: Component, runs: [Run], width w: Int, height h: Int,
             }
         }
     }
-    if seedCount == 0 { box = (c.minX, c.minY, c.maxX, c.maxY) }
     let realSeeds = seedCount
     if seedCount == 0 {
-        for ri in c.runs {
-            let r = runs[ri]
-            let row = (Int(r.y) - y0) * rw
-            for x in Int(r.x0)...Int(r.x1) { seedSum += Int(gray[row + x - x0]); seedCount += 1 }
-        }
+        box = (c.minX, c.minY, c.maxX, c.maxY)
+        seedSum = allSum
+        seedCount = allCount
     }
     guard seedCount > 0 else { return BlobStats(contrast: 0, seedPixels: 0, brightExcess: 0, seedBox: box) }
 

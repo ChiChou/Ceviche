@@ -193,46 +193,6 @@ struct FilmstripCullingBar: View {
     }
 }
 
-/// The filmstrip's top edge. Dragging moves only a line over the photo; the strip takes the new height, and reflows its
-/// cells once, when the drag ends. Double-click restores the default height.
-struct FilmstripResizeHandle: View {
-    @Binding var height: Double
-    var range = EditorModel.filmstripHeights
-    /// What a double-click restores.
-    var defaultHeight = EditorModel.defaultFilmstripHeight
-    /// How far the pointer has moved up since the drag began.
-    @State private var lift: CGFloat?
-    @State private var hovering = false
-    private func target(_ lift: CGFloat) -> Double {
-        min(range.upperBound, max(range.lowerBound, height + Double(lift)))
-    }
-    var body: some View {
-        // The strip's own background marks its edge; the line only shows where to grab it.
-        Rectangle().fill(Theme.ink.opacity(hovering || lift != nil ? 0.2 : 0)).frame(height: 1)
-            .frame(maxWidth: .infinity).frame(height: 5).background(Theme.panel).contentShape(Rectangle())
-            .overlay(alignment: .top) {
-                if let lift {
-                    Rectangle().fill(Theme.accent).frame(height: 2)
-                        .offset(y: CGFloat(height - target(lift))).allowsHitTesting(false)
-                }
-            }
-            .onHover(perform: setHovering)
-            .gesture(DragGesture(minimumDistance: 1, coordinateSpace: .global)
-                .onChanged { lift = -$0.translation.height }
-                .onEnded { height = target(-$0.translation.height); lift = nil })
-            .onTapGesture(count: 2) { height = defaultHeight }
-            .help(L10n.tr("Drag to resize the filmstrip - double-click to reset"))
-            .onDisappear { setHovering(false) }
-            .accessibilityHidden(true)
-    }
-    /// Balances the cursor stack, including when the strip hides under the pointer.
-    private func setHovering(_ inside: Bool) {
-        guard inside != hovering else { return }
-        hovering = inside
-        if inside { NSCursor.resizeUpDown.push() } else { NSCursor.pop() }
-    }
-}
-
 /// Scoped to our window. Text fields and native controls keep their keyboard behavior.
 /// The secondary window has its own monitor: G and D switch its view, and the grid and culling keys
 /// follow what it shows; the editing keys belong to the main window.
@@ -299,9 +259,9 @@ struct PhotoBrowsingKeys: NSViewRepresentable {
             if !secondary, modifiers == .option, event.charactersIgnoringModifiers?.lowercased() == "c" || event.keyCode == Key.c {
                 if !event.isARepeat { catalog.show(.compare, editor: editor) }; return nil
             }
-            if !secondary, !inGrid, editor.toolTab == .crop, !editor.busy, !catalog.interactionBusy, modifiers.isEmpty || modifiers == .shift {
+            if !secondary, !inGrid, editor.toolTab == .crop, !editor.busy, !catalog.interactionBusy, modifiers.isEmpty {
                 // `modifiers` leaves Shift out, so ⇧O reads it from the event, as the canvas does.
-                if event.charactersIgnoringModifiers?.lowercased() == "x", modifiers.isEmpty { if !event.isARepeat { editor.swapCropAspect() }; return nil }
+                if event.charactersIgnoringModifiers?.lowercased() == "x", !event.modifierFlags.contains(.shift) { if !event.isARepeat { editor.swapCropAspect() }; return nil }
                 if event.charactersIgnoringModifiers?.lowercased() == "o" {
                     if !event.isARepeat { editor.cycleCropOverlay(reverseOrientation: event.modifierFlags.contains(.shift)) }
                     return nil

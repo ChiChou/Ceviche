@@ -31,8 +31,13 @@ extension EditorModel {
         update(&adjustments)
         if constrainingCrop { constrainCropIfNeeded(before: before) }
         guard before != adjustments else { return }
-        if gestureStart == nil { undoStack.append(before); redoStack = [] }
+        if gestureStart == nil { pushUndo(before); redoStack = [] }
         changed()
+    }
+    private static let undoLimit = 100
+    private func pushUndo(_ state: Adjustments) {
+        undoStack.append(state)
+        if undoStack.count > Self.undoLimit { undoStack.removeFirst(undoStack.count - Self.undoLimit) }
     }
     /// Constrain Crop: any geometry change refits a crop that would show empty corners.
     private func constrainCropIfNeeded(before: Adjustments) {
@@ -60,7 +65,7 @@ extension EditorModel {
     }
     func beginGesture() { if gestureStart == nil { autosaveTask?.cancel(); gestureStart = adjustments } }
     func endGesture() {
-        if let start = gestureStart, start != adjustments { undoStack.append(start); redoStack = [] }
+        if let start = gestureStart, start != adjustments { pushUndo(start); redoStack = [] }
         gestureStart = nil
         // Do not autosave in the middle of a long mouse gesture.
         if dirty { scheduleAutosave() }
@@ -74,7 +79,7 @@ extension EditorModel {
     func redo() {
         endGesture()
         guard let next = redoStack.popLast() else { return }
-        undoStack.append(adjustments); adjustments = next; changed()
+        pushUndo(adjustments); adjustments = next; changed()
     }
     func reset() { guard let info else { return }; edit { $0 = info.defaults } }
     func resetSection(_ section: AdjustmentGroup) {

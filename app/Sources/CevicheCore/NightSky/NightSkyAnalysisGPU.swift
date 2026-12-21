@@ -21,15 +21,18 @@ final class NightSkyAnalysisGPU {
     private let lineLock = NSLock()
 
     init(device: MTLDevice) {
-        let queue = device.makeCommandQueue()!
-        let options = MTLCompileOptions()
-        options.mathMode = .safe
-        // Fixed source: a kernel that doesn't compile is a bug.
-        let library = try! device.makeLibrary(source: Self.source, options: options)
-        func pipeline(_ name: String) -> MTLComputePipelineState { try! device.makeComputePipelineState(function: library.makeFunction(name: name)!) }
-        self.device = device; self.queue = queue
-        warpPipeline = pipeline("night_warp"); excessPipeline = pipeline("night_excess"); spikesPipeline = pipeline("night_spikes")
-        residualPipeline = pipeline("night_residual"); boxPipeline = pipeline("night_box_line"); highPipeline = pipeline("night_high")
+        self.device = device
+        self.queue = try! MetalRuntime.queue(for: device)
+        let pipelines = try! MetalRuntime.computePipelines(
+            for: device, name: "NightSkyAnalysisGPU", source: { Self.source },
+            functions: ["night_warp", "night_excess", "night_spikes", "night_residual", "night_box_line", "night_high"],
+            safeMath: true)
+        warpPipeline = pipelines["night_warp"]!
+        excessPipeline = pipelines["night_excess"]!
+        spikesPipeline = pipelines["night_spikes"]!
+        residualPipeline = pipelines["night_residual"]!
+        boxPipeline = pipelines["night_box_line"]!
+        highPipeline = pipelines["night_high"]!
     }
 
     /// Out of GPU memory, or a command the GPU couldn't run.
@@ -91,16 +94,14 @@ final class NightSkyAnalysisGPU {
         try autoreleasepool {
             let w = Int(image.extent.width.rounded(.down)), h = Int(image.extent.height.rounded(.down))
             guard w > 8, h > 8 else { return [] }
-            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba32Float, width: w, height: h, mipmapped: false)
-            descriptor.usage = [.shaderRead, .shaderWrite, .renderTarget]; descriptor.storageMode = .private
-            guard let texture = device.makeTexture(descriptor: descriptor) else { throw Self.failure() }
             // The CPU's noise sample: every 41st column and 37th row, four pixels in from the edges.
             let columns = (w - 8 + 40) / 41, rows = (h - 8 + 36) / 37
+            var scratchTexture: MTLTexture?
             guard let samples = device.makeBuffer(length: columns * rows * 4, options: .storageModeShared),
-                  let commands = queue.makeCommandBuffer() else { throw Self.failure() }
-            // Core Image's origin is the bottom left; flip so texture row 0 is the photo's top row, as on the CPU.
-            let flipped = image.transformed(by: CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: 0, ty: CGFloat(h)))
-            context.render(flipped, to: texture, commandBuffer: commands, bounds: CGRect(x: 0, y: 0, width: w, height: h), colorSpace: PanoramaDecoder.space)
+                  let commands = queue.makeCommandBuffer(),
+                  let texture = MetalRuntime.renderFlipped(image, into: &scratchTexture, device: device, commands: commands, context: context, format: .rgba32Float, width: w, height: h) else {
+                throw Self.failure()
+            }
             guard let encoder = commands.makeComputeCommandEncoder() else { throw Self.failure() }
             encoder.setComputePipelineState(excessPipeline)
             encoder.setTexture(texture, index: 0)
@@ -201,14 +202,11 @@ final class NightSkyAnalysisGPU {
     // MARK: Dispatch
 
     fileprivate func finish(_ commands: MTLCommandBuffer) throws {
-        GPUForeground.wait(); commands.commit()
-        commands.waitUntilCompleted()
-        if let error = commands.error { throw error }
+        try MetalRuntime.commitAndWait(commands)
     }
 
     fileprivate func dispatch(_ encoder: MTLComputeCommandEncoder, _ pipeline: MTLComputePipelineState, width: Int, height: Int) {
-        let w = pipeline.threadExecutionWidth, h = max(1, pipeline.maxTotalThreadsPerThreadgroup / w)
-        encoder.dispatchThreads(MTLSize(width: width, height: height, depth: 1), threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
+        MetalRuntime.dispatch2D(encoder, pipeline, width: width, height: height)
     }
 
     private static let source = """

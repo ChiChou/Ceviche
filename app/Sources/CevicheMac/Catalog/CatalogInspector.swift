@@ -218,18 +218,18 @@ private struct PhotoToolList: View {
         ToolGroup(L10n.tr("Merge", context: "tool group")) {
             if !single {
                 ToolRow(L10n.tr("Panorama Merge"), help: L10n.tr("Merge to Panorama…"), icon: { Image(systemName: "pano") }) { model.requestPanoramaMerge(targets) }
-                    .disabled(!model.canMergePanorama(targets) || model.panoramaMerge != nil)
+                    .disabled(!model.canMergePanorama(targets))
                 ToolRow(L10n.tr("HDR Merge"), help: L10n.tr("Merge to HDR…"), icon: { Image(systemName: "square.3.layers.3d") }) { model.requestHDRMerge(targets) }
-                    .disabled(!model.canMergeHDR(targets) || model.hdrMerge != nil)
+                    .disabled(!model.canMergeHDR(targets))
                 ToolRow(L10n.tr("Focus Stack"), help: L10n.tr("Focus Stack…"), icon: { Image(systemName: "camera.macro") }) { model.requestFocusStack(targets) }
-                    .disabled(!model.canFocusStack(targets) || model.focusStack != nil)
+                    .disabled(!model.canFocusStack(targets))
             }
             // A Pentax set is one photo holding four exposures; whether a selection is a set shows in its window.
             ToolRow(L10n.tr("Pixel Shift"), help: L10n.tr("Merge Pixel Shift…"), icon: { Image(systemName: "square.grid.2x2") }) { model.requestPixelShift(targets) }
-                .disabled(!model.canPixelShift(targets) || model.pixelShift != nil)
+                .disabled(!model.canPixelShift(targets))
             if !single {
                 ToolRow(L10n.tr("Best Faces"), help: L10n.tr("Merge Best Faces…"), icon: { Image(systemName: "person.3") }) { model.requestBestFaces(targets) }
-                    .disabled(!model.canMergeBestFaces(targets) || model.bestFaces != nil)
+                    .disabled(!model.canMergeBestFaces(targets))
             }
         }
     }
@@ -244,7 +244,7 @@ private struct PhotoToolList: View {
                     ToolGroup(L10n.tr("Stack", context: "tool group")) {
                         ForEach(PhotoStackMode.menuItems) { mode in
                             ToolRow(mode.toolTitle ?? mode.title, help: mode.menuTitle ?? "", icon: { Image(systemName: mode.symbol) }) { model.requestStack(targets, mode: mode) }
-                                .disabled(!model.canStack(targets) || model.photoStack != nil)
+                                .disabled(!model.canStack(targets))
                         }
                     }
                     ToolGroup(L10n.tr("Night Sky", context: "tool group")) {
@@ -256,27 +256,27 @@ private struct PhotoToolList: View {
                     // Made from a sequence, then kept even across it.
                     ToolGroup(L10n.tr("Sequence", context: "tool group")) {
                         ToolRow(L10n.tr("Timelapse Video"), help: L10n.tr("Create Timelapse Video…"), icon: { Image(systemName: "timelapse") }) { model.requestTimelapse(targets) }
-                            .disabled(!model.canCreateTimelapse(targets) || model.timelapse != nil || model.panoramaMerge != nil)
+                            .disabled(!model.canCreateTimelapse(targets))
                         ToolRow(L10n.tr("Live Photo"), help: L10n.tr("Create Live Photo…"), icon: { Image(systemName: "livephoto") }) { model.requestLivePhoto(targets) }
                             .disabled(!model.canCreateLivePhoto(targets))
                         ToolRow(L10n.tr("Timelapse Deflicker"), help: L10n.tr("Timelapse Deflicker…"), icon: { Image(systemName: "sun.max") }) { model.requestExposureRamp(targets) }
-                            .disabled(!model.canBalanceExposure(targets) || model.exposureRamp != nil || model.timelapse != nil)
+                            .disabled(!model.canBalanceExposure(targets))
                         ToolRow(L10n.tr("Match Series"), help: L10n.tr("Match Series…"), note: rawOnly, icon: { Image(systemName: "circle.lefthalf.filled.righthalf.striped.horizontal") }) { model.requestMatchSeries(targets) }
                             .disabled(!model.canMatchSeries(targets))
                     }
                 }
                 ToolGroup(L10n.tr("Enhance", context: "tool group")) {
                     ToolRow(L10n.tr("AI Noise Reduction"), help: L10n.tr("AI Noise Reduction…"), note: rawOnly, icon: { Image(systemName: "wand.and.sparkles") }) { model.requestDenoise(targets) }
-                        .disabled(!model.canDenoise(targets) || model.denoise != nil)
+                        .disabled(!model.canDenoise(targets))
                     ToolRow(L10n.tr("Wide-Angle Faces"), help: L10n.tr("Wide-Angle Faces…"), icon: { Image(systemName: "person.2.wave.2") }) { model.requestWideAngle(targets) }
-                        .disabled(!model.canCorrectWideAngle(targets) || model.wideAngle != nil)
+                        .disabled(!model.canCorrectWideAngle(targets))
                     ToolRow(L10n.tr("Creative Filters"), help: L10n.tr("Creative Filters…"), icon: { Image(systemName: "camera.filters") }) { model.requestFilters(targets) }
                         .disabled(!model.canApplyFilters(targets))
                 }
                 // Film scans and measured color.
                 ToolGroup(L10n.tr("Color", context: "tool group")) {
                     ToolRow(L10n.tr("Convert Negative"), help: L10n.tr("Convert Negative…"), note: rawOnly, icon: { Image(systemName: "film") }) { model.requestNegative(targets) }
-                        .disabled(!model.canConvertNegative(targets) || model.negative != nil)
+                        .disabled(!model.canConvertNegative(targets))
                     // With a shoot selected, the chart is looked for in it and the profile goes on the rest.
                     ToolRow(L10n.tr("Chart Profile"), help: L10n.tr("Chart Profile…"), note: rawOnly, icon: { Image(systemName: "square.grid.3x2") }) { model.requestChartProfile(targets) }
                         .disabled(!model.canMakeChartProfile(targets))
@@ -288,7 +288,7 @@ private struct PhotoToolList: View {
                             .disabled(!model.canPrintProof(targets, editor: editor))
                     }
                     ToolRow(L10n.tr("ID Photo"), help: L10n.tr("ID Photo…"), icon: { Image(systemName: "person.crop.square") }) { model.requestIDPhoto(targets, editor: editor) }
-                        .disabled(!model.canMakeIDPhoto(targets) || model.idPhoto != nil)
+                        .disabled(!model.canMakeIDPhoto(targets))
                 }
                 // One photo only merges as a Pentax Pixel Shift set, the least likely use, so it comes last.
                 if single { merges }

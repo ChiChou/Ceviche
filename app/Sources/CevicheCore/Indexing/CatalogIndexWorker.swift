@@ -54,9 +54,9 @@ public enum CatalogIndexWorker {
                 group.addTask(priority: priority) {
                     try cancellation.check()
                     let url = CatalogImporter.sourceURL(for: asset, root: root)
+                    let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
                     // Never downloads a library from iCloud Drive; a photo not here is marked and printed when analysed.
                     guard CatalogImporter.isDownloaded(url) else { return (asset.id, nil) }
-                    let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
                     return (asset.id, autoreleasepool { CatalogPrint.measure(url) })
                 }
             }
@@ -80,9 +80,9 @@ public enum CatalogIndexWorker {
                     try autoreleasepool {
                         try cancellation.check()
                         let url = CatalogImporter.sourceURL(for: claim.asset, root: store.root)
+                        let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
                         // Indexing never downloads a whole library from iCloud Drive; opening a photo does.
                         guard CatalogImporter.isDownloaded(url) else { throw EditorError.invalidDocument(L10n.tr("The original is in iCloud Drive and not downloaded on this Mac.")) }
-                        let access = url.startAccessingSecurityScopedResource(); defer { if access { url.stopAccessingSecurityScopedResource() } }
                         let before = try CatalogImporter.fileStamp(url)
                         guard try CatalogImporter.matches(url, claim.asset) else { throw EditorError.invalidDocument(L10n.tr("The original has changed. Relink the matching original or import the changed file separately.")) }
                         try cancellation.check()

@@ -10,9 +10,10 @@ public enum ExportFormat: String, CaseIterable, Sendable, Codable {
     public var typeIdentifier: String {
         switch self { case .heif: return "public.heic"; case .webp: return "org.webmproject.webp"; case .jxl: return "public.jpeg-xl"; default: return "public.\(rawValue.lowercased())" }
     }
+    private static let supportedTypeIdentifiers: Set<String> = Set((CGImageDestinationCopyTypeIdentifiers() as? [String]) ?? [])
     public var isAvailable: Bool {
         if self == .webp || self == .jxl { return ModernImageEncoder.isBuilt }
-        return (CGImageDestinationCopyTypeIdentifiers() as! [String]).contains(typeIdentifier)
+        return Self.supportedTypeIdentifiers.contains(typeIdentifier)
     }
     public var supportsLosslessChoice: Bool { self == .webp || self == .jxl }
     public var depths: [Int] {

@@ -129,7 +129,7 @@ extension MCPController {
                 result["currentXMP"] = String(decoding: xmp, as: UTF8.self)
             }
             if fields.contains("history") {
-                result["history"] = try await store.history(assetID: asset.id).map { ["id": $0.id, "kind": $0.kind.rawValue, "summary": $0.summary, "createdAt": ISO8601DateFormatter().string(from: $0.createdAt)] }
+                result["history"] = try await store.history(assetID: asset.id).map { ["id": $0.id, "kind": $0.kind.rawValue, "summary": $0.summary, "createdAt": Self.iso8601($0.createdAt)] }
             }
             return try MCPTools.result(result)
         }
@@ -271,7 +271,7 @@ extension MCPController {
             state["revision"] = try MCPEditSchema.revision(settings, metadata: updated.metadata, assetID: asset.id)
             state["editRevision"] = state["revision"]
             state["editing"] = try MCPEditSchema.state(settings, defaults: renderer.info.defaults)
-            state["restored"] = ["id": item.id, "kind": item.kind.rawValue, "summary": item.summary, "createdAt": ISO8601DateFormatter().string(from: item.createdAt)]
+            state["restored"] = ["id": item.id, "kind": item.kind.rawValue, "summary": item.summary, "createdAt": Self.iso8601(item.createdAt)]
             return try MCPTools.result(state)
         case "photo_export":
             if args["rendition"] as? String == "asShot" {
@@ -473,11 +473,13 @@ extension MCPController {
          "regionPixels": preview.region, "scale": preview.scale, "scaleX": Double(preview.width) / preview.region[2], "scaleY": Double(preview.height) / preview.region[3],
          "origin": "top-left", "space": "developed", "profile": "sRGB", "dynamicRange": "SDR"]
     }
+    private static let isoFormatter = ISO8601DateFormatter()
+    private static func iso8601(_ date: Date) -> String { isoFormatter.string(from: date) }
     private static func jsonProperties(_ value: Any) -> Any {
         if let object = value as? [String: Any] { return object.mapValues(jsonProperties) }
         if let array = value as? [Any] { return array.map(jsonProperties) }
         if let bytes = value as? Data { return ["encoding": "base64", "data": bytes.base64EncodedString()] }
-        if let date = value as? Date { return ISO8601DateFormatter().string(from: date) }
+        if let date = value as? Date { return iso8601(date) }
         return value
     }
 }

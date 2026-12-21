@@ -233,8 +233,10 @@ extension CatalogStore {
         var orphanedCopies: [URL] = []
         try database.writeSync { db in
             try Self.rememberDeletedImports(plan.entries.map(\.id), db)
+            var groups: Set<String> = []
             for entry in plan.entries {
-                guard try CatalogAsset.fetchOne(db, key: entry.id) != nil else { continue }
+                guard let asset = try CatalogAsset.fetchOne(db, key: entry.id) else { continue }
+                if let group = asset.stackID { groups.insert(group) }
                 if deletingCopies, entry.catalogOwned, case .catalog(let relative) = entry.locator {
                     let others = try CatalogAsset.filter(CatalogAsset.Columns.origin == entry.locator.string && !ids.contains(CatalogAsset.Columns.id)).fetchCount(db)
                     if others == 0 { orphanedCopies.append(CatalogImporter.catalogCopyURL(relative, root: root)) }
@@ -242,6 +244,7 @@ extension CatalogStore {
                 try CatalogAsset.deleteOne(db, key: entry.id)
                 try CatalogSyncTombstone(id: entry.id, kind: "asset", deletedAt: Date()).insert(db, onConflict: .replace)
             }
+            try Self.tidyStacks(groups, db: db)
             try Self.analysisChanged(db)
         }
         var deleted = 0

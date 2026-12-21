@@ -18,7 +18,7 @@ extension CatalogModel {
 
     func requestNegative(_ targets: [CatalogAsset]) {
         guard canConvertNegative(targets) else { return }
-        negative = NegativeRequest(assets: targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) })
+        negative = NegativeRequest(assets: Self.orderedByCapture(targets))
     }
 
     /// Converts the scans one after another as one background job, like Denoise.
@@ -85,34 +85,17 @@ extension CatalogModel {
         guard self.store === store, !output.aborted else { throw CancellationError() }
         let source = try await resolveOriginal(photo)
         let access = source.startAccessingSecurityScopedResource(); defer { if access { source.stopAccessingSecurityScopedResource() } }
-        let folder = source.deletingLastPathComponent()
-        let insideCatalog = source.standardizedFileURL.path.hasPrefix(store.originalsRoot.standardizedFileURL.path + "/")
-        let beside = !insideCatalog && AssetLocator.describing(source).scheme == .file && (try? folder.resourceValues(forKeys: [.volumeIsLocalKey]).volumeIsLocal) == true && FileManager.default.isWritableFile(atPath: folder.path)
+        let (folder, beside) = Self.outputPlacement(for: source, in: store)
         let directory = output.scratchDirectory
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = NegativeConverter.destination(for: source, in: directory)
-        var installed = false
-        var copied: URL?
-        defer { if !installed, let copied { try? FileManager.default.removeItem(at: copied) } }
+        defer { try? FileManager.default.removeItem(at: url) }
         let work = Task.detached(priority: .userInitiated) {
             try autoreleasepool { try NegativeConverter.convert(source, to: url, choice: choice, progress: { progress(0.9 * $0, $1) }, cancelled: { Task.isCancelled }) }
         }
-        do { try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() } }
-        catch { try? FileManager.default.removeItem(at: url); throw error }
-
-        progress(0.92, L10n.tr("Adding to the catalog"))
-        var options = CatalogImporter.ImportOptions(mode: .copy, catalogRoot: store.originalsRoot)
-        if beside { options.copyFolder = folder }
-        let prepared = try await Task.detached(priority: .utility) { try CatalogImporter.prepare(url, options: options) }.value
-        var asset = prepared.0; asset.importBatchID = UUID().uuidString; asset.id = output.id
-        copied = CatalogImporter.sourceURL(for: asset.asset, root: store.root)
-        try output.recordGenerated(copied)
+        _ = try await withTaskCancellationHandler { try await work.value } onCancel: { work.cancel() }
         let current = try await store.asset(photo.id)
-        asset.metadata = current.metadata
-        try output.beginCommit()
-        let inserted = try await store.insertCompletedOutput(asset, thumbnail: prepared.1)
-        installed = true
-        if let album = output.albumID { try? await store.addToAlbum(album, assetIDs: [inserted.id]) }
-        return inserted
+        return try await importGeneratedOutput(at: url, beside: beside, folder: folder, output: output, store: store,
+                                               metadata: current.metadata, progress: progress)
     }
 }

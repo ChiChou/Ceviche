@@ -82,7 +82,7 @@ final class WideAngleModel: ObservableObject {
             do {
                 let url = try await catalog.resolveOriginal(asset)
                 if url.startAccessingSecurityScopedResource() { access = url }
-                let exposure = await catalog.denoiseExposure(asset)
+                let exposure = await catalog.savedExposure(asset)
                 let retouch = await catalog.retouching(of: [asset], at: [url])[url] ?? []
                 let previewer = try await Task.detached(priority: .userInitiated) { try autoreleasepool { try WideAnglePreviewer(url, exposure: exposure, retouch: retouch) } }.value
                 guard !Task.isCancelled else { return }

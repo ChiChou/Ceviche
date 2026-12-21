@@ -67,7 +67,7 @@ public final class PhotoStacker: @unchecked Sendable {
         let lock = NSLock()
         var done = 0
         let urls = self.urls, context = self.context
-        DispatchQueue.concurrentPerform(iterations: count) { i in
+        DecodeQueue.forEach(count) { i in
             guard !Task.isCancelled else { return }
             do {
                 let frame = try HDRMergeDecoder.decode(urls[i], metadata: frames[i], longEdge: Self.analysisLongEdge, whiteBalance: whiteBalance, context: context)

@@ -18,7 +18,7 @@ extension CatalogModel {
     }
     func requestPixelShift(_ targets: [CatalogAsset]) {
         guard canPixelShift(targets) else { return }
-        pixelShift = PixelShiftRequest(assets: targets.sorted { ($0.captureTime ?? "", $0.filename) < ($1.captureTime ?? "", $1.filename) })
+        pixelShift = PixelShiftRequest(assets: Self.orderedByCapture(targets))
     }
 
     /// The merge is the first photo's frame, so it takes that photo's edits whole.

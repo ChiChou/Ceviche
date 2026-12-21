@@ -415,31 +415,37 @@ public struct FilmPlan {
         // lays a Gaussian, so the clump the rest of the chain reads is the stand-in's, matched
         // to that covariance on this lattice; everything past here — the aperture correction
         // above all — has to be charged for the width actually laid.
-        let renderedClumpMM = stock.grainDensityLaw == .silver
-            ? clumpSigmaMM.map { clump in
-                Self.silverEquivalentClumpPixels(
-                    discRadiusPixels: 2 * clump * pxPerMM,
-                    coverage: stock.grainAnchorCoverage,
-                    foldSigmaPixels: enlargerFoldPixels,
-                    foldKeep: enlargerFoldKeep) / pxPerMM
+        func grainField(_ clumpsMM: [Float]) -> (sigmaLayer: [Float], sigma: Float, radius: Int, apertureScale: [Float]) {
+            let renderedMM = stock.grainDensityLaw == .silver
+                ? clumpsMM.map { clump in
+                    Self.silverEquivalentClumpPixels(
+                        discRadiusPixels: 2 * clump * pxPerMM,
+                        coverage: stock.grainAnchorCoverage,
+                        foldSigmaPixels: enlargerFoldPixels,
+                        foldKeep: enlargerFoldKeep) / pxPerMM
+                }
+                : clumpsMM
+            let sigmaLayer = renderedMM.map { clump -> Float in
+                Self.discreteGrainSigma(clumpSigmaPixels: clump * pxPerMM,
+                                        foldSigmaPixels: enlargerFoldPixels,
+                                        foldKeep: enlargerFoldKeep)
             }
-            : clumpSigmaMM
-        let grainSigmaLayer = renderedClumpMM.map { clump -> Float in
-            Self.discreteGrainSigma(clumpSigmaPixels: clump * pxPerMM,
-                                    foldSigmaPixels: enlargerFoldPixels,
-                                    foldKeep: enlargerFoldKeep)
+            let sigma = sigmaLayer.max() ?? Self.grainSigmaFloorPixels
+            // Published granularity is standard deviation through a 48 µm aperture. Correct amplitude
+            // using the clump the render lays, not the 0.151 px numerical sigma floor; using the
+            // floor made granularity resolution-dependent. The aperture response naturally approaches
+            // one for sub-pixel clumps.
+            let apertureScale = renderedMM.map { clump in
+                sqrt(Float.pi) * FilmStock.granularityApertureRadiusMM * pxPerMM
+                    / FilmStock.granularityApertureResponse(clumpSigmaMM: clump)
+            }
+            return (sigmaLayer, sigma, Self.gaussianRadius(sigma), apertureScale)
         }
-        let grainSigma = grainSigmaLayer.max() ?? Self.grainSigmaFloorPixels
-        let grainRadius = Self.gaussianRadius(grainSigma)
-
-        // Published granularity is standard deviation through a 48 µm aperture. Correct amplitude
-        // using the clump the render lays, not the 0.151 px numerical sigma floor; using the
-        // floor made granularity resolution-dependent. The aperture response naturally approaches
-        // one for sub-pixel clumps.
-        let apertureScale = renderedClumpMM.map { sigma in
-            sqrt(Float.pi) * FilmStock.granularityApertureRadiusMM * pxPerMM
-                / FilmStock.granularityApertureResponse(clumpSigmaMM: sigma)
-        }
+        let grain = grainField(clumpSigmaMM)
+        let grainSigmaLayer = grain.sigmaLayer
+        let grainSigma = grain.sigma
+        let grainRadius = grain.radius
+        let apertureScale = grain.apertureScale
         // The grain-size mixture: the published RMS granularity stays the single
         // calibration anchor, split by variance between the sharp field and the
         // coarse mottle, each corrected through the 48 µm aperture at its own
@@ -447,27 +453,11 @@ public struct FilmPlan {
         // A scanned negative's print keeps to the single field at its whole amplitude.
         let mottleShare = options.stage != .full ? 0 : min(max(stock.grainMottleShare, 0), 0.9)
         let mottleSizeRatio = min(max(stock.grainMottleSizeRatio, 1), 8)
-        let mottleClumpMM = clumpSigmaMM.map { $0 * mottleSizeRatio }
-        let renderedMottleMM = stock.grainDensityLaw == .silver
-            ? mottleClumpMM.map { clump in
-                Self.silverEquivalentClumpPixels(
-                    discRadiusPixels: 2 * clump * pxPerMM,
-                    coverage: stock.grainAnchorCoverage,
-                    foldSigmaPixels: enlargerFoldPixels,
-                    foldKeep: enlargerFoldKeep) / pxPerMM
-            }
-            : mottleClumpMM
-        let mottleSigmaLayer = renderedMottleMM.map { mottle -> Float in
-            Self.discreteGrainSigma(clumpSigmaPixels: mottle * pxPerMM,
-                                    foldSigmaPixels: enlargerFoldPixels,
-                                    foldKeep: enlargerFoldKeep)
-        }
-        let mottleSigma = mottleSigmaLayer.max() ?? Self.grainSigmaFloorPixels
-        let mottleRadius = Self.gaussianRadius(mottleSigma)
-        let mottleApertureScale = renderedMottleMM.map { sigma in
-            sqrt(Float.pi) * FilmStock.granularityApertureRadiusMM * pxPerMM
-                / FilmStock.granularityApertureResponse(clumpSigmaMM: sigma)
-        }
+        let mottle = grainField(clumpSigmaMM.map { $0 * mottleSizeRatio })
+        let mottleSigmaLayer = mottle.sigmaLayer
+        let mottleSigma = mottle.sigma
+        let mottleRadius = mottle.radius
+        let mottleApertureScale = mottle.apertureScale
         // The published figure is read where the sheet says — net diffuse density 1.0 for a
         // negative, gross 1.0 for a reversal — so the density law is normalised there and the
         // render reads back the figure at the sheet's condition. Away from that density the
